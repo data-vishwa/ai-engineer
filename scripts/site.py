@@ -37,12 +37,12 @@ css='''.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3
 .top img{width:100%;height:auto;display:block;border:2px solid #1b2559;border-radius:14px;box-shadow:6px 6px 0 #1b2559}
 .part{border:2px solid #1b2559;border-radius:14px;overflow:hidden;background:var(--card);margin-bottom:22px}.ph{background:var(--k);color:var(--on);padding:16px 22px}.ph h2{margin:0;font-size:27px;line-height:1.2}.ph p{margin:4px 0 0}
 .ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 28px;padding:14px 22px 20px}h3{margin:8px 0 2px;font-size:19px}ol{margin:0;padding-left:24px}li a{color:inherit;display:inline-block;padding:5px 0;text-underline-offset:4px;text-decoration-color:var(--line)}li a:hover{text-decoration-color:currentColor}.soon{color:var(--muted);padding:5px 0}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}main{padding-top:calc(26px + env(safe-area-inset-top))}}'''
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr);gap:24px}.top img{max-width:290px;margin:0 auto}main{padding-top:calc(26px + env(safe-area-inset-top))}}'''
 desc=f'{NL} interactive lessons on RAG, agents, Azure and system design, with {len(Q)} interview questions and answers.'
 open('index.html','w',encoding='utf8').write(head('Senior AI Engineer Interview Guide',desc,'',css)+f'''<div class="top"><div><h1>Senior AI Engineer Interview Guide</h1>
 <p>Press Next, the diagram changes, one new idea appears. At the end you can draw a full system on the board and explain it.</p>
 <a class="go" href="guide/index.html">Start reading</a><a class="go w" href="practice/index.html">{len(Q)} practice questions</a></div>
-<img src="docs/light.png" width="1440" height="860" alt="A lesson with a system diagram, the explanation and code beside it"></div>{parts}
+<picture><source media="(max-width:760px)" srcset="docs/phone.png" width="786" height="1200"><img src="docs/light.png" width="1440" height="860" alt="A lesson with a system diagram and the explanation"></picture></div>{parts}
 <footer><p>Companies, sizes and timings in the examples are invented for teaching. Cloud limits and prices change, so check the official docs before a real decision.</p>
 <p><a href="https://github.com/data-vishwa/ai-engineer">Source code on GitHub</a></p></footer></main></body></html>''')
 pcss='''main{max-width:760px}.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}select{font:inherit;padding:9px 12px;border:2px solid #1b2559;border-radius:10px;background:var(--card);color:var(--ink);max-width:100%;min-height:46px}

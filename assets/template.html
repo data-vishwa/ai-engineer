@@ -95,7 +95,8 @@ header{padding:6px 10px}header strong{overflow:hidden;text-overflow:ellipsis;whi
 #menu{padding:6px 11px;line-height:0}
 #app{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 10px calc(84px + env(safe-area-inset-bottom))}
 main{display:contents}#head{padding:0 4px}#side{order:1}#steps{order:2;margin:0}#head .row{row-gap:4px}
-body:not(.first) #pills,body:not(.first) #sum{display:none}
+body:not(.first) #pills,body:not(.first) #sum,body:not(.first) #crumb{display:none}body:not(.first) h1{font-size:20px}
+@media(max-width:480px){#app{gap:8px;padding-top:6px}#legend{font-size:12px}#metrics{padding:6px}#text{padding-top:8px}}
 #stage .bar{display:contents}
 #metrics{padding:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:stretch}.metric{flex:1 0 auto;padding:3px 8px;min-width:0}
 #view{order:1;flex:none;overflow:hidden}
@@ -222,6 +223,10 @@ const area=(sc,a,b)=>{const q=boxes(sc);return [Math.min(...q.map(v=>v[0]))-a,Ma
 const small=matchMedia('(max-width:1020px)'),side=matchMedia('(max-height:500px) and (orientation:landscape)');
 const mob=()=>small.matches&&!document.body.classList.contains('big');
 const turn=sc=>({...sc,entities:Object.fromEntries(Object.entries(sc.entities).map(([k,e])=>[k,{...e,y:-e.y}])),links:Object.fromEntries(Object.entries(sc.links||{}).map(([k,l])=>[k,l.via?{...l,via:l.via.map(q=>typeof q==='string'?q:[q[0],-q[1],q[2]||0])}:l]))});
+// a long single row becomes two rows, the second one runs back to the left
+const snake=sc=>{const E=Object.entries(sc.entities),v=E[0][1].x+E[0][1].y;if(E.length<4||E.some(([,e])=>e.type==='panel'||e.type==='zone'||Math.abs(e.x+e.y-v)>.05))return null;E.sort((a,b)=>(a[1].x-a[1].y)-(b[1].x-b[1].y));
+ const c=Math.ceil(E.length/2),at=i=>{const r=i>=c,h=((r?2*c-1-i:i)-(c-1)/2)*5.6,w=r?3.9:-3.9;return [(h+w)/2,(w-h)/2]};return {...sc,entities:Object.fromEntries(E.map(([k,e],i)=>{const [x,y]=at(i);return [k,{...e,x,y,size:Math.max(size(e),.95)}]}))}};
+const TURN=[sc=>sc,turn,snake];
 function clash(sc){const T=[],B=[],put=(t,x,y,fs,id)=>{const w=t.length*fs*LS*.6+18,h=fs*LS+10;T.push([x-w/2,y-h/2,x+w/2,y+h/2,id])};
  for(const [id,e] of Object.entries(sc.entities)){const [x,y]=iso(e.x,e.y,e.z);if(e.type==='panel'){const w=panelW(e)/2*LS,h=(34+e.lines.length*20)/2*LS;B.push([x-w,y-h,x+w,y+h,id]);continue}
   const z=e.type==='zone',v=size(e)*U;if(!z)B.push([x-v,y-high(e)*U-v*sh(e)[1],x+v,y+v*sh(e)[2],id]);
@@ -231,15 +236,15 @@ function clash(sc){const T=[],B=[],put=(t,x,y,fs,id)=>{const w=t.length*fs*LS*.6
  let n=0;const hit=(a,b,g)=>a[0]<b[2]-g&&b[0]<a[2]-g&&a[1]<b[3]-g&&b[1]<a[3]-g;
  T.forEach((a,i)=>{for(const b of T.slice(i+1))if(hit(a,b,1))n++;for(const b of B)if(a[4]!==b[4]&&hit(a,b,5))n++});
  B.forEach((a,i)=>{for(const b of B.slice(i+1))if(hit(a,b,Math.min(a[2]-a[0],b[2]-b[0])*.22))n+=2});return n}
-function plan(l){const W=$('view').clientWidth,full=$('svh').clientHeight,H=side.matches?Math.max(170,full-222):Math.min(560,full*(full<600?.38:.42)),key=W+'x'+H;if(l.plan?.key===key)return l.plan;
- const try1=(raw,t)=>{const sc=t?turn(raw):raw;LS=1;const base=clash(raw);if(t&&clash(sc)>base)return {px:-1,k:1,h:0};let top;
+function plan(l){const W=$('view').clientWidth,full=$('svh').clientHeight,H=side.matches?Math.max(170,full-222):Math.min(560,full*(full<760?.36:.42)),key=W+'x'+H;if(l.plan?.key===key)return l.plan;
+ const try1=(raw,t)=>{const sc=TURN[t](raw);LS=1;const base=clash(raw);if(!sc||t&&clash(sc)>base)return {px:-1,k:1,h:0};let top;
   for(const k of [1,1.15,1.3,1.45,1.6,1.8,2,2.2]){LS=k;if(k>1&&clash(sc)>base)continue;const b=area(sc,14,10),z=Math.min(W/(b[2]-b[0]),H/(b[3]-b[1]),1.15),px=Math.min(12,14.8*z*k)+z*4;if(!top||px>top.px+.15)top={px,k,h:(b[3]-b[1])*z}}return top};
  // steps that keep the same shapes in place also keep the same direction
  const same=(a,b)=>Object.entries(b.entities).some(([k,e])=>{const o=a.entities[k];return o&&o.type===e.type&&o.x===e.x&&o.y===e.y}),runs=[];
- l.steps.forEach((s,i)=>{if(i&&same(l.steps[i-1].scene,s.scene))runs.at(-1).push(i);else runs.push([i])});
- const ls=[],tt=[];let tall=0;for(const g of runs){const o=[0,1].map(t=>g.map(i=>try1(l.steps[i].scene,t))),sum=v=>v.reduce((a,x)=>a+x.px,0),t=o[1].every(x=>x.px>0)&&sum(o[1])>sum(o[0])+g.length*.6?1:0;g.forEach((i,j)=>{ls[i]=o[t][j].k;tt[i]=t;tall=Math.max(tall,o[t][j].h)})}
+ l.steps.forEach((s,i)=>{if(i&&!!snake(l.steps[i-1].scene)===!!snake(s.scene)&&same(l.steps[i-1].scene,s.scene))runs.at(-1).push(i);else runs.push([i])});
+ const ls=[],tt=[];let tall=0;for(const g of runs){const o=[0,1,2].map(t=>g.map(i=>try1(l.steps[i].scene,t))),sum=v=>v.reduce((a,x)=>a+x.px,0),ok=i=>o[i].every(x=>x.px>0)&&sum(o[i])>sum(o[0])+g.length*(i-1?-.2:.6),t=ok(2)&&(!ok(1)||sum(o[2])>=sum(o[1])-g.length)?2:ok(1)?1:0;g.forEach((i,j)=>{ls[i]=o[t][j].k;tt[i]=t;tall=Math.max(tall,o[t][j].h)})}
  LS=1;return l.plan={key,t:tt,ls,W,H:side.matches?H:Math.max(180,Math.min(H,tall))}}
-const scene=()=>{const sc=L.steps[S-1].scene;if(!mob()){const s=L.steps[S-1];if(!s.ls){LS=1;const base=clash(sc);s.ls=1;for(const k of [1.15,1.3,1.45,1.6]){LS=k;if(clash(sc)<=base)s.ls=k}}LS=s.ls;return sc}const q=plan(L);LS=q.ls[S-1];return q.t[S-1]?turn(sc):sc};
+const scene=()=>{const sc=L.steps[S-1].scene;if(!mob()){const s=L.steps[S-1];if(!s.ls){LS=1;const base=clash(sc);s.ls=1;for(const k of [1.15,1.3,1.45,1.6]){LS=k;if(clash(sc)<=base)s.ls=k}}LS=s.ls;return sc}const q=plan(L);LS=q.ls[S-1];return TURN[q.t[S-1]](sc)};
 let cam;function fit(sc,jump){const m=mob(),q=m&&plan(L),[x0,y0,x1,y1]=m?area(sc,14,10):area(sc,25,20);
  const w=Math.max(x1-x0,m?q.W/1.15:500),h=Math.max(y1-y0,m?q.H/1.15:320),cx=(x0+x1)/2,cy=(y0+y1)/2;
  $('view').style.height=m?q.H+'px':'';svg.style.width=svg.style.height='';
@@ -269,7 +274,7 @@ function show(){const [,id,s]=location.hash.split('/');const l=ready.find(x=>x.i
  document.title=`${L.title} · ${C.title}`;$('crumb').textContent=`${L.m.title} / Lesson ${L.i+1} of ${L.m.lessons.length}`;$('title').textContent=L.title;$('sum').textContent=L.summary;
  $('pills').innerHTML=[[L.minutes+' min','sand'],[L.level,'green'],[L.steps.length+' steps','violet']].map(([t,c])=>`<span class="pill" style="background:${col(c)}">${esc(t)}</span>`).join('');
  $('metrics').innerHTML=(L.metrics||[]).map(m=>{let v=p.metrics?.[m.id];v=v&&typeof v==='object'?v:{value:v};return `<div class="metric ${v.tone==='good'?'good':v.tone==='bad'?'bad':''}"><small>${esc(m.label)}</small><b>${esc(v.value??'–')}</b></div>`}).join('');
- $('legend').innerHTML=(L.legend||[]).map(k=>`<span><i style="background:${col(k.color)}"></i>${esc(k.label)}</span>`).join('')+(L.illustrative?`<span class="made">Numbers: ${esc(L.illustrative)}</span>`:'');
+ $('legend').innerHTML=(L.legend||[]).map(k=>`<span data-k="${k.id}"><i style="background:${col(k.color)}"></i>${esc(k.label)}</span>`).join('')+(L.illustrative?`<span class="made">Numbers: ${esc(L.illustrative)}</span>`:'');
  $('steps').innerHTML=L.steps.map((t,i)=>`<li><button data-s="${i+1}" class="${i+1<S?'past':''}" ${i+1===S?'aria-current="step"':''}><b>${i+1}</b>${esc(t.short)}</button></li>`).join('');
  const nl=ready[ready.indexOf(L)+1],k=p.callout&&CALL[p.callout.kind];
  $('text').innerHTML=`<div class="row"><span class="cap">Step ${S} / ${L.steps.length}</span><span class="pill" style="margin-left:auto;background:${col(CH[p.chapter])}">${p.chapter==='tradeoff'?'Trade-off':p.chapter[0].toUpperCase()+p.chapter.slice(1)}</span></div><h2>${esc(p.title)}</h2>${p.body.map(b=>`<p>${md(b)}</p>`).join('')}${k?`<div class="call" style="background:${col(k[1])}"><small>${k[0]}</small>${md(p.callout.text)}</div>`:''}${p.code?`<div class="code"><pre tabindex="0"><code>${esc(p.code)}</code></pre><button data-copy>Copy</button></div>`:''}${p.changes?`<ul class="chg">${p.changes.map(c=>`<li>${md(c)}</li>`).join('')}</ul>`:''}${p.sources?.length?`<p class="crumb">Source: ${p.sources.map(n=>`<a href="${esc(L.sources[n-1].url)}" target="_blank" rel="noopener">[${n}]</a>`).join(' ')}</p>`:''}<div class="go"><button id="back" ${S===1&&ready[0]===L?'disabled':''}>← Back</button><button id="next" ${last&&!nl?'disabled':''}>${last?(nl?'Next lesson: '+esc(nl.title):'Course complete'):'Next: '+esc(L.steps[S].short)} →</button></div>`;
@@ -277,7 +282,7 @@ function show(){const [,id,s]=location.hash.split('/');const l=ready.find(x=>x.i
  svg.setAttribute('aria-label',`${p.title}. Diagram: ${Object.values(p.scene.entities).map(e=>e.label||e.title).filter(Boolean).join(', ')}`);
  $('back').onclick=()=>next(-1);$('next').onclick=()=>next(1);knob('pause',paused?'Play':'Pause');
  document.body.classList.toggle('first',S===1);paint(fresh);nav();const cur=$('steps').querySelector('[aria-current]');$('steps').scrollLeft=cur.offsetLeft+cur.parentNode.offsetLeft-$('steps').clientWidth/2}
-function paint(fresh){const sc=scene();fit(sc,fresh);if(fresh)floor();draw(sc,L);const v=$('view');if(document.body.classList.contains('big')){v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}}
+function paint(fresh){const sc=scene(),used=new Set((sc.flows||[]).map(f=>f.kind));for(const e of $('legend').querySelectorAll('[data-k]'))e.hidden=mob()&&!used.has(e.dataset.k);fit(sc,fresh);if(fresh)floor();draw(sc,L);const v=$('view');if(document.body.classList.contains('big')){v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}}
 $('brand').textContent=C.title;
 $('text').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard?.writeText(L.steps[S-1].code).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select it by hand'})});
 const menu=on=>{document.documentElement.classList.toggle('menu',on);$('menu').setAttribute('aria-expanded',on);if(on)$('nav').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};

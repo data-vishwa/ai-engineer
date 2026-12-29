@@ -208,8 +208,8 @@
      },
      "a": {
       "type": "server",
-      "x": -0.85,
-      "y": -6.03,
+      "x": -2.14,
+      "y": -7.32,
       "color": "teal",
       "label": "claims"
      },
@@ -222,8 +222,8 @@
      },
      "c": {
       "type": "server",
-      "x": 6.03,
-      "y": 0.85,
+      "x": 7.32,
+      "y": 2.14,
       "color": "blue",
       "label": "IT"
      }
@@ -289,24 +289,24 @@
     "entities": {
      "a": {
       "type": "tile",
-      "x": -5.91,
-      "y": 0.75,
+      "x": -8.06,
+      "y": -1.4,
       "color": "sand",
       "size": 0.95,
       "label": "write"
      },
      "b": {
       "type": "tile",
-      "x": -2.58,
-      "y": -2.58,
+      "x": -4.73,
+      "y": -4.73,
       "color": "sand",
       "size": 0.95,
       "label": "check"
      },
      "c": {
       "type": "tile",
-      "x": 0.75,
-      "y": -5.91,
+      "x": -1.4,
+      "y": -8.06,
       "color": "green",
       "size": 0.95,
       "label": "translate"

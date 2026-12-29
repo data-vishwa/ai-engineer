@@ -261,8 +261,8 @@
      },
      "a": {
       "type": "tile",
-      "x": -0.05,
-      "y": -5.97,
+      "x": -1.77,
+      "y": -7.69,
       "color": "green",
       "label": "text layer",
       "tags": [
@@ -281,8 +281,8 @@
      },
      "c": {
       "type": "tile",
-      "x": 5.97,
-      "y": 0.05,
+      "x": 7.69,
+      "y": 1.77,
       "color": "violet",
       "label": "vision",
       "tags": [
