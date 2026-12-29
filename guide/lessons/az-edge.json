@@ -1,0 +1,575 @@
+{
+ "title": "The Front Door Layer",
+ "summary": "Front Door, WAF, DNS and Application Gateway: what stands between a phone and your code.",
+ "minutes": 7,
+ "level": "intermediate",
+ "metrics": [
+  {
+   "id": "lat",
+   "label": "Connect time"
+  },
+  {
+   "id": "open",
+   "label": "Public entry points"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "x",
+   "label": "error",
+   "color": "red"
+  }
+ ],
+ "goals": [
+  {
+   "text": "What the edge layer solves",
+   "step": 1
+  },
+  {
+   "text": "What Front Door does",
+   "step": 2
+  },
+  {
+   "text": "WAF for an AI chat",
+   "step": 3
+  },
+  {
+   "text": "Edge timeouts and AI answers",
+   "step": 4
+  },
+  {
+   "text": "Protect the origin",
+   "step": 5
+  },
+  {
+   "text": "Choose the entry service",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Front Door origin settings",
+   "url": "https://learn.microsoft.com/en-us/azure/frontdoor/how-to-configure-origin"
+  },
+  {
+   "title": "Microsoft: Multi-region models for AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/ha-dr-overview"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Far away",
+   "chapter": "problem",
+   "title": "The phone is far from your region",
+   "body": [
+    "Cedar's backend is in one region. A user in another country needs three round trips only to open a secure connection. On mobile network this is half a second, before any AI.",
+    "Also every bot on the internet can knock directly on your API."
+   ],
+   "metrics": {
+    "lat": {
+     "value": "480 ms",
+     "tone": "bad"
+    },
+    "open": {
+     "value": "4",
+     "tone": "bad"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "phone"
+     },
+     "b": {
+      "type": "cloud",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "grey",
+      "size": 0.95,
+      "label": "internet"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "red",
+      "size": 0.95,
+      "label": "API in region"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Front Door",
+   "chapter": "technique",
+   "title": "Azure Front Door: the entry near the user",
+   "body": [
+    "The user connects to the nearest Microsoft edge location. TLS ends there, and the rest goes over Microsoft's own network on open connections.",
+    "It is **global**: one name for all regions, health checks, and it sends users to another region if one is sick."
+   ],
+   "metrics": {
+    "lat": {
+     "value": "120 ms",
+     "tone": "good"
+    },
+    "open": {
+     "value": "1",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "phone"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Front Door edge"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "API Management"
+     },
+     "d": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "AKS"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "WAF",
+   "chapter": "technique",
+   "title": "Web Application Firewall",
+   "body": [
+    "WAF rules sit on Front Door: known attacks, bad bots, rate limit per IP, blocked countries. Start in **detection** mode for two weeks, read the logs, then switch to **prevention**.",
+    "For AI chat there is a trap: a user can paste SQL or HTML in a question, and WAF blocks it. Make an exclusion only for the chat text field."
+   ],
+   "metrics": {
+    "lat": "120 ms",
+    "open": {
+     "value": "1, guarded",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cloud",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "red",
+      "size": 0.95,
+      "label": "attack"
+     },
+     "w": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "WAF"
+     },
+     "b": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "API"
+     },
+     "p": {
+      "type": "panel",
+      "x": 3.44,
+      "y": 3.44,
+      "title": "Rules",
+      "lines": [
+       "known attacks",
+       "bad bots",
+       "rate per IP",
+       "chat field: excluded"
+      ]
+     }
+    },
+    "links": {
+     "a>w": {
+      "from": "a",
+      "to": "w"
+     },
+     "w>b": {
+      "from": "w",
+      "to": "b"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>w",
+       "w>b"
+      ],
+      "kind": "x",
+      "rate": 0.6
+     }
+    ]
+   },
+   "callout": {
+    "kind": "warn",
+    "text": "Never turn the whole WAF off because the chat is blocked. Exclude one field for the rules that fail."
+   },
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Timeout",
+   "chapter": "problem",
+   "title": "The long answer is cut",
+   "body": [
+    "Front Door waits 30 seconds for the origin by default, and 240 at most. An agent that thinks 60 seconds without sending anything gets a 504 error.",
+    "Fixes: raise the origin timeout, send a small \"still working\" event every 15 seconds, and use the answer job, so the phone can come back."
+   ],
+   "metrics": {
+    "lat": "120 ms",
+    "open": "1, guarded"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Front Door origin timeout",
+      "lines": [
+       "default       30 s",
+       "maximum       240 s",
+       "agent thinks  60 s",
+       "fix           heartbeat every 15 s"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Lock it",
+   "chapter": "technique",
+   "title": "Only Front Door may enter",
+   "body": [
+    "If your API still has a public address, attackers go around the WAF. So the origin is **private**: Front Door Premium connects by Private Link. Or allow only the Front Door service tag, and check its id header.",
+    "Test it: call the API directly. It must fail."
+   ],
+   "metrics": {
+    "lat": "120 ms",
+    "open": {
+     "value": "1, no way around",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "u": {
+      "type": "person",
+      "x": -6.22,
+      "y": 1.92,
+      "color": "blue",
+      "label": "user"
+     },
+     "x": {
+      "type": "person",
+      "x": -1.06,
+      "y": 7.08,
+      "color": "red",
+      "label": "attacker"
+     },
+     "f": {
+      "type": "cloud",
+      "x": -2.52,
+      "y": -1.78,
+      "color": "blue",
+      "label": "Front Door"
+     },
+     "a": {
+      "type": "server",
+      "x": 3.7,
+      "y": -3.7,
+      "color": "teal",
+      "label": "private API"
+     }
+    },
+    "links": {
+     "u>f": {
+      "from": "u",
+      "to": "f"
+     },
+     "f>a": {
+      "from": "f",
+      "to": "a",
+      "label": "Private Link"
+     },
+     "x>a": {
+      "from": "x",
+      "to": "a",
+      "label": "blocked",
+      "style": "dashed"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "u>f",
+       "f>a"
+      ],
+      "kind": "u",
+      "rate": 0.8
+     },
+     {
+      "route": [
+       "x>a"
+      ],
+      "kind": "x",
+      "rate": 0.3,
+      "bounce": true
+     }
+    ]
+   },
+   "sources": [
+    1,
+    3
+   ]
+  },
+  {
+   "short": "App Gateway",
+   "chapter": "tradeoff",
+   "title": "Front Door or Application Gateway?",
+   "body": [
+    "**Front Door** is global: near users, many regions, CDN. **Application Gateway** is regional and lives inside your network. Microsoft's Foundry baseline uses Application Gateway with WAF, because that design has one region.",
+    "Mobile users in many countries: Front Door. Internal app in one country: Application Gateway is enough."
+   ],
+   "metrics": {
+    "lat": "depends",
+    "open": "1, no way around"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Front Door",
+      "lines": [
+       "scope  global",
+       "users  many places",
+       "extra  CDN, failover"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "App Gateway",
+      "lines": [
+       "scope  one region",
+       "users  internal",
+       "extra  inside VNet"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    3,
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "One guarded door",
+   "body": [
+    "Front Door near the user, WAF with careful exclusions, longer timeout plus heartbeat, private origin.",
+    "Behind the door stands the reception desk: API Management."
+   ],
+   "metrics": {
+    "lat": "120 ms",
+    "open": "1"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "phone"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Front Door"
+     },
+     "c": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.8,
+      "label": "WAF"
+     },
+     "d": {
+      "type": "shield",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "blue",
+      "size": 0.8,
+      "label": "APIM"
+     },
+     "e": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "AKS"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Front Door, Application Gateway, API Management. Why three?",
+   "a": "Front Door is the global entry near the user with WAF and failover. Application Gateway is a regional entry inside the network. API Management understands APIs: identity, quotas, tokens, versions. I use Front Door plus API Management for a global mobile app, and drop Application Gateway unless the network team needs it."
+  },
+  {
+   "q": "A 70 second agent answer fails with 504. Why?",
+   "a": "A timeout on one hop. Front Door waits 30 seconds by default, up to 240. I check each hop, send heartbeats while the agent works, and for long work use a job with resume instead of one long request."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

@@ -1,0 +1,589 @@
+{
+ "title": "Stores and Their Limits",
+ "summary": "Cosmos DB, PostgreSQL, Redis and Blob: what goes where, and the math for 50,000 users.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "ru",
+   "label": "Cosmos RU per second"
+  },
+  {
+   "id": "fit",
+   "label": "Fits"
+  }
+ ],
+ "legend": [
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Which data goes where",
+   "step": 1
+  },
+  {
+   "text": "RU estimation",
+   "step": 2
+  },
+  {
+   "text": "Autoscale and retention",
+   "step": 3
+  },
+  {
+   "text": "Avoid hot partitions",
+   "step": 4
+  },
+  {
+   "text": "Connections from many pods",
+   "step": 5
+  },
+  {
+   "text": "Use Redis safely",
+   "step": 6
+  },
+  {
+   "text": "Blob lifecycle",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Cosmos DB limits",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"
+  },
+  {
+   "title": "Microsoft: Cosmos DB partitioning",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning"
+  },
+  {
+   "title": "Microsoft: Hierarchical partition keys",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys"
+  },
+  {
+   "title": "Microsoft: Semantic caching in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/azure-openai-enable-semantic-caching"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Four stores",
+   "chapter": "technique",
+   "title": "Four questions, four stores",
+   "body": [
+    "\"Give me all messages of chat 81\": **Cosmos DB**. \"Which documents failed, by owner and month?\": **PostgreSQL**. \"Next token of message 9, in 1 ms\": **Redis**. \"The original PDF\": **Blob**.",
+    "The question you ask decides the store."
+   ],
+   "metrics": {
+    "ru": "?",
+    "fit": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "chats"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "documents"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "red",
+      "size": 0.8,
+      "label": "running answers"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "files"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "RU math",
+   "chapter": "technique",
+   "title": "Cosmos DB: count request units",
+   "body": [
+    "A **request unit** is the price of an operation. Reading 1 KB by id is 1 RU. Writing 1 KB is around 5 to 7.",
+    "One question: read the last messages about 6 RU, write two messages about 15. So about 21 RU. At 10 questions a second: 210 RU per second. Tiny! Cosmos is not our problem."
+   ],
+   "metrics": {
+    "ru": {
+     "value": "210",
+     "tone": "good"
+    },
+    "fit": {
+     "value": "easily",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "One question",
+      "lines": [
+       "read history         6 RU",
+       "write question       6 RU",
+       "write answer         9 RU",
+       "=× 10 per second  210 RU/s"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "tip",
+    "text": "Small numbers are also a good answer. It shows that you count before you worry."
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Autoscale",
+   "chapter": "technique",
+   "title": "Autoscale and TTL",
+   "body": [
+    "Set autoscale maximum to 4,000 RU per second. It moves between 10% and 100%, so 400 at night. You pay for the highest level in each hour.",
+    "TTL 30 days deletes old chats without any job. 120,000 questions a day × 3 KB × 30 days is about 11 GB."
+   ],
+   "metrics": {
+    "ru": {
+     "value": "400 to 4,000",
+     "tone": "good"
+    },
+    "fit": "easily"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Chat container",
+      "lines": [
+       "autoscale max  4,000 RU/s",
+       "at night       400 RU/s",
+       "TTL            30 days",
+       "size           about 11 GB"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Hot key",
+   "chapter": "problem",
+   "title": "The wrong partition key",
+   "body": [
+    "Someone took `/tenantId` as key. One big customer has 40% of the traffic. One logical partition can have 10,000 RU per second and 20 GB, never more. That customer gets errors while the rest sleeps.",
+    "Use chat id, or a **hierarchical key**: tenant, then user, then chat."
+   ],
+   "metrics": {
+    "ru": {
+     "value": "limit per key",
+     "tone": "bad"
+    },
+    "fit": "easily"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "red",
+      "label": "tenant A",
+      "state": "hot",
+      "tags": [
+       {
+        "text": "20 GB, 10k RU",
+        "tone": "red"
+       }
+      ]
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "grey",
+      "label": "tenant B"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "grey",
+      "label": "tenant C"
+     },
+     "p": {
+      "type": "panel",
+      "x": 3.44,
+      "y": 3.44,
+      "title": "Better key",
+      "lines": [
+       "tenant / user / chat"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Postgres",
+   "chapter": "technique",
+   "title": "PostgreSQL: the source of truth",
+   "body": [
+    "Documents, versions, owners, permissions, states, jobs. You need relations, transactions and free questions. Flexible Server with zone-redundant standby and read replicas.",
+    "The trap on AKS: 200 pods × 10 connections = 2,000. Postgres does not like it. Use the built-in **PgBouncer** pool."
+   ],
+   "metrics": {
+    "ru": "limit per key",
+    "fit": {
+     "value": "with pooling",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "label": "200 pods",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap2": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap3": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap4": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap5": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap6": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap7": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap8": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "b": {
+      "type": "funnel",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "label": "PgBouncer"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "orange",
+      "label": "Postgres",
+      "tags": [
+       "100 connections"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b"
+      ],
+      "kind": "d",
+      "rate": 2.0
+     },
+     {
+      "route": [
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "CREATE TABLE document (\n  id          uuid PRIMARY KEY,\n  family_id   uuid NOT NULL,          -- all versions together\n  version     int  NOT NULL,\n  status      text NOT NULL,          -- draft, active, old, deleted\n  state       text NOT NULL,          -- received ... indexed, failed\n  content_sha bytea NOT NULL,\n  text_sha    bytea,\n  source_uri  text NOT NULL,\n  acl_groups  uuid[] NOT NULL,\n  updated_at  timestamptz NOT NULL DEFAULT now(),\n  UNIQUE (family_id, version)\n);\nCREATE INDEX ON document (content_sha);\nCREATE INDEX ON document (state, updated_at) WHERE state <> 'indexed';",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Redis",
+   "chapter": "technique",
+   "title": "Redis: fast, and allowed to be empty",
+   "body": [
+    "Running answers, exact cache, rate counters, locks. All with a lifetime. Rule: if Redis is empty tomorrow, the app must still work, only slower.",
+    "60 answers together × 4 KB is nothing. Cache of 100,000 answers × 5 KB is 500 MB. A small instance with a replica is enough."
+   ],
+   "metrics": {
+    "ru": "limit per key",
+    "fit": {
+     "value": "about 1 GB",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Key → life",
+      "lines": [
+       "ans:msg9    1 hour",
+       "cache:hash  24 hours",
+       "rate:user   1 minute",
+       "lock:msg9   30 seconds"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    5
+   ]
+  },
+  {
+   "short": "Blob",
+   "chapter": "technique",
+   "title": "Blob: folders, tiers, versions",
+   "body": [
+    "Containers: `raw`, `parsed`, `images`, `uploads`. Uploads get deleted after 7 days by a lifecycle rule. Raw files move to **cool** after 60 days, because nobody reads them again.",
+    "Turn on versioning and soft delete. One day someone deletes the wrong folder."
+   ],
+   "metrics": {
+    "ru": "limit per key",
+    "fit": {
+     "value": "2 TB",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "size": 0.95,
+      "label": "uploads"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "sand",
+      "size": 0.95,
+      "label": "raw"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "cool tier"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Question decides, math confirms",
+   "body": [
+    "Cosmos for chats with a good key, Postgres for truth with pooling, Redis for short things, Blob for files with lifecycle.",
+    "The fifth store is special, it is the heart of RAG: the search index."
+   ],
+   "metrics": {
+    "ru": "210",
+    "fit": {
+     "value": "all",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Store → size here",
+      "lines": [
+       "Cosmos DB  11 GB, 210 RU/s",
+       "Postgres   1M rows",
+       "Redis      about 1 GB",
+       "Blob       2 TB"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    1
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Size Cosmos DB for chat history of 50,000 users.",
+   "a": "About 10 questions a second at peak, each around 20 RU for one read and two writes, so some 200 RU per second. I set autoscale with max 4,000, partition key chat id, TTL 30 days, around 11 GB. The key matters more than the size."
+  },
+  {
+   "q": "Why PostgreSQL and Cosmos DB both?",
+   "a": "Different questions. Documents have relations, states and transactions, and we query them freely. Chats are huge in number and always read by one key. If the team is small, one PostgreSQL for both is a fair start at this load."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

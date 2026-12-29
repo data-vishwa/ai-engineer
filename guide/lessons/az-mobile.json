@@ -1,0 +1,668 @@
+{
+ "title": "Services for a Mobile App",
+ "summary": "Everything a native AI app needs in Azure that a web app does not.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "need",
+   "label": "Mobile services"
+  },
+  {
+   "id": "risk",
+   "label": "Open risk"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "x",
+   "label": "error",
+   "color": "red"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "a",
+   "label": "image or data",
+   "color": "violet"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The mobile ring",
+   "step": 1
+  },
+  {
+   "text": "Workforce or customer identity",
+   "step": 2
+  },
+  {
+   "text": "Stop fake clients",
+   "step": 3
+  },
+  {
+   "text": "Push the safe way",
+   "step": 4
+  },
+  {
+   "text": "Secure direct upload",
+   "step": 5
+  },
+  {
+   "text": "Feature flags for mobile",
+   "step": 6
+  },
+  {
+   "text": "End to end tracing",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Azure Notification Hubs",
+   "url": "https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview"
+  },
+  {
+   "title": "Microsoft: Entra External ID architecture",
+   "url": "https://learn.microsoft.com/en-us/entra/architecture/deployment-external-authentication-access-control"
+  },
+  {
+   "title": "Microsoft: MSAL authentication flows",
+   "url": "https://learn.microsoft.com/en-us/entra/identity-platform/msal-authentication-flows"
+  },
+  {
+   "title": "OWASP: Top 10 for LLM applications",
+   "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+  },
+  {
+   "title": "Microsoft: Notification Hubs secure push",
+   "url": "https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-aspnet-backend-ios-push-apple-apns-secure-notification"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  }
+ ],
+ "steps": [
+  {
+   "short": "List",
+   "chapter": "technique",
+   "title": "Seven extra needs",
+   "body": [
+    "Login on a phone, proof that the app is real, push messages, direct photo upload, remote settings, crash reports, and updates of the app.",
+    "The chat backend stays the same. Around it comes a ring of mobile services."
+   ],
+   "metrics": {
+    "need": "7",
+    "risk": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Need → service",
+      "lines": [
+       "login      Entra + MSAL",
+       "real app?  App Attest, Play Integrity",
+       "push       Notification Hubs",
+       "photos     Blob + SAS",
+       "settings   App Configuration",
+       "health     Application Insights"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Who",
+   "chapter": "technique",
+   "title": "Employees or customers?",
+   "body": [
+    "Employees: **Entra ID**, with company rules like \"only managed phones\". Customers: **Entra External ID**, with sign-up, email code, Google or Apple login.",
+    "Both use the MSAL library and authorization code with PKCE. Your API accepts tokens and does not care much which one it was."
+   ],
+   "metrics": {
+    "need": "login",
+    "risk": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Employees",
+      "lines": [
+       "Entra ID",
+       "conditional access",
+       "Intune protection"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Customers",
+      "lines": [
+       "External ID",
+       "sign-up, social login",
+       "own branding"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Real app",
+   "chapter": "problem",
+   "title": "A script pretends to be your app",
+   "body": [
+    "Someone copies your API calls in a Python script and asks 100,000 questions. Your token bill explodes. A key inside the app does not help, it can be read.",
+    "**App Attest** (Apple) and **Play Integrity** (Google) prove that a real, unchanged app is calling. Plus limits per user, always."
+   ],
+   "metrics": {
+    "need": "login",
+    "risk": {
+     "value": "abuse, limited",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -5.91,
+      "y": 0.75,
+      "color": "blue",
+      "label": "real app",
+      "tags": [
+       {
+        "text": "attested",
+        "tone": "green"
+       }
+      ]
+     },
+     "b": {
+      "type": "gear",
+      "x": -0.32,
+      "y": 6.34,
+      "color": "red",
+      "label": "script",
+      "tags": [
+       {
+        "text": "no proof",
+        "tone": "red"
+       }
+      ]
+     },
+     "c": {
+      "type": "shield",
+      "x": 0.37,
+      "y": -0.37,
+      "color": "orange",
+      "label": "BFF check"
+     },
+     "d": {
+      "type": "server",
+      "x": 4.07,
+      "y": -4.07,
+      "color": "teal",
+      "label": "chat"
+     }
+    },
+    "links": {
+     "a>c": {
+      "from": "a",
+      "to": "c"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.8
+     },
+     {
+      "route": [
+       "b>c"
+      ],
+      "kind": "x",
+      "rate": 1.4,
+      "bounce": true
+     }
+    ]
+   },
+   "callout": {
+    "kind": "warn",
+    "text": "Attestation lowers abuse, it is not a wall. Limits per user and a daily token budget are the real protection."
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Push",
+   "chapter": "technique",
+   "title": "Push with Notification Hubs",
+   "body": [
+    "The app gets a device token from Apple or Google and registers it at your backend with **tags**: user id, language. The backend sends to a tag, and the hub talks to APNs and FCM.",
+    "Send only \"answer ready\" and an id. The text is loaded after login. People see lock screens."
+   ],
+   "metrics": {
+    "need": {
+     "value": "push",
+     "tone": "good"
+    },
+    "risk": {
+     "value": "no text in push",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "server",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "backend"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Notification Hubs"
+     },
+     "c": {
+      "type": "cloud",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "grey",
+      "size": 0.8,
+      "label": "APNs / FCM"
+     },
+     "d": {
+      "type": "person",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "phone"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "# register: the app calls our BFF, never the hub directly\n@app.put(\"/v1/devices/{device_id}\")\nasync def register(device_id: str, d: Device, user=Depends(auth)):\n    await hub.create_or_update_installation({\n        \"installationId\": device_id,\n        \"platform\": d.platform,               # apns or fcmv1\n        \"pushChannel\": d.push_token,\n        \"tags\": [f\"user:{user.id}\", f\"lang:{d.lang}\"]})\n\n# send: only an id, the app loads the content after login\nasync def answer_ready(user_id, msg_id):\n    await hub.send_template(\n        {\"title\": \"Your answer is ready\", \"msg_id\": msg_id},\n        tag=f\"user:{user_id}\")",
+   "sources": [
+    1,
+    5
+   ]
+  },
+  {
+   "short": "Upload",
+   "chapter": "technique",
+   "title": "Photos: user delegation SAS",
+   "body": [
+    "The app asks the BFF: \"I want to upload 3 MB jpg\". The BFF checks size and type, and gives a link for **one** file, **write only**, 10 minutes. Signed with Entra, not with the storage key.",
+    "After upload: virus scan by Defender for Storage, then use it."
+   ],
+   "metrics": {
+    "need": {
+     "value": "upload",
+     "tone": "good"
+    },
+    "risk": "no text in push"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "app"
+     },
+     "b": {
+      "type": "shield",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "BFF: SAS",
+      "tags": [
+       " 10 min"
+      ]
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "sand",
+      "size": 0.8,
+      "label": "uploads"
+     },
+     "d": {
+      "type": "shield",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "red",
+      "size": 0.8,
+      "label": "virus scan"
+     },
+     "e": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "vision"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "a",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    6
+   ]
+  },
+  {
+   "short": "Settings",
+   "chapter": "technique",
+   "title": "Change the app without a release",
+   "body": [
+    "**App Configuration** holds feature flags and limits: \"photo questions: on for 10%\", \"minimum version 2.1\". The BFF gives them at app start. A bad feature is off in one minute, without waiting for the store.",
+    "This one service saves your night more than any other."
+   ],
+   "metrics": {
+    "need": {
+     "value": "flags",
+     "tone": "good"
+    },
+    "risk": "no text in push"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "App Configuration"
+     },
+     "b": {
+      "type": "server",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "BFF"
+     },
+     "c": {
+      "type": "person",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "app: photo off"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    6
+   ]
+  },
+  {
+   "short": "See",
+   "chapter": "technique",
+   "title": "Follow one tap to the model",
+   "body": [
+    "App makes a trace id and sends it as a header. BFF, chat, search and model use the same id. In Application Insights you see: tap at 0, network 300 ms, server 1.2 s.",
+    "Without this, \"the app is slow\" is a war between mobile team and backend team."
+   ],
+   "metrics": {
+    "need": {
+     "value": "7",
+     "tone": "good"
+    },
+    "risk": "low"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "One trace, from the tap",
+      "lines": [
+       "network           300 ms",
+       "BFF                20 ms",
+       "retrieval         590 ms",
+       "first token       700 ms",
+       "=user sees word  1,610 ms"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "A ring around the same backend",
+   "body": [
+    "Entra or External ID, attestation, push by id, SAS upload with scan, flags, one trace from the tap.",
+    "Login came up many times. Let us follow one identity through the full system."
+   ],
+   "metrics": {
+    "need": "7",
+    "risk": {
+     "value": "low",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "login"
+     },
+     "b": {
+      "type": "shield",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "real app"
+     },
+     "c": {
+      "type": "cloud",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.8,
+      "label": "push"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "sand",
+      "size": 0.8,
+      "label": "photo"
+     },
+     "e": {
+      "type": "gear",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "flags"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Which Azure services do you add for a native mobile app?",
+   "a": "Entra ID or External ID with MSAL, Notification Hubs for push, Blob with short user-delegation SAS for photos, App Configuration for flags and minimum version, Application Insights with a trace id from the device. And a mobile BFF that checks attestation."
+  },
+  {
+   "q": "How do you stop someone from abusing your AI API through the app?",
+   "a": "No secrets in the app. User token required, attestation from Apple or Google, rate limit and daily token budget per user in the gateway, and alerts on unusual use."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

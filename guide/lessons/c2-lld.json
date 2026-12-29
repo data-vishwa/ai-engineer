@@ -1,0 +1,778 @@
+{
+ "title": "Open the Boxes: LLD",
+ "summary": "Case 2 in depth: BFF, answer job, photo flow and the million PDF pipeline as services.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "min",
+   "label": "Minute"
+  },
+  {
+   "id": "open",
+   "label": "Open box"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  },
+  {
+   "id": "a",
+   "label": "image or data",
+   "color": "violet"
+  },
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Open only what is new",
+   "step": 1
+  },
+  {
+   "text": "Service table for the mobile case",
+   "step": 2
+  },
+  {
+   "text": "Resume in three cases",
+   "step": 3
+  },
+  {
+   "text": "Photo flow LLD",
+   "step": 4
+  },
+  {
+   "text": "Tables for bulk loading",
+   "step": 5
+  },
+  {
+   "text": "Azure settings for the mobile case",
+   "step": 6
+  },
+  {
+   "text": "Four classic mobile questions",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  },
+  {
+   "title": "Microsoft: Server-sent events in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/how-to-server-sent-events"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: RAG chunking phase",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase"
+  },
+  {
+   "title": "Microsoft: Azure Notification Hubs",
+   "url": "https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview"
+  },
+  {
+   "title": "Microsoft: Service Bus duplicate detection",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  },
+  {
+   "title": "Microsoft: Front Door origin settings",
+   "url": "https://learn.microsoft.com/en-us/azure/frontdoor/how-to-configure-origin"
+  },
+  {
+   "title": "Microsoft: Notification Hubs secure push",
+   "url": "https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-aspnet-backend-ios-push-apple-apns-secure-notification"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Choose",
+   "chapter": "technique",
+   "title": "Open the parts that are special",
+   "body": [
+    "Do not repeat the LLD of case 1. Say: \"chat and retrieval are the same as in any RAG system. I open what mobile and size add: **BFF with resume**, **photo flow**, **bulk pipeline**.\"",
+    "Reuse shows experience. It also saves you ten minutes."
+   ],
+   "metrics": {
+    "min": "33",
+    "open": "three"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "BFF + resume"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "sand",
+      "size": 0.95,
+      "label": "photo flow"
+     },
+     "c": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "orange",
+      "size": 0.95,
+      "label": "bulk pipeline"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Table",
+   "chapter": "technique",
+   "title": "The service table for case 2",
+   "body": [
+    "mobile-bff, chat-api, answer-worker, vision-worker, retrieval, documents, ingestion in two lanes, notify.",
+    "New against case 1: BFF, vision worker, notify, and the second lane. Mark these four with a star on the board."
+   ],
+   "metrics": {
+    "min": "34",
+    "open": {
+     "value": "table",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service → store, signal",
+      "lines": [
+       "* mobile-bff     none, requests",
+       "* vision-worker  Blob, queue",
+       "* notify         none, events",
+       "* bulk lane      Blob, queue",
+       "others           as in case 1"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Resume",
+   "chapter": "technique",
+   "title": "The resume contract",
+   "body": [
+    "Stream events have a number: `id: 41`. After a lost connection the app sends `after=40`. The BFF reads Redis from 41. Finished long ago? It reads the full text from Cosmos and sends it as one event.",
+    "Three cases, one endpoint: running, finished, unknown."
+   ],
+   "metrics": {
+    "min": "35",
+    "open": {
+     "value": "BFF",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "GET .../9/stream?after=40",
+      "lines": [
+       "running         Redis from 41",
+       "finished        full text, Cosmos",
+       "unknown         404",
+       "not my message  404"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "id: 41\nevent: token\ndata: {\"t\":\"25\"}\n\nid: 42\nevent: token\ndata: {\"t\":\" Nm\"}\n\n: heartbeat every 15 s keeps the line open\n\nid: 43\nevent: done\ndata: {\"message_id\":\"9\",\"sources\":[{\"doc\":\"d_77\",\"page\":87}]}",
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Photo",
+   "chapter": "technique",
+   "title": "The photo flow as services",
+   "body": [
+    "App asks the BFF for an upload link, sends the photo to Blob. Event starts the **vision-worker**: scan, make smaller, read the plate. Result \"P-200B, 97%\" goes to the chat.",
+    "Under 80% sure? Ask the person: \"Is it P-200B?\" A wrong model here means a wrong torque later."
+   ],
+   "metrics": {
+    "min": "36",
+    "open": {
+     "value": "photo",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "h0": {
+      "type": "person",
+      "x": -9.42,
+      "y": 1.68,
+      "color": "blue",
+      "label": "app",
+      "size": 0.6
+     },
+     "h1": {
+      "type": "hex",
+      "x": -6.645,
+      "y": -1.095,
+      "color": "blue",
+      "label": "BFF",
+      "size": 0.6
+     },
+     "h2": {
+      "type": "cylinder",
+      "x": -3.87,
+      "y": -3.87,
+      "color": "sand",
+      "label": "Blob",
+      "size": 0.6
+     },
+     "h3": {
+      "type": "hex",
+      "x": -1.095,
+      "y": -6.645,
+      "color": "teal",
+      "label": "vision",
+      "size": 0.6
+     },
+     "h4": {
+      "type": "cylinder",
+      "x": 1.68,
+      "y": -9.42,
+      "color": "red",
+      "label": "Redis",
+      "size": 0.6
+     },
+     "m00": {
+      "type": "tile",
+      "x": -7.528,
+      "y": 3.572,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m01": {
+      "type": "tile",
+      "x": -4.753,
+      "y": 0.797,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m11": {
+      "type": "tile",
+      "x": -3.506,
+      "y": 2.044,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m10": {
+      "type": "tile",
+      "x": -6.281,
+      "y": 4.819,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m20": {
+      "type": "tile",
+      "x": -5.034,
+      "y": 6.066,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m22": {
+      "type": "tile",
+      "x": 0.516,
+      "y": 0.516,
+      "color": "sand",
+      "size": 0.22
+     },
+     "m32": {
+      "type": "tile",
+      "x": 1.763,
+      "y": 1.763,
+      "color": "sand",
+      "size": 0.22
+     },
+     "m33": {
+      "type": "tile",
+      "x": 4.538,
+      "y": -1.012,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m43": {
+      "type": "tile",
+      "x": 5.785,
+      "y": 0.235,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m44": {
+      "type": "tile",
+      "x": 8.56,
+      "y": -2.54,
+      "color": "red",
+      "size": 0.22
+     },
+     "m54": {
+      "type": "tile",
+      "x": 9.807,
+      "y": -1.293,
+      "color": "red",
+      "size": 0.22
+     },
+     "m50": {
+      "type": "tile",
+      "x": -1.293,
+      "y": 9.807,
+      "color": "blue",
+      "size": 0.22
+     }
+    },
+    "links": {
+     "h0>m00": {
+      "from": "h0",
+      "to": "m00",
+      "style": "dashed"
+     },
+     "h1>m01": {
+      "from": "h1",
+      "to": "m01",
+      "style": "dashed"
+     },
+     "m00>m01": {
+      "from": "m00",
+      "to": "m01",
+      "label": "link please"
+     },
+     "m01>m11": {
+      "from": "m01",
+      "to": "m11",
+      "style": "dashed"
+     },
+     "m00>m10": {
+      "from": "m00",
+      "to": "m10",
+      "style": "dashed"
+     },
+     "m11>m10": {
+      "from": "m11",
+      "to": "m10",
+      "label": "10 min link"
+     },
+     "m10>m20": {
+      "from": "m10",
+      "to": "m20",
+      "style": "dashed"
+     },
+     "h2>m22": {
+      "from": "h2",
+      "to": "m22",
+      "style": "dashed"
+     },
+     "m20>m22": {
+      "from": "m20",
+      "to": "m22",
+      "label": "photo"
+     },
+     "m22>m32": {
+      "from": "m22",
+      "to": "m32",
+      "style": "dashed"
+     },
+     "h3>m33": {
+      "from": "h3",
+      "to": "m33",
+      "style": "dashed"
+     },
+     "m32>m33": {
+      "from": "m32",
+      "to": "m33",
+      "label": "event"
+     },
+     "m33>m43": {
+      "from": "m33",
+      "to": "m43",
+      "style": "dashed"
+     },
+     "h4>m44": {
+      "from": "h4",
+      "to": "m44",
+      "style": "dashed"
+     },
+     "m43>m44": {
+      "from": "m43",
+      "to": "m44",
+      "label": "P-200B, 97%"
+     },
+     "m44>m54": {
+      "from": "m44",
+      "to": "m54",
+      "style": "dashed"
+     },
+     "m20>m50": {
+      "from": "m20",
+      "to": "m50",
+      "style": "dashed"
+     },
+     "m54>m50": {
+      "from": "m54",
+      "to": "m50",
+      "label": "filter set"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "m00>m01"
+      ],
+      "kind": "u",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m11>m10"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m20>m22"
+      ],
+      "kind": "a",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m32>m33"
+      ],
+      "kind": "d",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m43>m44"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m54>m50"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    5,
+    6
+   ]
+  },
+  {
+   "short": "Bulk",
+   "chapter": "technique",
+   "title": "The pipeline tables",
+   "body": [
+    "`document` with family, version, state. `document_part` with part, state, tries. `outbox` for events. Fan-in by one SQL statement.",
+    "Draw the three tables and the arrow from part to document. Then the numbers: 8 pages a second, 12 OCR calls together, two lanes."
+   ],
+   "metrics": {
+    "min": "37",
+    "open": "bulk"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "label": "document",
+      "tags": [
+       "1M rows"
+      ]
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "label": "document_part",
+      "tags": [
+       "1.3M rows"
+      ]
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "sand",
+      "label": "outbox",
+      "tags": [
+       "events"
+      ]
+     }
+    },
+    "links": {
+     "b>a": {
+      "from": "b",
+      "to": "a",
+      "label": "fan in"
+     },
+     "a>c": {
+      "from": "a",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "b>a"
+      ],
+      "kind": "d",
+      "rate": 0.7
+     },
+     {
+      "route": [
+       "a>c"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    7,
+    2
+   ]
+  },
+  {
+   "short": "Azure",
+   "chapter": "technique",
+   "title": "Azure settings that are special here",
+   "body": [
+    "Notification Hubs with tags by user. Blob with user delegation links and lifecycle. App Configuration for flags and minimum version. AI Search 2 × 3. Two embedding deployments. Entra with PKCE. Front Door with a 240 s origin timeout.",
+    "Seven lines, no logo party."
+   ],
+   "metrics": {
+    "min": "38",
+    "open": {
+     "value": "Azure",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Special in case 2",
+      "lines": [
+       "push        Notification Hubs, tags",
+       "photos      Blob, 10 min link",
+       "flags       App Configuration",
+       "search      S1, 2 × 3",
+       "embeddings  live + bulk"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "short": "Traps",
+   "chapter": "problem",
+   "title": "What they will ask now",
+   "body": [
+    "\"App killed during the answer?\" Job goes on, push with id, text loads after opening. \"Old app version?\" BFF checks the header, answers 426 with an update text. \"Two phones?\" Same chat id, both read the same Redis stream. \"No network for a day?\" Questions wait in the app with their ids."
+   ],
+   "metrics": {
+    "min": "40",
+    "open": "Azure"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Trap → answer",
+      "lines": [
+       "app killed   job + push id",
+       "old version  426, update",
+       "two phones   same stream",
+       "offline      queue in the app"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    10,
+    4
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Special parts deep, the rest by name",
+   "body": [
+    "Star the new services, resume contract, photo flow, three tables, seven Azure lines, four traps.",
+    "Now the full answer, spoken."
+   ],
+   "metrics": {
+    "min": "40",
+    "open": {
+     "value": "done",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "resume"
+     },
+     "b": {
+      "type": "tile",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "photo"
+     },
+     "c": {
+      "type": "tile",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "bulk"
+     },
+     "d": {
+      "type": "tile",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "Azure"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    6
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How does the stream resume work in detail?",
+   "a": "Every token event has a number and lives in a Redis stream under the message id. The client reconnects with the last number. Running: continue from there. Finished: full text from Cosmos. Not my message: 404. Heartbeats keep the connection open."
+  },
+  {
+   "q": "What is different in the LLD for mobile compared to web?",
+   "a": "A BFF, client-made ids with an offline queue, resume by number, direct upload with short links, push with ids only, version checks, and flags to switch features off without a store release."
+  }
+ ],
+ "illustrative": "A practice interview. The company, the answers and all numbers are invented. Service limits come from the linked docs"
+}

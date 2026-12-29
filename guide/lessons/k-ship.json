@@ -1,0 +1,683 @@
+{
+ "title": "From Git to Running Pods",
+ "summary": "Image, registry, Helm, GitOps, canary and rollback for one service.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "step",
+   "label": "Step"
+  },
+  {
+   "id": "ver",
+   "label": "Version live"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The delivery path",
+   "step": 1
+  },
+  {
+   "text": "Build a good image",
+   "step": 2
+  },
+  {
+   "text": "A shared chart",
+   "step": 3
+  },
+  {
+   "text": "Why GitOps",
+   "step": 4
+  },
+  {
+   "text": "Automated canary",
+   "step": 5
+  },
+  {
+   "text": "Zero downtime data changes",
+   "step": 6
+  },
+  {
+   "text": "Release all four things the same way",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "Microsoft: AKS app routing with Gateway API",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/app-routing-gateway-api"
+  },
+  {
+   "title": "Kubernetes: Deployments",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  },
+  {
+   "title": "AI Engineering: chapter summaries",
+   "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Way",
+   "chapter": "technique",
+   "title": "The way of one change",
+   "body": [
+    "Git push, build, test, image in **ACR**, change of the version in the config repo, **GitOps** in the cluster sees it and pulls.",
+    "Important: the pipeline never touches the cluster. The cluster pulls from inside. So a private cluster is no problem."
+   ],
+   "metrics": {
+    "step": "overview",
+    "ver": "1.8.2"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Git"
+     },
+     "b": {
+      "type": "gear",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "build + test"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.8,
+      "label": "ACR"
+     },
+     "d": {
+      "type": "papers",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "sand",
+      "size": 0.8,
+      "label": "config repo"
+     },
+     "e": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "AKS pulls"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Image",
+   "chapter": "technique",
+   "title": "A small, safe image",
+   "body": [
+    "Two stages: build in a big image, run in a small one. No root, fixed base version, no secrets, no model files.",
+    "95 MB starts faster than 1.4 GB. In the morning peak you feel this. Scan for known holes, sign it, and let only signed images run."
+   ],
+   "metrics": {
+    "step": {
+     "value": "image",
+     "tone": "good"
+    },
+    "ver": "1.8.2"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "chat-api image",
+      "lines": [
+       "before       1,400 MB",
+       "=after           95 MB",
+       "pull before      38 s",
+       "=pull after        4 s"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "FROM python:3.13-slim AS build\nWORKDIR /app\nCOPY pyproject.toml uv.lock ./\nRUN pip install uv && uv sync --frozen --no-dev\nCOPY app ./app\n\nFROM python:3.13-slim\nRUN useradd -u 10001 app\nWORKDIR /app\nCOPY --from=build --chown=10001 /app /app\nUSER 10001\nENV PATH=\"/app/.venv/bin:$PATH\" PYTHONUNBUFFERED=1\nEXPOSE 8080\nCMD [\"uvicorn\", \"app.main:api\", \"--host\", \"0.0.0.0\", \\\n     \"--port\", \"8080\", \"--timeout-graceful-shutdown\", \"110\"]",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Chart",
+   "chapter": "technique",
+   "title": "One Helm chart for all services",
+   "body": [
+    "The platform gives **one** chart: deployment, service, scaling, budget, identity, network policy. Each service has only a small values file.",
+    "A better default in the chart reaches nine services with one version change."
+   ],
+   "metrics": {
+    "step": {
+     "value": "chart",
+     "tone": "good"
+    },
+    "ver": "1.8.2"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "label": "common chart"
+     },
+     "b": {
+      "type": "papers",
+      "x": -3.44,
+      "y": -3.44,
+      "color": "sand",
+      "label": "chat-api values"
+     },
+     "c": {
+      "type": "papers",
+      "x": 0.86,
+      "y": 0.86,
+      "color": "sand",
+      "label": "retrieval values"
+     },
+     "d": {
+      "type": "papers",
+      "x": 5.16,
+      "y": 5.16,
+      "color": "sand",
+      "label": "notify values"
+     },
+     "e": {
+      "type": "server",
+      "x": 4.56,
+      "y": -2.84,
+      "color": "green",
+      "label": "same shape"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "a>c": {
+      "from": "a",
+      "to": "c"
+     },
+     "a>d": {
+      "from": "a",
+      "to": "d"
+     },
+     "b>e": {
+      "from": "b",
+      "to": "e"
+     },
+     "c>e": {
+      "from": "c",
+      "to": "e"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>e"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "a>d",
+       "d>e"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     }
+    ]
+   },
+   "code": "# chat-api/values-prod.yaml\nimage: { repository: acrassist.azurecr.io/chat-api, tag: 1.9.0 }\npool: api\nresources:\n  requests: { cpu: 250m, memory: 512Mi }\n  limits:   { memory: 768Mi }          # no cpu limit\nprobes:\n  readiness: { path: /readyz, periodSeconds: 5 }\n  liveness:  { path: /healthz, periodSeconds: 10 }\nlifecycle:\n  preStopSeconds: 10\n  terminationGraceSeconds: 120         # open streams may finish\nidentity: { clientId: \"<managed-identity>\" }\nscaling:\n  min: 3\n  max: 30\n  prometheus:\n    query: sum(open_streams{app=\"chat-api\"})\n    threshold: \"100\"\nenv:\n  RETRIEVAL_URL: retrieval.knowledge.svc:50051\n  INDEX_ALIAS: chunks-live",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "GitOps",
+   "chapter": "technique",
+   "title": "GitOps: Git is the truth",
+   "body": [
+    "Flux, as an AKS extension, or Argo CD looks at the config repo each minute. Different from the cluster? It changes the cluster. Someone changed by hand? It changes it back.",
+    "Who deployed what and when? `git log`. Rollback? `git revert`. The auditor loves it too."
+   ],
+   "metrics": {
+    "step": {
+     "value": "sync",
+     "tone": "good"
+    },
+    "ver": "1.8.2"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "merge"
+     },
+     "b": {
+      "type": "papers",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "config repo"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "Flux inside"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "pods"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Canary",
+   "chapter": "technique",
+   "title": "Canary with real numbers",
+   "body": [
+    "1.9.0 gets 5% of the traffic. For 20 minutes compare with 1.8.2: errors, first word p95, not-found rate, tokens per answer. Good: 25%, 100%. Bad: back to 0 by itself.",
+    "Gateway API can split by weight. Tools like Flagger or Argo Rollouts move the numbers for you."
+   ],
+   "metrics": {
+    "step": "canary",
+    "ver": {
+     "value": "1.8.2 + 5%",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "g": {
+      "type": "shield",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "label": "gateway"
+     },
+     "a": {
+      "type": "hex",
+      "x": -1.47,
+      "y": -3.69,
+      "color": "blue",
+      "label": "1.8.2",
+      "tags": [
+       "95%"
+      ]
+     },
+     "b": {
+      "type": "hex",
+      "x": 4.12,
+      "y": 1.9,
+      "color": "green",
+      "label": "1.9.0",
+      "tags": [
+       "5%"
+      ]
+     },
+     "m": {
+      "type": "papers",
+      "x": 4.44,
+      "y": -4.44,
+      "color": "sand",
+      "label": "compare"
+     }
+    },
+    "links": {
+     "g>a": {
+      "from": "g",
+      "to": "a"
+     },
+     "g>b": {
+      "from": "g",
+      "to": "b"
+     },
+     "a>m": {
+      "from": "a",
+      "to": "m"
+     },
+     "b>m": {
+      "from": "b",
+      "to": "m"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "g>a"
+      ],
+      "kind": "u",
+      "rate": 1.6
+     },
+     {
+      "route": [
+       "g>b"
+      ],
+      "kind": "u",
+      "rate": 0.3
+     }
+    ]
+   },
+   "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata: { name: chat-api, namespace: chat }\nspec:\n  parentRefs: [ { name: internal-gw, namespace: platform } ]\n  rules:\n    - matches: [ { path: { type: PathPrefix, value: /v1 } } ]\n      timeouts: { request: 240s }\n      backendRefs:\n        - { name: chat-api,        port: 80, weight: 95 }\n        - { name: chat-api-canary, port: 80, weight: 5 }",
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Data change",
+   "chapter": "problem",
+   "title": "The new version needs a new column",
+   "body": [
+    "If pods of 1.8 and 1.9 run together, both must work with the same database. So three releases: **add** the column, **use** it, later **remove** the old one.",
+    "Migration runs as a Job **before** the pods, and never locks a big table. Same for the search index: new field first, then new code."
+   ],
+   "metrics": {
+    "step": "safe data change",
+    "ver": {
+     "value": "both work",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "size": 0.95,
+      "label": "add column"
+     },
+     "b": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "green",
+      "size": 0.95,
+      "label": "code uses it"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "grey",
+      "size": 0.95,
+      "label": "remove old"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Watch out",
+   "chapter": "tradeoff",
+   "title": "Prompt and model need the same way",
+   "body": [
+    "A prompt is a file in the config repo: same review, golden set, canary. A model version is a value: `MAIN_MODEL=...`, never \"latest\". Index alias too.",
+    "So one look in Git tells the exact state of production: code, prompt, model, index. Four values."
+   ],
+   "metrics": {
+    "step": "safe data change",
+    "ver": {
+     "value": "4 values in Git",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Production now",
+      "lines": [
+       "code    1.9.0",
+       "prompt  v15",
+       "model   pinned version",
+       "index   v7"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    5
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Push to Git, the rest walks alone",
+   "body": [
+    "Small image, one chart, cluster pulls, canary decides by numbers, data changes in three steps, four versions in Git.",
+    "15 minutes from merge to 5%. Next: how a request finds the pod."
+   ],
+   "metrics": {
+    "step": {
+     "value": "15 minutes",
+     "tone": "good"
+    },
+    "ver": "1.9.0"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "merge"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "ACR"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "Flux"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "5% then all"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you deploy to a private AKS cluster?",
+   "a": "GitOps. The pipeline builds and tests, pushes the image to the registry and changes the version in a config repo. Flux or Argo CD inside the cluster pulls the change. No outside system needs access to the API server."
+  },
+  {
+   "q": "How do you roll back?",
+   "a": "Git revert of the version, and the cluster follows in about a minute. It works only because data changes are backward compatible: add first, remove later. Prompt, model and index alias roll back the same way."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

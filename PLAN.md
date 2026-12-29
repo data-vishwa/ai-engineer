@@ -1,6 +1,6 @@
 # Plan and contents
 
-74 lessons in 5 parts. Each lesson lists what the reader can explain after it.
+105 lessons in 6 parts. Each lesson lists what the reader can explain after it.
 
 ## Part 1. How Models Work
 
@@ -412,7 +412,238 @@
   - Cost levers
   - Cost per right answer
 
-## Part 5. Interview Skills
+## Part 5. Azure Services in Detail
+
+- **The Front Door Layer** (intermediate, 7 steps). Front Door, WAF, DNS and Application Gateway: what stands between a phone and your code.
+  - What the edge layer solves
+  - What Front Door does
+  - WAF for an AI chat
+  - Edge timeouts and AI answers
+  - Protect the origin
+  - Choose the entry service
+- **API Management in Depth** (advanced, 8 steps). Products, policies, backends and tiers, for normal APIs and for models.
+  - APIM at two places
+  - The vocabulary
+  - Where policies run
+  - Streaming through APIM
+  - Backend pools and breakers
+  - Pick an APIM tier
+  - APIM as code
+- **Where Code Runs** (intermediate, 7 steps). AKS, Container Apps, Functions, jobs and GPUs: pick with reasons, per part of the app.
+  - AKS Automatic and Standard
+  - When Container Apps wins
+  - Good and bad use of Functions
+  - Choose the GPU way
+  - Reason a final choice
+- **Queues and Events** (advanced, 8 steps). Event Grid, Service Bus and Event Hubs, with the settings that matter.
+  - Three messaging services
+  - Lock, complete, dead letter
+  - Publish and subscribe
+  - Sessions versus version check
+  - The claim check pattern
+  - Service Bus tiers
+  - Queue monitoring
+- **Stores and Their Limits** (advanced, 8 steps). Cosmos DB, PostgreSQL, Redis and Blob: what goes where, and the math for 50,000 users.
+  - Which data goes where
+  - RU estimation
+  - Autoscale and retention
+  - Avoid hot partitions
+  - Connections from many pods
+  - Use Redis safely
+  - Blob lifecycle
+- **Azure AI Search in Depth** (advanced, 8 steps). Index, indexers or push, tiers, replicas and partitions, with numbers.
+  - Service, index, alias
+  - Pull versus push
+  - Size partitions
+  - Replicas and the SLA
+  - Semantic ranker capacity
+  - Vector compression
+  - Scale search by plan
+- **The AI Services** (intermediate, 7 steps). Foundry models, Document Intelligence, Content Safety, Speech and more: which one for which job.
+  - The AI services family
+  - Separate model deployments
+  - Pick a Document Intelligence model
+  - Content Safety in the flow
+  - Add voice the safe way
+  - Track quotas early
+- **Services for a Mobile App** (advanced, 8 steps). Everything a native AI app needs in Azure that a web app does not.
+  - The mobile ring
+  - Workforce or customer identity
+  - Stop fake clients
+  - Push the safe way
+  - Secure direct upload
+  - Feature flags for mobile
+  - End to end tracing
+- **Identity From Phone to Database** (advanced, 7 steps). One user token, exchanged step by step, and services without passwords.
+  - Two identities per call
+  - Validate a token right
+  - On-behalf-of flow
+  - Workload identity
+  - Handle remaining secrets
+  - Control human access
+- **The Private Network** (advanced, 7 steps). Hub and spoke, subnets, private endpoints and the way out.
+  - Hub and spoke
+  - Plan the subnets
+  - What private endpoints do
+  - Private DNS, the usual suspect
+  - Egress control
+  - Private cluster trade-off
+- **Watch, Protect, Pay** (intermediate, 7 steps). Monitor, Application Insights, Defender, Policy and cost, set up from day one.
+  - The three signals on Azure
+  - What a trace contains
+  - Control log cost
+  - Guardrails by policy
+  - Security monitoring
+  - Cost ownership
+
+## Part 5. HLD and LLD by Microservice
+
+- **Enterprise HLD, Layer by Layer** (advanced, 8 steps). The complete high level design in six layers, with 22 boxes that you can still explain.
+  - The six layers
+  - Draw clients and edge
+  - Draw the app services
+  - Draw the AI layer
+  - Draw the knowledge layer
+  - Draw the platform strip
+  - Present the full HLD
+- **The Service Map** (advanced, 8 steps). Nine microservices: what each owns, its data, its Azure parts and its scaling signal.
+  - The service card
+  - Cards for online services
+  - Cards for knowledge services
+  - Cards for side services
+  - Draw the call map
+  - Match services to teams
+  - A common service template
+- **LLD: Mobile BFF** (advanced, 7 steps). The small service made only for phones: endpoints, limits, and what it must not do.
+  - Why a BFF exists
+  - What the BFF does
+  - BFF endpoints
+  - The send and stream sequence
+  - Keep the BFF thin
+  - Deploy settings for the BFF
+- **LLD: Chat API and Answer Worker** (advanced, 9 steps). Classes, states, tables and events of the two services in the middle.
+  - Why two services
+  - The accept path
+  - The answer state machine
+  - Class design of the worker
+  - Sequence across services
+  - Cosmos containers
+  - Recovery of a broken answer
+  - Scaling both services
+- **LLD: Retrieval Service** (advanced, 8 steps). The API contract, the steps, the index schema and the settings of search.
+  - The retrieval contract
+  - The step pipeline
+  - Index schema decisions
+  - The query in detail
+  - Degraded modes
+  - Caches inside retrieval
+  - Quality gate of retrieval
+- **LLD: Document Service** (advanced, 8 steps). The boss of truth: metadata, versions, rights, deletes and the outbox.
+  - What the document service owns
+  - Document API
+  - Outbox in detail
+  - Cheap permission updates
+  - Verified deletion
+  - Reconciliation job
+  - Deploy settings for documents
+- **LLD: Ingestion Workers** (advanced, 8 steps). Four small workers, their messages, their limits, and their scaling.
+  - Four workers, one image
+  - Design the message
+  - Fan-out and fan-in
+  - A distributed limiter
+  - Inside the embed worker
+  - Switch versions cleanly
+  - Separate live and bulk lanes
+- **LLD: Tools Service** (advanced, 7 steps). How the agent acts in other systems: registry, checks, approval, audit.
+  - Why a tools service
+  - Tool registry record
+  - The checks in order
+  - Durable approval flow
+  - Protect legacy systems
+  - Audit for agent actions
+- **LLD: Notify and Feedback** (intermediate, 7 steps). The two quiet services: push messages, and the loop that makes answers better.
+  - Event driven notifications
+  - Notification rules
+  - Collect useful signals
+  - Online quality scoring
+  - The weekly review loop
+  - Privacy in feedback
+- **How Services Talk** (advanced, 8 steps). REST, gRPC and events: contracts, versions, errors, timeouts and retries.
+  - Choose the way to talk
+  - Event envelope and names
+  - Contract versioning
+  - A common error model
+  - Deadline propagation
+  - Avoid retry storms
+  - Decide on a service mesh
+
+## Part 5. Deploy and Scale on AKS
+
+- **Environments and Landing Zone** (intermediate, 7 steps). Before the first pod: subscriptions, environments, and everything as code.
+  - Why infrastructure as code comes first
+  - Split of ownership
+  - Dev, test, prod
+  - Structure of the infrastructure code
+  - Order of building
+  - Detect configuration drift
+- **Build the Cluster** (advanced, 7 steps). From an empty subnet to a production AKS cluster: every important setting with its reason.
+  - Decisions you can not undo
+  - Design node pools
+  - Node math with zone loss
+  - Guardrails per namespace
+  - Spread, budget, priority
+  - Automatic against Standard, again
+- **From Git to Running Pods** (advanced, 8 steps). Image, registry, Helm, GitOps, canary and rollback for one service.
+  - The delivery path
+  - Build a good image
+  - A shared chart
+  - Why GitOps
+  - Automated canary
+  - Zero downtime data changes
+  - Release all four things the same way
+- **Traffic Into the Cluster** (advanced, 8 steps). From the phone to the right pod: every hop, with timeouts, TLS and health.
+  - Know every hop
+  - Gateway API on AKS
+  - TLS on each hop
+  - Probes without self-made outages
+  - Streaming through all hops
+  - Rebalance long connections
+  - Graceful termination in detail
+- **When the Users Come** (advanced, 9 steps). One Monday, hour by hour: from 100 users to 12,000, and what scales at each moment.
+  - The minimum and its reason
+  - Scheduled scaling
+  - Reactive pod scaling
+  - The node gap and placeholder pods
+  - The bottleneck moves
+  - Load shedding levels
+  - Scale down behaviour
+  - Use the night for loading
+- **How Each Azure Service Scales** (advanced, 9 steps). Edge, gateway, pods, search, databases, models: the knob, the speed and the limit of each.
+  - Four questions per layer
+  - Scale the edge
+  - Scale compute and its quota
+  - Scale messaging and cache
+  - Scale the databases
+  - Scale search
+  - Scale model capacity
+  - Build a capacity sheet
+- **Prove It With a Load Test** (advanced, 7 steps). A test that feels like real users, how to read it, and what to fix first.
+  - Why test above the peak
+  - Realistic load
+  - Control the cost of tests
+  - Four kinds of load test
+  - Find bottlenecks one by one
+  - Automated performance gates
+- **When a Zone or Region Fails** (advanced, 8 steps). Zones, second region, backups: what each protects from, and its price.
+  - RTO and RPO with a price
+  - Survive a zone failure
+  - Active-passive design
+  - Replicate each store
+  - Model capacity in the second region
+  - Backup is not replication
+  - Run failure drills
+
+## Part 6. Interview Skills
 
 - **The 45 Minute Plan** (intermediate, 8 steps). What to do in each part of the interview, so you never get lost.
   - What interviewers look for
@@ -467,7 +698,7 @@
   - Pick a partition key
   - Check ownership
 
-## Part 5. Case 1: 50k Users, 100k Documents
+## Part 6. Case 1: 50k Users, 100k Documents
 
 - **Scope and Numbers** (advanced, 6 steps). Case 1 starts: a company chatbot, 50,000 users, 100,000 documents. Minutes 0 to 10.
   - Open the case well
@@ -490,6 +721,14 @@
   - Generation and streaming
   - Sessions and feedback
   - Handle the SQL question
+- **Open the Boxes: LLD** (advanced, 8 steps). The interviewer says: go deeper. Case 1 as microservices, with APIs, data and Azure parts.
+  - Move from HLD to LLD
+  - A service table in 90 seconds
+  - Show the key endpoints
+  - The LLD sequence for case 1
+  - Minimal schemas with reasons
+  - Scaling settings on the board
+  - Four classic LLD questions
 - **Scale It and Break It** (advanced, 8 steps). Minutes 27 to 34: Monday 9 o'clock, full models, dead services.
   - Find the first bottleneck
   - Reduce demand first
@@ -514,7 +753,7 @@
   - Speak platform and delivery
   - Speak the ending
 
-## Part 5. Case 2: Mobile App, 1M PDFs
+## Part 6. Case 2: Mobile App, 1M PDFs
 
 - **What Mobile Changes** (advanced, 6 steps). Case 2: a native mobile app with an AI chatbot, 50,000 users and 1 million PDFs. Minutes 0 to 9.
   - See what is really new
@@ -547,6 +786,14 @@
   - LLD of the answer job
   - Failure list for mobile
   - Prove quality and cut scope
+- **Open the Boxes: LLD** (advanced, 8 steps). Case 2 in depth: BFF, answer job, photo flow and the million PDF pipeline as services.
+  - Open only what is new
+  - Service table for the mobile case
+  - Resume in three cases
+  - Photo flow LLD
+  - Tables for bulk loading
+  - Azure settings for the mobile case
+  - Four classic mobile questions
 - **The Whole Answer, Spoken** (advanced, 8 steps). Case 2 as you would say it in 45 minutes, with draw and do-not-draw at each moment.
   - Speak the opening of case 2
   - Speak the skeleton of case 2
@@ -556,7 +803,7 @@
   - Speak the platform part
   - Speak the ending of case 2
 
-## Part 5. Final Round
+## Part 6. Final Round
 
 - **Trade-off Questions** (advanced, 7 steps). Sixteen "why not" questions, and a way to answer any of them.
   - The answer form

@@ -1,0 +1,1085 @@
+{
+ "title": "LLD: Chat API and Answer Worker",
+ "summary": "Classes, states, tables and events of the two services in the middle.",
+ "minutes": 9,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "st",
+   "label": "State"
+  },
+  {
+   "id": "ms",
+   "label": "Time (ms)"
+  }
+ ],
+ "legend": [
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "v",
+   "label": "vectors",
+   "color": "violet"
+  },
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Why two services",
+   "step": 1
+  },
+  {
+   "text": "The accept path",
+   "step": 2
+  },
+  {
+   "text": "The answer state machine",
+   "step": 3
+  },
+  {
+   "text": "Class design of the worker",
+   "step": 4
+  },
+  {
+   "text": "Sequence across services",
+   "step": 5
+  },
+  {
+   "text": "Cosmos containers",
+   "step": 6
+  },
+  {
+   "text": "Recovery of a broken answer",
+   "step": 7
+  },
+  {
+   "text": "Scaling both services",
+   "step": 8
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "Microsoft: Cosmos DB limits",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: AI agent orchestration patterns",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns"
+  },
+  {
+   "title": "Mother of AI: production agentic RAG course",
+   "url": "https://github.com/jamwithai/production-agentic-rag-course"
+  },
+  {
+   "title": "Microsoft: Server-sent events in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/how-to-server-sent-events"
+  },
+  {
+   "title": "Microsoft: Cosmos DB partitioning",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning"
+  },
+  {
+   "title": "Kubernetes: Deployments",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  },
+  {
+   "title": "Microsoft: Service Bus dead-letter queues",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Split",
+   "chapter": "technique",
+   "title": "Two services, one table between",
+   "body": [
+    "**chat-api**: fast, saves the question, starts a job, streams the result. **answer-worker**: takes the job, searches, calls the model, writes tokens to Redis.",
+    "The API pod can restart in the middle. The answer goes on."
+   ],
+   "metrics": {
+    "st": "-",
+    "ms": "-"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "chat-api"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "jobs"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "answer-worker"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "Redis stream"
+     },
+     "p": {
+      "type": "panel",
+      "x": 3.44,
+      "y": 3.44,
+      "title": "Phone reads from",
+      "lines": [
+       "any chat-api pod"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Accept",
+   "chapter": "technique",
+   "title": "chat-api: accept a question",
+   "body": [
+    "Check owner of the chat, check the user's daily budget, save the question with id 9, put a job, answer 202. All under 50 ms.",
+    "If id 9 exists already, return the same 202. This is the idempotency, and it is only a **unique key** in Cosmos."
+   ],
+   "metrics": {
+    "st": "queued",
+    "ms": {
+     "value": "27",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "POST /v1/messages → ms",
+      "lines": [
+       "check token, owner  5",
+       "budget in Redis     2",
+       "save in Cosmos      12",
+       "put job             8",
+       "=answer 202          27"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "@app.post(\"/v1/chats/{chat_id}/messages\", status_code=202)\nasync def ask(chat_id: str, m: NewMessage, user=Depends(auth)):\n    await chats.check_owner(chat_id, user.id)        # 404 if not mine\n    await budget.reserve(user.id, tokens=4000)       # 429 if empty\n    try:\n        await chats.create(Message(\n            id=m.id, pk=chat_id, role=\"user\",\n            text=m.text, user_id=user.id, state=\"queued\"))\n    except AlreadyExists:\n        return Accepted(id=m.id)                     # same request again\n    await jobs.put(AnswerJob(\n        message_id=m.id, chat_id=chat_id, user_id=user.id,\n        groups=user.groups, trace=current_trace(),\n        deadline=now() + 60))\n    return Accepted(id=m.id)",
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "States",
+   "chapter": "technique",
+   "title": "States of one answer",
+   "body": [
+    "queued, searching, writing, done. Or failed, stopped, expired. Only the worker changes the state, and each change checks the old one, so two workers can not fight.",
+    "**Expired** is important: a job which waited 60 seconds is not needed any more. The user has gone."
+   ],
+   "metrics": {
+    "st": {
+     "value": "7 states",
+     "tone": "good"
+    },
+    "ms": "27"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -6.53,
+      "y": 3.09,
+      "color": "sand",
+      "size": 0.8,
+      "label": "queued"
+     },
+     "b": {
+      "type": "tile",
+      "x": -3.323,
+      "y": -0.117,
+      "color": "violet",
+      "size": 0.8,
+      "label": "searching"
+     },
+     "c": {
+      "type": "tile",
+      "x": -0.117,
+      "y": -3.323,
+      "color": "teal",
+      "size": 0.8,
+      "label": "writing"
+     },
+     "d": {
+      "type": "tile",
+      "x": 3.09,
+      "y": -6.53,
+      "color": "green",
+      "size": 0.8,
+      "label": "done"
+     },
+     "x": {
+      "type": "tile",
+      "x": -0.32,
+      "y": 6.34,
+      "color": "grey",
+      "label": "expired"
+     },
+     "f": {
+      "type": "tile",
+      "x": 3.01,
+      "y": 3.01,
+      "color": "red",
+      "label": "failed"
+     },
+     "s": {
+      "type": "tile",
+      "x": 6.34,
+      "y": -0.32,
+      "color": "orange",
+      "label": "stopped"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "a>x": {
+      "from": "a",
+      "to": "x"
+     },
+     "b>f": {
+      "from": "b",
+      "to": "f"
+     },
+     "c>s": {
+      "from": "c",
+      "to": "s"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Classes",
+   "chapter": "technique",
+   "title": "Inside the worker",
+   "body": [
+    "`AnswerJobHandler` runs the use case. It knows only interfaces: `History`, `Retriever`, `ChatModel`, `TokenSink`, `Safety`. Adapters speak with Azure.",
+    "Prompt building is one pure function: input in, messages out. You can test it without any network."
+   ],
+   "metrics": {
+    "st": "-",
+    "ms": "27"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "gear",
+      "x": -3.01,
+      "y": -3.01,
+      "color": "orange",
+      "label": "JobHandler"
+     },
+     "b": {
+      "type": "tile",
+      "x": -3.52,
+      "y": 6.1,
+      "color": "green",
+      "size": 0.8,
+      "label": "History"
+     },
+     "c": {
+      "type": "tile",
+      "x": -0.313,
+      "y": 2.893,
+      "color": "violet",
+      "size": 0.8,
+      "label": "Retriever"
+     },
+     "d": {
+      "type": "tile",
+      "x": 2.893,
+      "y": -0.313,
+      "color": "teal",
+      "size": 0.8,
+      "label": "ChatModel"
+     },
+     "e": {
+      "type": "tile",
+      "x": 6.1,
+      "y": -3.52,
+      "color": "red",
+      "size": 0.8,
+      "label": "TokenSink"
+     },
+     "p": {
+      "type": "panel",
+      "x": 4.73,
+      "y": 4.73,
+      "title": "Adapters",
+      "lines": [
+       "Cosmos, AI Search, APIM, Redis"
+      ]
+     }
+    },
+    "links": {
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     },
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "a>c": {
+      "from": "a",
+      "to": "c"
+     },
+     "a>d": {
+      "from": "a",
+      "to": "d"
+     },
+     "a>e": {
+      "from": "a",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>c"
+      ],
+      "kind": "v",
+      "rate": 0.7
+     },
+     {
+      "route": [
+       "a>d"
+      ],
+      "kind": "t",
+      "rate": 0.7
+     }
+    ]
+   },
+   "code": "class AnswerJobHandler:\n    def __init__(self, history: History, retriever: Retriever,\n                 model: ChatModel, sink: TokenSink, safety: Safety,\n                 repo: MessageRepo):\n        ...\n\n    async def handle(self, job: AnswerJob) -> None:\n        if job.expired() or not await self.repo.move(\n                job.message_id, \"queued\", \"searching\"):\n            return                              # old, or another worker has it\n        try:\n            async with asyncio.timeout(job.left()):\n                turns = await self.history.last(job.chat_id, 6)\n                q = await standalone(turns, job.message_id)\n                hits = await self.retriever.search(q, job.groups)\n                if not hits:\n                    return await self.finish(job, NOT_FOUND, [])\n                await self.sink.sources(job.message_id, hits)\n                await self.repo.move(job.message_id, \"searching\", \"writing\")\n                text = \"\"\n                async for t in self.model.stream(prompt(q, hits, turns)):\n                    text += t\n                    await self.sink.token(job.message_id, t)\n                    if await self.sink.stop_requested(job.message_id):\n                        return await self.finish(job, text, hits, \"stopped\")\n                await self.finish(job, checked(text, hits), hits)\n        except Exception as e:\n            await self.fail(job, reason=classify(e))",
+   "sources": [
+    5
+   ]
+  },
+  {
+   "short": "Full flow",
+   "chapter": "technique",
+   "title": "The flow between the parts",
+   "body": [
+    "Question to 202 in 27 ms. Worker takes the job, asks retrieval, opens the model stream, writes to Redis. The API pod reads Redis and sends SSE.",
+    "First word at about 1.4 seconds. Then `answer.completed` goes out as an event."
+   ],
+   "metrics": {
+    "st": "writing",
+    "ms": {
+     "value": "1,400 first word",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "h0": {
+      "type": "hex",
+      "x": -9.42,
+      "y": 1.68,
+      "color": "blue",
+      "label": "chat-api",
+      "size": 0.6
+     },
+     "h1": {
+      "type": "hex",
+      "x": -6.645,
+      "y": -1.095,
+      "color": "teal",
+      "label": "worker",
+      "size": 0.6
+     },
+     "h2": {
+      "type": "sphere",
+      "x": -3.87,
+      "y": -3.87,
+      "color": "violet",
+      "label": "retrieval",
+      "size": 0.6
+     },
+     "h3": {
+      "type": "shield",
+      "x": -1.095,
+      "y": -6.645,
+      "color": "orange",
+      "label": "gateway",
+      "size": 0.6
+     },
+     "h4": {
+      "type": "cylinder",
+      "x": 1.68,
+      "y": -9.42,
+      "color": "red",
+      "label": "Redis",
+      "size": 0.6
+     },
+     "m00": {
+      "type": "tile",
+      "x": -7.528,
+      "y": 3.572,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m01": {
+      "type": "tile",
+      "x": -4.753,
+      "y": 0.797,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m11": {
+      "type": "tile",
+      "x": -3.506,
+      "y": 2.044,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m12": {
+      "type": "tile",
+      "x": -0.731,
+      "y": -0.731,
+      "color": "violet",
+      "size": 0.22
+     },
+     "m22": {
+      "type": "tile",
+      "x": 0.516,
+      "y": 0.516,
+      "color": "violet",
+      "size": 0.22
+     },
+     "m21": {
+      "type": "tile",
+      "x": -2.259,
+      "y": 3.291,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m31": {
+      "type": "tile",
+      "x": -1.012,
+      "y": 4.538,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m33": {
+      "type": "tile",
+      "x": 4.538,
+      "y": -1.012,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m43": {
+      "type": "tile",
+      "x": 5.785,
+      "y": 0.235,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m41": {
+      "type": "tile",
+      "x": 0.235,
+      "y": 5.785,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m51": {
+      "type": "tile",
+      "x": 1.482,
+      "y": 7.032,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m54": {
+      "type": "tile",
+      "x": 9.807,
+      "y": -1.293,
+      "color": "red",
+      "size": 0.22
+     },
+     "m64": {
+      "type": "tile",
+      "x": 11.054,
+      "y": -0.046,
+      "color": "red",
+      "size": 0.22
+     },
+     "m60": {
+      "type": "tile",
+      "x": -0.046,
+      "y": 11.054,
+      "color": "blue",
+      "size": 0.22
+     }
+    },
+    "links": {
+     "h0>m00": {
+      "from": "h0",
+      "to": "m00",
+      "style": "dashed"
+     },
+     "h1>m01": {
+      "from": "h1",
+      "to": "m01",
+      "style": "dashed"
+     },
+     "m00>m01": {
+      "from": "m00",
+      "to": "m01",
+      "label": "job 9"
+     },
+     "m01>m11": {
+      "from": "m01",
+      "to": "m11",
+      "style": "dashed"
+     },
+     "h2>m12": {
+      "from": "h2",
+      "to": "m12",
+      "style": "dashed"
+     },
+     "m11>m12": {
+      "from": "m11",
+      "to": "m12",
+      "label": "search"
+     },
+     "m12>m22": {
+      "from": "m12",
+      "to": "m22",
+      "style": "dashed"
+     },
+     "m11>m21": {
+      "from": "m11",
+      "to": "m21",
+      "style": "dashed"
+     },
+     "m22>m21": {
+      "from": "m22",
+      "to": "m21",
+      "label": "5 chunks"
+     },
+     "m21>m31": {
+      "from": "m21",
+      "to": "m31",
+      "style": "dashed"
+     },
+     "h3>m33": {
+      "from": "h3",
+      "to": "m33",
+      "style": "dashed"
+     },
+     "m31>m33": {
+      "from": "m31",
+      "to": "m33",
+      "label": "prompt"
+     },
+     "m33>m43": {
+      "from": "m33",
+      "to": "m43",
+      "style": "dashed"
+     },
+     "m31>m41": {
+      "from": "m31",
+      "to": "m41",
+      "style": "dashed"
+     },
+     "m43>m41": {
+      "from": "m43",
+      "to": "m41",
+      "label": "tokens"
+     },
+     "m41>m51": {
+      "from": "m41",
+      "to": "m51",
+      "style": "dashed"
+     },
+     "h4>m54": {
+      "from": "h4",
+      "to": "m54",
+      "style": "dashed"
+     },
+     "m51>m54": {
+      "from": "m51",
+      "to": "m54",
+      "label": "append"
+     },
+     "m54>m64": {
+      "from": "m54",
+      "to": "m64",
+      "style": "dashed"
+     },
+     "m00>m60": {
+      "from": "m00",
+      "to": "m60",
+      "style": "dashed"
+     },
+     "m64>m60": {
+      "from": "m64",
+      "to": "m60",
+      "label": "read"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "m00>m01"
+      ],
+      "kind": "d",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m11>m12"
+      ],
+      "kind": "v",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m22>m21"
+      ],
+      "kind": "v",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m31>m33"
+      ],
+      "kind": "t",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m43>m41"
+      ],
+      "kind": "t",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m51>m54"
+      ],
+      "kind": "t",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m64>m60"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    3,
+    6
+   ]
+  },
+  {
+   "short": "Data",
+   "chapter": "technique",
+   "title": "What is stored",
+   "body": [
+    "One container `chats`, key `/chatId`. Items: `chat`, `message`. A second container `userChats`, key `/userId`, only for the list. Written by the **change feed**, so the API does not write two times.",
+    "Each answer saves sources with document version, versions of prompt, model and index, tokens and trace."
+   ],
+   "metrics": {
+    "st": "saved",
+    "ms": "1,400 first word"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -2.96,
+      "y": 2.96,
+      "color": "green",
+      "label": "chats",
+      "tags": [
+       "key: chatId"
+      ]
+     },
+     "b": {
+      "type": "gear",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "label": "change feed"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 2.96,
+      "y": -2.96,
+      "color": "green",
+      "label": "userChats",
+      "tags": [
+       "key: userId"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.7
+     }
+    ]
+   },
+   "sources": [
+    7,
+    2
+   ]
+  },
+  {
+   "short": "Die",
+   "chapter": "problem",
+   "title": "The worker dies at word 60",
+   "body": [
+    "The job lock ends after 30 seconds, another worker takes it. State is \"writing\". It can not continue the same text, so it writes a `restart` mark in Redis and begins again. The phone clears the text and shows the new one.",
+    "At a normal deploy this never happens: old workers take no new jobs and finish the open ones."
+   ],
+   "metrics": {
+    "st": "restarted",
+    "ms": "+30 s, rare"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "worker 1"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "lock ends"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "worker 2"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "restart mark"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    8,
+    9
+   ]
+  },
+  {
+   "short": "Settings",
+   "chapter": "technique",
+   "title": "Azure parts and scaling",
+   "body": [
+    "chat-api: 3 to 30 pods, on **open streams**, 100 each. answer-worker: 4 to 60 pods, on **waiting jobs**, 10 jobs in one pod at the same time, because it only waits for the network.",
+    "Jobs in Redis Streams or Service Bus? Service Bus if a job may never be lost. For chat, Redis is faster, and an expired job is worthless anyway."
+   ],
+   "metrics": {
+    "st": "7",
+    "ms": "1,400"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "chat-api",
+      "lines": [
+       "pods     3 to 30",
+       "signal   open streams",
+       "per pod  100"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "answer-worker",
+      "lines": [
+       "pods     4 to 60",
+       "signal   waiting jobs",
+       "per pod  10 at once"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    10,
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Accept fast, think in the background",
+   "body": [
+    "202 in 27 ms, seven states, interfaces inside, tokens in Redis, chats in Cosmos, change feed for the list, restart mark, two signals.",
+    "This is the LLD most interviewers ask for. Learn it well. Next: the box called retrieval."
+   ],
+   "metrics": {
+    "st": {
+     "value": "7",
+     "tone": "good"
+    },
+    "ms": {
+     "value": "1,400",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "accept"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "think"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "red",
+      "size": 0.8,
+      "label": "Redis"
+     },
+     "d": {
+      "type": "person",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "stream"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Give the LLD of the chat service.",
+   "a": "Two deployables. chat-api checks owner and budget, saves the message with the client's id, enqueues a job and returns 202. answer-worker runs a state machine: queued, searching, writing, done, and writes tokens to a Redis stream. The API streams from Redis. Cosmos keeps messages by chat id."
+  },
+  {
+   "q": "How do you make sure one question gets only one answer?",
+   "a": "The client creates the message id, Cosmos has it as unique key in the chat, and the worker moves the state from queued to searching with a compare-and-set. So a repeated request or a second worker does nothing."
+  },
+  {
+   "q": "How does stop work while the answer is streaming?",
+   "a": "The client calls stop, the API sets a flag in Redis for this message, the worker checks it between tokens, closes the model stream, and saves the partial text with state stopped."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

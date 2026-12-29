@@ -1,0 +1,488 @@
+{
+ "title": "How Each Azure Service Scales",
+ "summary": "Edge, gateway, pods, search, databases, models: the knob, the speed and the limit of each.",
+ "minutes": 9,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "lay",
+   "label": "Layer"
+  },
+  {
+   "id": "knob",
+   "label": "Knob"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Four questions per layer",
+   "step": 1
+  },
+  {
+   "text": "Scale the edge",
+   "step": 2
+  },
+  {
+   "text": "Scale compute and its quota",
+   "step": 3
+  },
+  {
+   "text": "Scale messaging and cache",
+   "step": 4
+  },
+  {
+   "text": "Scale the databases",
+   "step": 5
+  },
+  {
+   "text": "Scale search",
+   "step": 6
+  },
+  {
+   "text": "Scale model capacity",
+   "step": 7
+  },
+  {
+   "text": "Build a capacity sheet",
+   "step": 8
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Autoscaling guidance",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+  },
+  {
+   "title": "Microsoft: API Management v2 tiers",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/v2-service-tiers-overview"
+  },
+  {
+   "title": "Microsoft: Front Door origin settings",
+   "url": "https://learn.microsoft.com/en-us/azure/frontdoor/how-to-configure-origin"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  },
+  {
+   "title": "Microsoft: Cluster autoscaler",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler-overview"
+  },
+  {
+   "title": "Microsoft: Service Bus premium tier",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging"
+  },
+  {
+   "title": "Microsoft: Cosmos DB limits",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"
+  },
+  {
+   "title": "Microsoft: Cosmos DB partitioning",
+   "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  },
+  {
+   "title": "Microsoft: Search capacity planning",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-capacity-planning"
+  },
+  {
+   "title": "Microsoft: Provisioned throughput",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Table",
+   "chapter": "insight",
+   "title": "Every layer has its own knob",
+   "body": [
+    "People say \"AKS scales\". True, for pods. But a question touches ten services, and the **slowest knob** decides.",
+    "Learn for each: what is the knob, how fast is it, what is the hard limit, and what do you see when it is full."
+   ],
+   "metrics": {
+    "lay": "-",
+    "knob": "-"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "For each layer",
+      "lines": [
+       "knob   what do I turn?",
+       "speed  seconds or weeks?",
+       "limit  where does it end?",
+       "sign   how do I see it?"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Edge",
+   "chapter": "technique",
+   "title": "Edge: Front Door and API Management",
+   "body": [
+    "**Front Door** scales by itself, nothing to turn. **API Management** scales by **units**: up to 10 on Standard v2, 30 on Premium v2. Autoscale on the gateway's load, but plan minutes.",
+    "Sign: gateway time grows while the backend time stays the same."
+   ],
+   "metrics": {
+    "lay": "edge",
+    "knob": "units"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → knob, speed",
+      "lines": [
+       "Front Door      none, automatic",
+       "API Management  units, minutes"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Compute",
+   "chapter": "technique",
+   "title": "Compute: pods and nodes",
+   "body": [
+    "Pods by KEDA, 3 to 60, seconds. Nodes by the cluster autoscaler, minutes. Hard limits: the **core quota** of your subscription, and addresses in the node subnet.",
+    "Sign: pending pods. Check the core quota today. New subscriptions start with small numbers."
+   ],
+   "metrics": {
+    "lay": "compute",
+    "knob": "replicas, nodes"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → knob, speed",
+      "lines": [
+       "pods   KEDA, seconds",
+       "nodes  autoscaler, 2 to 5 min",
+       "cores  quota request, days"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Messages",
+   "chapter": "technique",
+   "title": "Service Bus and Redis",
+   "body": [
+    "**Service Bus** Premium: messaging units 1, 2, 4, 8 or 16. Our small messages need 1. Sign: throttled requests. **Redis**: bigger size, or more shards. Sign: server load over 80%, or keys thrown out early.",
+    "For chat, connections are usually the first Redis limit, not memory."
+   ],
+   "metrics": {
+    "lay": "messages, cache",
+    "knob": "units, size"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → knob, sign",
+      "lines": [
+       "Service Bus  units, throttled",
+       "Redis        size, server load",
+       "both         minutes"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6
+   ]
+  },
+  {
+   "short": "Data",
+   "chapter": "technique",
+   "title": "Cosmos DB and PostgreSQL",
+   "body": [
+    "**Cosmos**: autoscale RU, at once inside the range, no limit in practice if the key is good. 10,000 RU per logical key is hard. Sign: 429. **Postgres**: bigger machine means a short restart, read replicas for reading, PgBouncer for connections.",
+    "So writing in Postgres is the hardest to grow. Keep chat out of it."
+   ],
+   "metrics": {
+    "lay": "data",
+    "knob": "RU, replicas"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → knob, limit",
+      "lines": [
+       "Cosmos          RU, 10k per key",
+       "Postgres read   replicas",
+       "Postgres write  bigger machine"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    7,
+    8
+   ]
+  },
+  {
+   "short": "Search",
+   "chapter": "technique",
+   "title": "AI Search",
+   "body": [
+    "**Replicas** for more questions, **partitions** for more data, up to 36 units. Many minutes, so by schedule. Sign: search latency grows, throttled queries over 0.",
+    "Separate sign for the semantic ranker: it can be full while search is fine."
+   ],
+   "metrics": {
+    "lay": "search",
+    "knob": {
+     "value": "replicas",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → knob, limit",
+      "lines": [
+       "questions  replicas, 12",
+       "data       partitions, 12",
+       "together   36 units",
+       "ranker     3 per unit on S1"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    9,
+    10
+   ]
+  },
+  {
+   "short": "Models",
+   "chapter": "technique",
+   "title": "Models: the slowest knob",
+   "body": [
+    "Tokens per minute. More quota: a request, days or weeks. More PTU: only if the region has it. So the fast knobs are on **your** side: fewer tokens, smaller model, cache, spill to another deployment, load shedding.",
+    "Sign: 429 from the backend, and first token time."
+   ],
+   "metrics": {
+    "lay": "models",
+    "knob": {
+     "value": "tokens",
+     "tone": "bad"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Knob → speed",
+      "lines": [
+       "cache, fewer chunks  now",
+       "small model          now",
+       "spill to standard    now",
+       "more PTU             hours, if free",
+       "more quota           days, weeks"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    11,
+    12
+   ]
+  },
+  {
+   "short": "Sheet",
+   "chapter": "insight",
+   "title": "The capacity sheet",
+   "body": [
+    "One table for three sizes: today, 50,000 users, and 5 times more. For each layer the setting, and who must act how early.",
+    "Make it once with real load test numbers. It answers all \"can we handle...?\" questions in one minute."
+   ],
+   "metrics": {
+    "lay": "all",
+    "knob": {
+     "value": "known",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → 5k, 50k, 250k users",
+      "lines": [
+       "chat pods  3, 36, 160",
+       "API nodes  3, 8, 34",
+       "search     2x2, 2x4, 2x12",
+       "TPM        0.2M, 2.1M, 10M"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "This is my capacity sheet. For five times more users only the model contract needs weeks, all other rows are settings."
+   },
+   "sources": [
+    10,
+    11
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "The slowest knob decides",
+   "body": [
+    "Edge alone, pods in seconds, nodes in minutes, search by plan, Postgres with care, models in weeks. One sheet for all.",
+    "But are these numbers true? Only a load test knows."
+   ],
+   "metrics": {
+    "lay": "10",
+    "knob": {
+     "value": "sheet",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "pods"
+     },
+     "b": {
+      "type": "tile",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "nodes"
+     },
+     "c": {
+      "type": "tile",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "search"
+     },
+     "d": {
+      "type": "tile",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "models"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    10
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How does each layer of your Azure design scale?",
+   "a": "Front Door by itself, API Management by units, pods with KEDA in seconds, nodes in minutes, Service Bus and Redis by size, Cosmos by RU autoscale, search by replicas on a schedule, and models by quota or PTU which takes days or weeks. So the model layer needs the earliest planning."
+  },
+  {
+   "q": "What limits do people forget?",
+   "a": "Subscription core quota, addresses in the node subnet, database connections, semantic ranker concurrency, Document Intelligence requests per second and Redis connections."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

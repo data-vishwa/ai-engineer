@@ -384,7 +384,7 @@
    "title": "Part 4 is complete",
    "body": [
     "Service, quality, usage, cost. SLO with the business, few alerts with runbook, cost per right answer.",
-    "You have now all parts: RAG, agents, models, Azure. Part 5 puts them on the whiteboard, with a clock running."
+    "You have now all parts: RAG, agents, models, Azure. Part 5 opens each service, API and cluster in detail. Part 6 puts all on the whiteboard, with a clock running."
    ],
    "metrics": {
     "slo": {

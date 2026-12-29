@@ -1,0 +1,672 @@
+{
+ "title": "API Management in Depth",
+ "summary": "Products, policies, backends and tiers, for normal APIs and for models.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "apis",
+   "label": "APIs behind"
+  },
+  {
+   "id": "unit",
+   "label": "Scale units"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  },
+  {
+   "id": "x",
+   "label": "error",
+   "color": "red"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "APIM at two places",
+   "step": 1
+  },
+  {
+   "text": "The vocabulary",
+   "step": 2
+  },
+  {
+   "text": "Where policies run",
+   "step": 3
+  },
+  {
+   "text": "Streaming through APIM",
+   "step": 4
+  },
+  {
+   "text": "Backend pools and breakers",
+   "step": 5
+  },
+  {
+   "text": "Pick an APIM tier",
+   "step": 6
+  },
+  {
+   "text": "APIM as code",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: AI gateway in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+  },
+  {
+   "title": "Microsoft: API Management best practices",
+   "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management"
+  },
+  {
+   "title": "Microsoft: Server-sent events in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/how-to-server-sent-events"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  },
+  {
+   "title": "Microsoft: API Management v2 tiers",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/v2-service-tiers-overview"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Two jobs",
+   "chapter": "setup",
+   "title": "One product, two gateways",
+   "body": [
+    "In Cedar's design API Management stands at **two places**. At the front: public APIs for mobile and web. Inside: the LLM gateway between services and models.",
+    "It can be one instance with two groups of APIs, or two instances if teams and risk are different."
+   ],
+   "metrics": {
+    "apis": "2 groups",
+    "unit": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -5.48,
+      "y": 1.18,
+      "color": "blue",
+      "size": 0.95,
+      "label": "phone"
+     },
+     "b": {
+      "type": "shield",
+      "x": -2.15,
+      "y": -2.15,
+      "color": "blue",
+      "size": 0.95,
+      "label": "APIM: public"
+     },
+     "c": {
+      "type": "server",
+      "x": 1.18,
+      "y": -5.48,
+      "color": "teal",
+      "size": 0.95,
+      "label": "services"
+     },
+     "d": {
+      "type": "shield",
+      "x": 3.01,
+      "y": 3.01,
+      "color": "orange",
+      "label": "APIM: models"
+     },
+     "e": {
+      "type": "server",
+      "x": 7.08,
+      "y": -1.06,
+      "color": "violet",
+      "label": "Foundry"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "c>d",
+       "d>e"
+      ],
+      "kind": "t",
+      "rate": 0.8
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Words",
+   "chapter": "technique",
+   "title": "API, product, subscription, backend",
+   "body": [
+    "**API**: your endpoints, imported from OpenAPI. **Product**: a bundle with rules, like \"Mobile app\" or \"Partner\". **Subscription**: a key that says which team calls. **Backend**: where requests go, single or as a pool.",
+    "User identity comes from the token, not from the subscription key."
+   ],
+   "metrics": {
+    "apis": "6",
+    "unit": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Word → meaning",
+      "lines": [
+       "API           endpoints + version",
+       "product       bundle with rules",
+       "subscription  which team",
+       "backend       target, or pool",
+       "policy        what happens"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Policies",
+   "chapter": "technique",
+   "title": "Policies run in four places",
+   "body": [
+    "**Inbound**: before your service, check token, limits, headers. **Backend**: how to call, with retry. **Outbound**: on the way back. **On-error**: one clean error format.",
+    "Keep business logic out. A policy with 200 lines of code is a hidden microservice nobody tests."
+   ],
+   "metrics": {
+    "apis": "6",
+    "unit": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "inbound"
+     },
+     "b": {
+      "type": "gear",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "backend"
+     },
+     "c": {
+      "type": "papers",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "outbound"
+     },
+     "d": {
+      "type": "shield",
+      "x": 4.73,
+      "y": 4.73,
+      "color": "red",
+      "label": "on-error"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>d"
+      ],
+      "kind": "x",
+      "rate": 0.3
+     }
+    ]
+   },
+   "code": "<inbound>\n  <validate-jwt header-name=\"Authorization\"\n      failed-validation-httpcode=\"401\">\n    <openid-config url=\"{{entra-openid-config}}\" />\n    <audiences><audience>api://cedar-assist</audience></audiences>\n  </validate-jwt>\n  <rate-limit-by-key calls=\"30\" renewal-period=\"60\"\n      counter-key=\"@(context.Request.Headers\n        .GetValueOrDefault(\"Authorization\",\"\")\n        .AsJwt()?.Subject)\" />\n  <set-header name=\"x-trace-id\" exists-action=\"skip\">\n    <value>@(context.RequestId.ToString())</value>\n  </set-header>\n</inbound>\n<backend>\n  <forward-request timeout=\"240\" buffer-response=\"false\" />\n</backend>",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Stream",
+   "chapter": "problem",
+   "title": "The stream arrives in one piece",
+   "body": [
+    "In testing the words flow. Behind API Management the user waits 6 seconds and gets everything together. Something **buffers**.",
+    "Turn off response buffering, do not log response bodies, and do not cache this API. And the Consumption tier does not support long streams, so choose another one."
+   ],
+   "metrics": {
+    "apis": "6",
+    "unit": "?"
+   },
+   "scene": {
+    "entities": {
+     "m": {
+      "type": "server",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "label": "service"
+     },
+     "g": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "red",
+      "label": "APIM",
+      "tags": [
+       {
+        "text": "buffers",
+        "tone": "red"
+       }
+      ]
+     },
+     "u": {
+      "type": "person",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "blue",
+      "label": "user",
+      "tags": [
+       "6 s, then all"
+      ]
+     }
+    },
+    "links": {
+     "m>g": {
+      "from": "m",
+      "to": "g"
+     },
+     "g>u": {
+      "from": "g",
+      "to": "u"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "m>g"
+      ],
+      "kind": "t",
+      "rate": 1.6
+     },
+     {
+      "route": [
+       "g>u"
+      ],
+      "kind": "r",
+      "rate": 0.2
+     }
+    ]
+   },
+   "callout": {
+    "kind": "say",
+    "text": "For streaming I check buffering on every hop: app server, ingress, API Management and Front Door."
+   },
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Pool",
+   "chapter": "technique",
+   "title": "Backend pool for models",
+   "body": [
+    "A **pool** holds several model deployments with priority and weight. Priority 1: provisioned. Priority 2: standard. A **circuit breaker** on each backend opens on 429 and respects `Retry-After`.",
+    "This is the fallback from Part 4, done by configuration and not by code."
+   ],
+   "metrics": {
+    "apis": "model pool",
+    "unit": "?"
+   },
+   "scene": {
+    "entities": {
+     "g": {
+      "type": "shield",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "label": "APIM pool"
+     },
+     "a": {
+      "type": "server",
+      "x": -1.16,
+      "y": -4.86,
+      "color": "green",
+      "label": "PTU",
+      "tags": [
+       "priority 1"
+      ]
+     },
+     "b": {
+      "type": "server",
+      "x": 5.29,
+      "y": 1.59,
+      "color": "teal",
+      "label": "standard",
+      "tags": [
+       "priority 2"
+      ]
+     }
+    },
+    "links": {
+     "g>a": {
+      "from": "g",
+      "to": "a"
+     },
+     "g>b": {
+      "from": "g",
+      "to": "b"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "g>a"
+      ],
+      "kind": "t",
+      "rate": 1.4
+     },
+     {
+      "route": [
+       "g>b"
+      ],
+      "kind": "t",
+      "rate": 0.3
+     }
+    ]
+   },
+   "code": "resource ptu 'Microsoft.ApiManagement/service/backends@2024-05-01' = {\n  parent: apim\n  name: 'model-ptu'\n  properties: {\n    url: ptuUrl\n    protocol: 'http'\n    circuitBreaker: { rules: [ {\n      name: 'busy'\n      failureCondition: {\n        count: 3\n        interval: 'PT1M'\n        statusCodeRanges: [ { min: 429, max: 429 }\n                            { min: 500, max: 503 } ]\n      }\n      tripDuration: 'PT30S'\n      acceptRetryAfter: true\n    } ] }\n  }\n}\nresource pool 'Microsoft.ApiManagement/service/backends@2024-05-01' = {\n  parent: apim\n  name: 'model-pool'\n  properties: { type: 'Pool', pool: { services: [\n    { id: ptu.id, priority: 1 }\n    { id: standard.id, priority: 2 } ] } }\n}",
+   "sources": [
+    4,
+    1
+   ]
+  },
+  {
+   "short": "Tier",
+   "chapter": "tradeoff",
+   "title": "Which tier?",
+   "body": [
+    "**Developer**: tests only, no SLA. **Standard v2**: production, private backends, up to 10 units. **Premium v2**: full network isolation, zones, up to 30 units. **Premium** classic: also several regions.",
+    "Microsoft's guide says Premium v2 has no multi-region yet, so check this line again before you decide."
+   ],
+   "metrics": {
+    "apis": "model pool",
+    "unit": {
+     "value": "2 to start",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Tier → units, for what",
+      "lines": [
+       "Developer    1, tests",
+       "Standard v2  10, normal",
+       "Premium v2   30, isolated",
+       "Premium      12 / region, multi-region"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    5,
+    2
+   ]
+  },
+  {
+   "short": "As code",
+   "chapter": "technique",
+   "title": "Change it by pipeline, never by hand",
+   "body": [
+    "APIs come from the OpenAPI file of each service. Policies live in Git, one folder per API. The pipeline deploys to test, runs calls, then production.",
+    "Version in the path: `/v1`, `/v2`. Small safe changes are **revisions**: you can switch back in seconds."
+   ],
+   "metrics": {
+    "apis": {
+     "value": "6, all in Git",
+     "tone": "good"
+    },
+    "unit": "2"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "OpenAPI + policy"
+     },
+     "b": {
+      "type": "gear",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "pipeline"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "test APIM"
+     },
+     "d": {
+      "type": "shield",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "production"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Reception desk with rules",
+   "body": [
+    "Public APIs and model gateway, policies in four places, no buffering, pool with breaker, right tier, all in Git.",
+    "Behind the desk your code must run somewhere. Where?"
+   ],
+   "metrics": {
+    "apis": "6",
+    "unit": "2 or more"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "check token"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "limit"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "route"
+     },
+     "d": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "log"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you use API Management in an AI app?",
+   "a": "At the edge for token validation, per-user rate limits and API versions. Inside as LLM gateway: token limits per team, backend pool with provisioned first, circuit breaker, managed identity to the models, token metrics. All from Git."
+  },
+  {
+   "q": "Why does streaming break behind the API gateway?",
+   "a": "Buffering or body logging on one hop, or a tier which doesn't support long connections. In API Management I set buffer-response to false, switch off response body logging for this API and avoid the Consumption tier."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

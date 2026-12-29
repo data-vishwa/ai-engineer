@@ -1,0 +1,549 @@
+{
+ "title": "How Services Talk",
+ "summary": "REST, gRPC and events: contracts, versions, errors, timeouts and retries.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "way",
+   "label": "Way to talk"
+  },
+  {
+   "id": "rule",
+   "label": "Rule"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Choose the way to talk",
+   "step": 1
+  },
+  {
+   "text": "Event envelope and names",
+   "step": 2
+  },
+  {
+   "text": "Contract versioning",
+   "step": 3
+  },
+  {
+   "text": "A common error model",
+   "step": 4
+  },
+  {
+   "text": "Deadline propagation",
+   "step": 5
+  },
+  {
+   "text": "Avoid retry storms",
+   "step": 6
+  },
+  {
+   "text": "Decide on a service mesh",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices architecture style",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices"
+  },
+  {
+   "title": "Microsoft: Service Bus duplicate detection",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  },
+  {
+   "title": "Microsoft: AKS best practices",
+   "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service"
+  },
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Three ways",
+   "chapter": "technique",
+   "title": "Three ways, one table",
+   "body": [
+    "**REST with OpenAPI** outside: phones and partners know it. **gRPC** inside, where the caller waits: small, typed, streaming. **Events** on Service Bus when nobody waits.",
+    "If two ways fit, take the one your team can debug at 3 in the night."
+   ],
+   "metrics": {
+    "way": "3"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "From → to, way",
+      "lines": [
+       "phone      bff, REST + SSE",
+       "worker     retrieval, gRPC",
+       "worker     models, REST by APIM",
+       "documents  ingestion, event",
+       "anyone     notify, event"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Event",
+   "chapter": "technique",
+   "title": "The shape of an event",
+   "body": [
+    "Same envelope for all: id, type, version, time, subject, trace, data. **CloudEvents** is a public standard for it, and Event Grid knows it.",
+    "Name events in the past: `document.indexed`. It already happened. `index.document` is a command, and belongs in a queue for one worker."
+   ],
+   "metrics": {
+    "way": "events"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Envelope",
+      "lines": [
+       "id           once per event",
+       "type         document.indexed",
+       "subject      d_77",
+       "traceparent  7c1e...",
+       "data         small facts"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "{\n  \"specversion\": \"1.0\",\n  \"id\": \"01J9X...\",                      // use it to drop repeats\n  \"type\": \"com.cedar.document.indexed.v1\",\n  \"source\": \"/services/ingestion\",\n  \"subject\": \"d_77\",\n  \"time\": \"2026-12-29T09:12:00Z\",\n  \"traceparent\": \"00-7c1e...-01\",\n  \"data\": { \"version\": 3, \"chunks\": 118, \"index\": \"v7\" }\n}",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Version",
+   "chapter": "technique",
+   "title": "Change without breaking others",
+   "body": [
+    "**Add** fields: always fine. **Remove or rename**: new version, both live for some time. Readers ignore fields they do not know.",
+    "The pipeline compares the new OpenAPI or proto file with the old one, and stops a breaking change. Then nobody must remember the rule."
+   ],
+   "metrics": {
+    "way": "events",
+    "rule": {
+     "value": "only add",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "v1"
+     },
+     "b": {
+      "type": "papers",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "green",
+      "size": 0.8,
+      "label": "v1 + new field"
+     },
+     "c": {
+      "type": "papers",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "v2 beside v1"
+     },
+     "d": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "grey",
+      "size": 0.8,
+      "label": "v1 ends"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Errors",
+   "chapter": "technique",
+   "title": "One error format",
+   "body": [
+    "Code for machines, text for people, retry or not, trace id. Same in all services and in the gateway.",
+    "`limit_reached` with `retry_after: 20` lets the app show a clock. \"Internal server error\" lets it show nothing."
+   ],
+   "metrics": {
+    "way": "events",
+    "rule": {
+     "value": "one format",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "code → HTTP, retry",
+      "lines": [
+       "not_found      404, no",
+       "limit_reached  429, after 20 s",
+       "search_down    503, yes",
+       "update_app     426, no",
+       "bad_input      422, no"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "{ \"error\": {\n    \"code\": \"limit_reached\",\n    \"message\": \"You used today's questions.\",\n    \"retryable\": true,\n    \"retry_after\": 20,\n    \"trace\": \"7c1e\" } }",
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Timeouts",
+   "chapter": "problem",
+   "title": "Timeouts must fit in each other",
+   "body": [
+    "Phone waits 10 s, BFF 30 s, worker 60 s. The phone gives up, and all behind it still work for nobody. Wrong way round.",
+    "Send a **deadline** with the call: \"must be ready at 9:12:08\". Each service takes what is left, and stops when there is nothing left."
+   ],
+   "metrics": {
+    "way": "events",
+    "rule": {
+     "value": "deadline travels",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Deadline 8.0 s → left",
+      "lines": [
+       "bff        8.0",
+       "chat-api   7.9",
+       "worker     7.8",
+       "retrieval  0.9 of it",
+       "model      6.5"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Retry once",
+   "chapter": "technique",
+   "title": "Retry in one place only",
+   "body": [
+    "BFF tries 3 times, worker 3, gateway 3: 27 calls for one question when the model is sick. **One layer** retries each target: the gateway for models, the retrieval client for search.",
+    "Writes are retried only with an idempotency key."
+   ],
+   "metrics": {
+    "way": "events",
+    "rule": {
+     "value": "3 tries, not 27",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "bff: 1"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "worker: 1"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "gateway: 3"
+     },
+     "d": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "model"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Mesh?",
+   "chapter": "tradeoff",
+   "title": "Do you need a service mesh?",
+   "body": [
+    "A mesh (Istio is an AKS add-on) gives encryption between pods, retries, traffic split, call maps, without code. It also costs memory in each pod and brains in the team.",
+    "Nine services: start without. Network policy, deadlines and OpenTelemetry in the template do most of it. Take the mesh when security asks for encryption inside the cluster."
+   ],
+   "metrics": {
+    "way": "events",
+    "rule": "only if asked"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Without mesh",
+      "lines": [
+       "template library",
+       "network policy",
+       "simple"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "With mesh",
+      "lines": [
+       "mTLS everywhere",
+       "traffic split",
+       "one more system"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    5,
+    6
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Contracts keep teams free",
+   "body": [
+    "REST out, gRPC in, events for the rest, only add, one error format, deadlines travel, one layer retries.",
+    "The design is complete on paper. Next module: bring it to life on AKS, and let the users come."
+   ],
+   "metrics": {
+    "way": {
+     "value": "3",
+     "tone": "good"
+    },
+    "rule": {
+     "value": "all",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "REST"
+     },
+     "b": {
+      "type": "tile",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "violet",
+      "size": 0.8,
+      "label": "gRPC"
+     },
+     "c": {
+      "type": "tile",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.8,
+      "label": "events"
+     },
+     "d": {
+      "type": "tile",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "green",
+      "size": 0.8,
+      "label": "versions"
+     },
+     "e": {
+      "type": "tile",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "deadlines"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    6
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you version APIs between microservices?",
+   "a": "Only additive changes inside a version, readers ignore unknown fields, and breaking changes get a new version that lives beside the old one until no one calls it. The pipeline checks the contract file for breaking changes automatically."
+  },
+  {
+   "q": "How do you avoid a retry storm?",
+   "a": "One layer retries per target, few attempts with jitter, circuit breaker, and a deadline that travels with the request so nobody works for a client who has gone."
+  },
+  {
+   "q": "Queue or topic?",
+   "a": "Queue for a command with exactly one owner, such as parse this part. Topic for a fact that several services may care about, such as document indexed."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

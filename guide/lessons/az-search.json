@@ -1,0 +1,533 @@
+{
+ "title": "Azure AI Search in Depth",
+ "summary": "Index, indexers or push, tiers, replicas and partitions, with numbers.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "su",
+   "label": "Search units"
+  },
+  {
+   "id": "gb",
+   "label": "Vectors"
+  }
+ ],
+ "legend": [
+  {
+   "id": "v",
+   "label": "vectors",
+   "color": "violet"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Service, index, alias",
+   "step": 1
+  },
+  {
+   "text": "Pull versus push",
+   "step": 2
+  },
+  {
+   "text": "Size partitions",
+   "step": 3
+  },
+  {
+   "text": "Replicas and the SLA",
+   "step": 4
+  },
+  {
+   "text": "Semantic ranker capacity",
+   "step": 5
+  },
+  {
+   "text": "Vector compression",
+   "step": 6
+  },
+  {
+   "text": "Scale search by plan",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Search capacity planning",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-capacity-planning"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  },
+  {
+   "title": "Microsoft: Document-level access control",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+  },
+  {
+   "title": "Malkov, Yashunin: HNSW graphs",
+   "url": "https://arxiv.org/abs/1603.09320"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Parts",
+   "chapter": "technique",
+   "title": "Service, index, alias",
+   "body": [
+    "A **service** is what you pay for. It holds **indexes**. An index has fields and vector settings. An **alias** is a stable name that points to an index.",
+    "The app always uses the alias `chunks-live`. Then you can swap the index below without touching the app."
+   ],
+   "metrics": {
+    "su": "?",
+    "gb": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "server",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "retrieval"
+     },
+     "b": {
+      "type": "tile",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "alias: chunks-live"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "violet",
+      "size": 0.95,
+      "label": "index v7"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 7.2,
+      "y": 0.54,
+      "color": "grey",
+      "label": "index v6",
+      "state": "off"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "v",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Push or pull",
+   "chapter": "tradeoff",
+   "title": "Indexer or your own worker?",
+   "body": [
+    "**Indexer (pull)**: the service reads Blob, SharePoint or SQL by itself, with skills for OCR, chunk and embed. Fast start, less control. **Push**: your workers send finished chunks by API.",
+    "Cedar pushes: own page router, own chunkers, own state table. For a simple project take the indexer."
+   ],
+   "metrics": {
+    "su": "?",
+    "gb": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Indexer",
+      "lines": [
+       "code     little",
+       "control  some",
+       "run      2 h limit, repeats"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Push API",
+      "lines": [
+       "code     yours",
+       "control  full",
+       "run      your workers"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "For a pilot I use the built-in indexer with integrated vectorization. For complex documents I push from my own workers."
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Size",
+   "chapter": "technique",
+   "title": "Partitions: does it fit?",
+   "body": [
+    "30 million chunks × 1,024 numbers × 1 byte = 31 GB, plus graph. S1 gives 35 GB vectors and 160 GB storage per partition. S2 gives 150 GB and 512 GB.",
+    "Two S1 partitions, or one S2? Compare the price on this day. More partitions also make indexing and big queries faster."
+   ],
+   "metrics": {
+    "su": "2 × ?",
+    "gb": "31 GB + graph"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Per partition → vectors, storage",
+      "lines": [
+       "Basic  5 GB, 15 GB",
+       "S1     35 GB, 160 GB",
+       "S2     150 GB, 512 GB",
+       "S3     300 GB, 1 TB"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Replicas",
+   "chapter": "technique",
+   "title": "Replicas: users and safety",
+   "body": [
+    "Each replica is a full copy that answers questions. For the SLA you need **2** for reading, **3** for reading and writing. We write all day, so 3.",
+    "Search units = partitions × replicas = 2 × 3 = 6. This is your bill. Maximum is 36."
+   ],
+   "metrics": {
+    "su": {
+     "value": "2 × 3 = 6",
+     "tone": "good"
+    },
+    "gb": "31 GB + graph"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "violet",
+      "label": "replica 1",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "violet",
+      "label": "replica 2",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "c": {
+      "type": "zone",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "violet",
+      "label": "replica 3",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "bp0": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "bp1": {
+      "type": "hex",
+      "x": -1.5,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "cp0": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "cp1": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    1
+   ]
+  },
+  {
+   "short": "Ranker",
+   "chapter": "problem",
+   "title": "The ranker has a small door",
+   "body": [
+    "The semantic ranker takes 3 requests at once per search unit on S1, and 4 on S2, with a short queue. 6 units × 3 = 18 at once.",
+    "We need 10 per second × 0.2 s = 2. Good. But an agent doing 8 searches for one question makes 16. So limit parallel searches, and have the RRF order as plan B."
+   ],
+   "metrics": {
+    "su": "6",
+    "gb": "31 GB"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Ranker, at the same time",
+      "lines": [
+       "S1, per unit         3",
+       "6 units             18",
+       "normal chat          2",
+       "=agents, 8 searches  16"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Compress",
+   "chapter": "technique",
+   "title": "Make vectors cheaper",
+   "body": [
+    "**Scalar quantization**: int8, 4 times smaller. **Binary**: 32 times smaller. Take 3 to 4 times more candidates and **rescore** with full vectors. Also do not store vectors twice: set the field as not retrievable and not stored if you never read it back.",
+    "Test recall before and after. Always."
+   ],
+   "metrics": {
+    "su": "6",
+    "gb": {
+     "value": "31 GB",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "30M × 1,024",
+      "lines": [
+       "float32  123 GB",
+       "int8      31 GB",
+       "binary   3.8 GB",
+       "#rescore to win back quality"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    4
+   ]
+  },
+  {
+   "short": "Scale it",
+   "chapter": "tradeoff",
+   "title": "It does not autoscale like pods",
+   "body": [
+    "Adding replicas takes minutes, partitions longer. So plan for the peak, or scale by a schedule: 3 replicas in the day, and never under the SLA number. There is also a serverless option now, look at its limits and price.",
+    "Upgrades of tier keep the data only in some cases. Choose well at the start."
+   ],
+   "metrics": {
+    "su": "6 to 8",
+    "gb": "31 GB"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "8:00 add replica"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "4 replicas"
+     },
+     "c": {
+      "type": "papers",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "20:00 remove"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "3 replicas"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Partitions for data, replicas for users",
+   "body": [
+    "Alias in front, push for control, 2 × 3 = 6 units, watch the ranker door, compress with rescoring, scale by plan.",
+    "Next: the services with intelligence inside."
+   ],
+   "metrics": {
+    "su": {
+     "value": "6",
+     "tone": "good"
+    },
+    "gb": "31 GB"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Cedar's search",
+      "lines": [
+       "tier          S1",
+       "partitions    2",
+       "replicas      3",
+       "=search units  6"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    1
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Size Azure AI Search for 1 million PDFs.",
+   "a": "10 million pages, 30 million chunks. With 1,024 dimensions in int8 it is 31 GB plus graph, and S1 gives 35 GB per partition, so 2 partitions. 3 replicas for the read and write SLA. 6 search units, then I verify with a load test."
+  },
+  {
+   "q": "How do you scale Azure AI Search in the morning peak?",
+   "a": "Replicas, by schedule before the peak since it takes minutes. I check semantic ranker concurrency too, because it can be full before the search itself. Fallback is the RRF order without ranker."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

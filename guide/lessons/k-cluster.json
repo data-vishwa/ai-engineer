@@ -1,0 +1,557 @@
+{
+ "title": "Build the Cluster",
+ "summary": "From an empty subnet to a production AKS cluster: every important setting with its reason.",
+ "minutes": 7,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "node",
+   "label": "Nodes"
+  },
+  {
+   "id": "set",
+   "label": "Settings done"
+  }
+ ],
+ "legend": [],
+ "goals": [
+  {
+   "text": "Decisions you can not undo",
+   "step": 1
+  },
+  {
+   "text": "Design node pools",
+   "step": 2
+  },
+  {
+   "text": "Node math with zone loss",
+   "step": 3
+  },
+  {
+   "text": "Guardrails per namespace",
+   "step": 4
+  },
+  {
+   "text": "Spread, budget, priority",
+   "step": 5
+  },
+  {
+   "text": "Automatic against Standard, again",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "Microsoft: Azure CNI Overlay",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-azure-cni-overlay"
+  },
+  {
+   "title": "Microsoft: AKS system node pools",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/use-system-pools"
+  },
+  {
+   "title": "Microsoft: Cluster autoscaler",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler-overview"
+  },
+  {
+   "title": "Microsoft: AKS best practices",
+   "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service"
+  },
+  {
+   "title": "Microsoft: GPU best practices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-gpu"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Create",
+   "chapter": "technique",
+   "title": "The base settings",
+   "body": [
+    "Standard tier for the SLA. Three zones. **CNI Overlay**, so pods do not use company addresses. **Cilium** for network policy. Workload identity on. Private API server. KEDA on. Registry attached.",
+    "Most of these can not be changed later, or only with pain. So decide them now."
+   ],
+   "metrics": {
+    "node": "3",
+    "set": "base"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Hard to change later",
+      "lines": [
+       "network plugin, ranges",
+       "private API server",
+       "region, zones",
+       "node subnet size"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "az aks create -g rg-assist-prod -n aks-assist-prod \\\n  --tier standard --zones 1 2 3 \\\n  --network-plugin azure --network-plugin-mode overlay \\\n  --network-dataplane cilium --pod-cidr 10.244.0.0/16 \\\n  --vnet-subnet-id $NODES_SUBNET \\\n  --outbound-type userDefinedRouting \\\n  --enable-private-cluster \\\n  --enable-oidc-issuer --enable-workload-identity \\\n  --enable-keda \\\n  --node-count 3 --node-vm-size Standard_D4ds_v5 \\\n  --enable-cluster-autoscaler --min-count 3 --max-count 5 \\\n  --auto-upgrade-channel patch \\\n  --node-os-upgrade-channel NodeImage \\\n  --attach-acr acrassist\n# in real life this lives in the Bicep module",
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Pools",
+   "chapter": "technique",
+   "title": "Three pools",
+   "body": [
+    "**system**: 3 nodes, only cluster parts, with a taint. **api**: 3 to 12 nodes, zones, for the online services. **work**: 0 to 10 **spot** nodes for ingestion, much cheaper, can disappear any minute.",
+    "No GPU pool, because models are in Foundry. One pool less to care for."
+   ],
+   "metrics": {
+    "node": {
+     "value": "6 to 25",
+     "tone": "good"
+    },
+    "set": "base"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "grey",
+      "label": "system: 3",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "label": "api: 3 to 12",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "c": {
+      "type": "zone",
+      "x": 3.7,
+      "y": -3.7,
+      "color": "sand",
+      "label": "work: 0 to 10",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "grey"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -5.2,
+      "y": 3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "grey"
+     },
+     "ap2": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 2.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "grey"
+     },
+     "bp0": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp1": {
+      "type": "hex",
+      "x": -1.5,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp2": {
+      "type": "hex",
+      "x": 0.0,
+      "y": -1.5,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp3": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 1.5,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp4": {
+      "type": "hex",
+      "x": 1.5,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "cp0": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "cp1": {
+      "type": "hex",
+      "x": 2.2,
+      "y": -3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "cp2": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -5.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "cp3": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -2.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "az aks nodepool add -g rg-assist-prod --cluster-name aks-assist-prod \\\n  -n api --mode User --zones 1 2 3 \\\n  --node-vm-size Standard_D8ds_v5 --max-pods 110 \\\n  --enable-cluster-autoscaler --min-count 3 --max-count 12 \\\n  --labels pool=api\n\naz aks nodepool add -g rg-assist-prod --cluster-name aks-assist-prod \\\n  -n work --mode User --priority Spot \\\n  --eviction-policy Delete --spot-max-price -1 \\\n  --node-vm-size Standard_D8ds_v5 \\\n  --enable-cluster-autoscaler --min-count 0 --max-count 10 \\\n  --labels pool=work",
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Fit",
+   "chapter": "technique",
+   "title": "How many pods fit on a node?",
+   "body": [
+    "D8 has 8 cores and 32 GB. The system takes some, about 7.8 cores and 27 GB stay. chat-api asks 0.25 core and 512 MB: by CPU 31 pods, by memory 54. So **31**.",
+    "All online services at peak ask about 30 cores: 4 nodes. One zone may die: 6 nodes. That is the honest number."
+   ],
+   "metrics": {
+    "node": {
+     "value": "6 api nodes",
+     "tone": "good"
+    },
+    "set": "base"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "At the peak",
+      "lines": [
+       "cores asked          30",
+       "per node            7.8",
+       "nodes needed          4",
+       "=with one zone lost    6"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "I size nodes so that the peak still fits when one zone is gone."
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Spaces",
+   "chapter": "technique",
+   "title": "Namespaces, quotas, defaults",
+   "body": [
+    "Namespaces: `chat`, `knowledge`, `ingest`, `platform`. Each with a **quota**, so ingest can never take all cores. Default requests and limits for people who forget.",
+    "**Pod Security** level \"restricted\": no root, read-only disk, no extra rights."
+   ],
+   "metrics": {
+    "node": "6 api nodes",
+    "set": {
+     "value": "quotas",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Namespace → cores, memory",
+      "lines": [
+       "chat       40, 80 Gi",
+       "knowledge  16, 32 Gi",
+       "ingest     80, 160 Gi",
+       "platform   8, 16 Gi"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    5
+   ]
+  },
+  {
+   "short": "Spread",
+   "chapter": "technique",
+   "title": "Spread and survive",
+   "body": [
+    "**Topology spread**: pods evenly over the zones. **Disruption budget**: at least 80% stay up during an upgrade. **Priority**: chat pods push out ingestion pods when space is short.",
+    "These three small files make the difference between \"upgrade at noon\" and \"upgrade at 3 in the night\"."
+   ],
+   "metrics": {
+    "node": {
+     "value": "over 3 zones",
+     "tone": "good"
+    },
+    "set": "spread"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "blue",
+      "label": "zone 1",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "label": "zone 2",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "c": {
+      "type": "zone",
+      "x": 3.7,
+      "y": -3.7,
+      "color": "blue",
+      "label": "zone 3",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -5.2,
+      "y": 3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "ap2": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 2.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp0": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp1": {
+      "type": "hex",
+      "x": -1.5,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "bp2": {
+      "type": "hex",
+      "x": 0.0,
+      "y": -1.5,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "cp0": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "cp1": {
+      "type": "hex",
+      "x": 2.2,
+      "y": -3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "cp2": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -5.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "# inside the chat-api Deployment\ntopologySpreadConstraints:\n  - maxSkew: 1\n    topologyKey: topology.kubernetes.io/zone\n    whenUnsatisfiable: DoNotSchedule\n    labelSelector: { matchLabels: { app: chat-api } }\npriorityClassName: online-high\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata: { name: chat-api, namespace: chat }\nspec:\n  minAvailable: 80%\n  selector: { matchLabels: { app: chat-api } }",
+   "sources": [
+    1,
+    5
+   ]
+  },
+  {
+   "short": "Automatic",
+   "chapter": "tradeoff",
+   "title": "Or let AKS Automatic do it",
+   "body": [
+    "Much of this lesson is already inside **AKS Automatic**: node management, scaling, safe settings. You lose some control on pools and network.",
+    "In an interview say both: \"I would start with Automatic, and take Standard here because we need our own spot pool rules and network plan\". Then you show the settings."
+   ],
+   "metrics": {
+    "node": "over 3 zones",
+    "set": "by choice"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Automatic",
+      "lines": [
+       "days to start  2",
+       "choices        fewer"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Standard",
+      "lines": [
+       "days to start  15",
+       "choices        all"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6,
+    5
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "A cluster you can defend",
+   "body": [
+    "Network decided, three pools, nodes counted with one zone lost, quotas, restricted pods, spread and budget.",
+    "The house stands, but it is empty. How does code move in?"
+   ],
+   "metrics": {
+    "node": {
+     "value": "6 to 25",
+     "tone": "good"
+    },
+    "set": {
+     "value": "all",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Checked",
+      "lines": [
+       "3 zones, standard tier",
+       "overlay + Cilium",
+       "private API, workload identity",
+       "system, api, work pools",
+       "quotas, spread, budgets"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Which AKS settings must be right from the first day?",
+   "a": "Network plugin and address ranges, private API server, zones, node subnet, identity mode. They are hard to change. Pools, autoscaler limits and add-ons can change later."
+  },
+  {
+   "q": "How do you calculate the number of nodes?",
+   "a": "Sum of pod requests at peak divided by allocatable per node, checked for CPU and memory, plus room for losing one zone and for a rolling update. Then I verify with a load test, since requests are often wrong."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

@@ -1,0 +1,879 @@
+{
+ "title": "Enterprise HLD, Layer by Layer",
+ "summary": "The complete high level design in six layers, with 22 boxes that you can still explain.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "box",
+   "label": "Boxes"
+  },
+  {
+   "id": "layer",
+   "label": "Layer"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  },
+  {
+   "id": "v",
+   "label": "vectors",
+   "color": "violet"
+  },
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The six layers",
+   "step": 1
+  },
+  {
+   "text": "Draw clients and edge",
+   "step": 2
+  },
+  {
+   "text": "Draw the app services",
+   "step": 3
+  },
+  {
+   "text": "Draw the AI layer",
+   "step": 4
+  },
+  {
+   "text": "Draw the knowledge layer",
+   "step": 5
+  },
+  {
+   "text": "Draw the platform strip",
+   "step": 6
+  },
+  {
+   "text": "Present the full HLD",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Front Door origin settings",
+   "url": "https://learn.microsoft.com/en-us/azure/frontdoor/how-to-configure-origin"
+  },
+  {
+   "title": "Microsoft: AI gateway in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+  },
+  {
+   "title": "Microsoft: Microservices architecture style",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices"
+  },
+  {
+   "title": "Microsoft: What is Foundry",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+  },
+  {
+   "title": "Microsoft: RAG in Azure AI Search",
+   "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview"
+  },
+  {
+   "title": "Microsoft: Foundry chat in a landing zone",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-landing-zone"
+  },
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Layers",
+   "chapter": "technique",
+   "title": "Six layers, not twenty two boxes",
+   "body": [
+    "Nobody can read 22 boxes at once. But six layers are easy: **clients, edge, app services, AI, knowledge, platform**.",
+    "Draw the layers first as empty strips. Then fill one strip at a time. The interviewer always knows where you are."
+   ],
+   "metrics": {
+    "box": "0",
+    "layer": "6 empty"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Layer → job",
+      "lines": [
+       "1 clients       ask and show",
+       "2 edge          guard",
+       "3 app services  do the work",
+       "4 AI            think",
+       "5 knowledge     remember",
+       "6 platform      run and watch"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "I will draw six layers from the user down to the platform, and fill them one by one."
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Edge",
+   "chapter": "technique",
+   "title": "Layers 1 and 2: clients and edge",
+   "body": [
+    "iOS, Android, web, and later Teams. All go to **Front Door** with WAF, then **API Management** public APIs.",
+    "Beside them **Entra** for login. The edge does no business logic. It only says yes, no, or slower."
+   ],
+   "metrics": {
+    "box": "6",
+    "layer": "clients, edge"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "building",
+      "x": -6.59,
+      "y": 2.29,
+      "color": "blue",
+      "label": "mobile",
+      "size": 0.6
+     },
+     "w": {
+      "type": "screen",
+      "x": -1.86,
+      "y": 7.02,
+      "color": "blue",
+      "label": "web",
+      "size": 0.7
+     },
+     "f": {
+      "type": "cloud",
+      "x": -1.11,
+      "y": 1.11,
+      "color": "blue",
+      "label": "Front Door"
+     },
+     "g": {
+      "type": "shield",
+      "x": 1.85,
+      "y": -1.85,
+      "color": "orange",
+      "label": "APIM"
+     },
+     "e": {
+      "type": "shield",
+      "x": 4.44,
+      "y": -4.44,
+      "color": "blue",
+      "label": "Entra"
+     }
+    },
+    "links": {
+     "a>f": {
+      "from": "a",
+      "to": "f"
+     },
+     "w>f": {
+      "from": "w",
+      "to": "f"
+     },
+     "f>g": {
+      "from": "f",
+      "to": "g"
+     },
+     "g>e": {
+      "from": "g",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>f",
+       "f>g"
+      ],
+      "kind": "u",
+      "rate": 0.8
+     },
+     {
+      "route": [
+       "w>f"
+      ],
+      "kind": "u",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Services",
+   "chapter": "technique",
+   "title": "Layer 3: app services on AKS",
+   "body": [
+    "**Mobile BFF** shapes answers for phones. **Chat API** takes questions. **Answer worker** does the long thinking. **Tools** acts in other systems. **Notify** sends push. **Documents** owns files and rights.",
+    "Chat API and answer worker are separate, so a lost phone connection does not stop the answer."
+   ],
+   "metrics": {
+    "box": "12",
+    "layer": "app services"
+   },
+   "scene": {
+    "entities": {
+     "z": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "label": "AKS",
+      "w": 14.0,
+      "d": 8.0
+     },
+     "a": {
+      "type": "hex",
+      "x": -5.48,
+      "y": 1.18,
+      "color": "blue",
+      "label": "BFF"
+     },
+     "b": {
+      "type": "hex",
+      "x": -2.15,
+      "y": -2.15,
+      "color": "blue",
+      "label": "chat API"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.18,
+      "y": -5.48,
+      "color": "teal",
+      "label": "answer worker"
+     },
+     "d": {
+      "type": "hex",
+      "x": -1.61,
+      "y": 5.05,
+      "color": "orange",
+      "label": "tools"
+     },
+     "e": {
+      "type": "hex",
+      "x": 1.72,
+      "y": 1.72,
+      "color": "green",
+      "label": "notify"
+     },
+     "f": {
+      "type": "hex",
+      "x": 5.05,
+      "y": -1.61,
+      "color": "sand",
+      "label": "documents"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    5
+   ]
+  },
+  {
+   "short": "AI",
+   "chapter": "technique",
+   "title": "Layer 4: AI",
+   "body": [
+    "**Retrieval service** finds chunks. **Model gateway** in API Management speaks to **Foundry**: main, small, embedding. **Content Safety** checks both directions.",
+    "No service calls a model directly. This one rule gives you cost, fallback and limits in one place."
+   ],
+   "metrics": {
+    "box": "16",
+    "layer": "AI"
+   },
+   "scene": {
+    "entities": {
+     "c": {
+      "type": "hex",
+      "x": -5.05,
+      "y": 1.61,
+      "color": "teal",
+      "size": 0.95,
+      "label": "answer worker"
+     },
+     "g": {
+      "type": "shield",
+      "x": -1.72,
+      "y": -1.72,
+      "color": "orange",
+      "size": 0.95,
+      "label": "model gateway"
+     },
+     "m": {
+      "type": "server",
+      "x": 1.61,
+      "y": -5.05,
+      "color": "violet",
+      "size": 0.95,
+      "label": "Foundry models"
+     },
+     "r": {
+      "type": "sphere",
+      "x": -0.32,
+      "y": 6.34,
+      "color": "violet",
+      "label": "retrieval"
+     },
+     "s": {
+      "type": "shield",
+      "x": 6.34,
+      "y": -0.32,
+      "color": "red",
+      "label": "Content Safety"
+     }
+    },
+    "links": {
+     "c>g": {
+      "from": "c",
+      "to": "g"
+     },
+     "g>m": {
+      "from": "g",
+      "to": "m"
+     },
+     "c>r": {
+      "from": "c",
+      "to": "r"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "c>g",
+       "g>m"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "c>r"
+      ],
+      "kind": "v",
+      "rate": 0.7
+     }
+    ]
+   },
+   "sources": [
+    4,
+    6
+   ]
+  },
+  {
+   "short": "Knowledge",
+   "chapter": "technique",
+   "title": "Layer 5: knowledge and state",
+   "body": [
+    "**AI Search** for chunks, **Cosmos DB** for chats, **PostgreSQL** for documents and jobs, **Redis** for running answers, **Blob** for files.",
+    "And the loading line: Event Grid, Service Bus, **ingestion workers**, Document Intelligence. It writes to the same index."
+   ],
+   "metrics": {
+    "box": "21",
+    "layer": "knowledge"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -6.96,
+      "y": 2.66,
+      "color": "violet",
+      "size": 0.8,
+      "label": "AI Search"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -4.555,
+      "y": 0.255,
+      "color": "green",
+      "size": 0.8,
+      "label": "Cosmos DB"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": -2.15,
+      "y": -2.15,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Postgres"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 0.255,
+      "y": -4.555,
+      "color": "red",
+      "size": 0.8,
+      "label": "Redis"
+     },
+     "e": {
+      "type": "cylinder",
+      "x": 2.66,
+      "y": -6.96,
+      "color": "sand",
+      "size": 0.8,
+      "label": "Blob"
+     },
+     "f": {
+      "type": "cloud",
+      "x": -0.32,
+      "y": 6.34,
+      "color": "orange",
+      "size": 0.95,
+      "label": "events"
+     },
+     "g": {
+      "type": "hex",
+      "x": 3.01,
+      "y": 3.01,
+      "color": "sand",
+      "size": 0.95,
+      "label": "ingestion"
+     },
+     "h": {
+      "type": "gear",
+      "x": 6.34,
+      "y": -0.32,
+      "color": "teal",
+      "size": 0.95,
+      "label": "Doc Intelligence"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     },
+     "f>g": {
+      "from": "f",
+      "to": "g"
+     },
+     "g>h": {
+      "from": "g",
+      "to": "h"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "f>g",
+       "g>h"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    7
+   ]
+  },
+  {
+   "short": "Platform",
+   "chapter": "technique",
+   "title": "Layer 6: the strip below all",
+   "body": [
+    "Virtual network with private endpoints, managed identities, Key Vault, Container Registry, Monitor, Policy, pipeline.",
+    "Draw it as **one** long strip at the bottom, not as ten boxes. Say: \"this holds for each box above\"."
+   ],
+   "metrics": {
+    "box": "22",
+    "layer": {
+     "value": "platform",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Below everything",
+      "lines": [
+       "private network",
+       "managed identity, Key Vault",
+       "registry, GitOps",
+       "Monitor, Policy, Defender"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    8,
+    9
+   ]
+  },
+  {
+   "short": "Full",
+   "chapter": "insight",
+   "title": "The full picture",
+   "body": [
+    "Read it from top to bottom: ask, guard, work, think, remember, run. Now walk **one** question through it with your finger, in 60 seconds.",
+    "Then say where it can break: models at the peak, loading at the start, rights always. This leads to the LLD."
+   ],
+   "metrics": {
+    "box": "22",
+    "layer": {
+     "value": "all",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -7.2,
+      "y": -0.54,
+      "color": "blue",
+      "size": 0.95,
+      "label": "clients"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -3.87,
+      "y": -3.87,
+      "color": "blue",
+      "size": 0.95,
+      "label": "Front Door"
+     },
+     "c": {
+      "type": "shield",
+      "x": -0.54,
+      "y": -7.2,
+      "color": "orange",
+      "size": 0.95,
+      "label": "APIM"
+     },
+     "d": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "chat API"
+     },
+     "e": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "answer worker"
+     },
+     "f": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "model gateway"
+     },
+     "g": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "Foundry"
+     },
+     "h": {
+      "type": "cylinder",
+      "x": -0.94,
+      "y": 8.68,
+      "color": "green",
+      "size": 0.8,
+      "label": "chats"
+     },
+     "i": {
+      "type": "sphere",
+      "x": 2.267,
+      "y": 5.473,
+      "color": "violet",
+      "size": 0.8,
+      "label": "retrieval"
+     },
+     "j": {
+      "type": "cylinder",
+      "x": 5.473,
+      "y": 2.267,
+      "color": "violet",
+      "size": 0.8,
+      "label": "index"
+     },
+     "k": {
+      "type": "hex",
+      "x": 8.68,
+      "y": -0.94,
+      "color": "sand",
+      "size": 0.8,
+      "label": "ingestion"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     },
+     "e>f": {
+      "from": "e",
+      "to": "f"
+     },
+     "f>g": {
+      "from": "f",
+      "to": "g"
+     },
+     "h>i": {
+      "from": "h",
+      "to": "i"
+     },
+     "i>j": {
+      "from": "i",
+      "to": "j"
+     },
+     "j>k": {
+      "from": "j",
+      "to": "k"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "e>i": {
+      "from": "e",
+      "to": "i"
+     },
+     "d>h": {
+      "from": "d",
+      "to": "h"
+     },
+     "k>j": {
+      "from": "k",
+      "to": "j"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "d>e",
+       "e>f",
+       "f>g"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "e>i",
+       "i>j"
+      ],
+      "kind": "v",
+      "rate": 0.7
+     },
+     {
+      "route": [
+       "k>j"
+      ],
+      "kind": "d",
+      "rate": 0.4
+     }
+    ]
+   },
+   "sources": [
+    2,
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Big, but easy to follow",
+   "body": [
+    "Six layers, one strip at a time, one question walked through. The size does not matter when the order is clear.",
+    "Now the question: why exactly **these** services?"
+   ],
+   "metrics": {
+    "box": "22",
+    "layer": {
+     "value": "6",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "clients"
+     },
+     "b": {
+      "type": "tile",
+      "x": -2.886,
+      "y": 2.886,
+      "color": "orange",
+      "size": 0.8,
+      "label": "edge"
+     },
+     "c": {
+      "type": "tile",
+      "x": -0.962,
+      "y": 0.962,
+      "color": "teal",
+      "size": 0.8,
+      "label": "services"
+     },
+     "d": {
+      "type": "tile",
+      "x": 0.962,
+      "y": -0.962,
+      "color": "violet",
+      "size": 0.8,
+      "label": "AI"
+     },
+     "e": {
+      "type": "tile",
+      "x": 2.886,
+      "y": -2.886,
+      "color": "green",
+      "size": 0.8,
+      "label": "knowledge"
+     },
+     "f": {
+      "type": "tile",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "grey",
+      "size": 0.8,
+      "label": "platform"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     },
+     "e>f": {
+      "from": "e",
+      "to": "f"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e",
+       "e>f"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    1
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Draw the HLD of an enterprise AI assistant for web and mobile.",
+   "a": "Six layers: clients, edge with Front Door and API Management, app services on AKS, AI with retrieval and model gateway, knowledge with search, chats, documents and files, and the platform strip with network, identity and monitoring. Then I walk one question through it."
+  },
+  {
+   "q": "Why is the answer worker separate from the chat API?",
+   "a": "The API must stay light and answer fast. The worker can take 60 seconds, survive a lost client connection, and scale on another signal. Redis connects them, so any API pod can stream any answer."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

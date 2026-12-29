@@ -1,0 +1,696 @@
+{
+ "title": "LLD: Mobile BFF",
+ "summary": "The small service made only for phones: endpoints, limits, and what it must not do.",
+ "minutes": 7,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "call",
+   "label": "Calls from phone"
+  },
+  {
+   "id": "kb",
+   "label": "Data per screen"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  },
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Why a BFF exists",
+   "step": 1
+  },
+  {
+   "text": "What the BFF does",
+   "step": 2
+  },
+  {
+   "text": "BFF endpoints",
+   "step": 3
+  },
+  {
+   "text": "The send and stream sequence",
+   "step": 4
+  },
+  {
+   "text": "Keep the BFF thin",
+   "step": 5
+  },
+  {
+   "text": "Deploy settings for the BFF",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices architecture style",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Server-sent events in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/how-to-server-sent-events"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  },
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Why",
+   "chapter": "problem",
+   "title": "The phone makes six calls for one screen",
+   "body": [
+    "Home screen needs: user, last chats, flags, notices, limits, app version. Six calls on a weak network is 2 seconds, and each can fail.",
+    "The web app needs other data. One API for all makes both unhappy."
+   ],
+   "metrics": {
+    "call": {
+     "value": "6",
+     "tone": "bad"
+    },
+    "kb": {
+     "value": "140",
+     "tone": "bad"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "phone"
+     },
+     "b": {
+      "type": "cloud",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "red",
+      "size": 0.95,
+      "label": "6 calls"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "services"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Job",
+   "chapter": "technique",
+   "title": "One call, exact data",
+   "body": [
+    "A **backend for frontend** belongs to the mobile team. It asks the inner services in parallel, joins the result, and sends only what this screen shows.",
+    "If \"notices\" fails, the screen still opens, only without notices. Each part has its own timeout."
+   ],
+   "metrics": {
+    "call": {
+     "value": "1",
+     "tone": "good"
+    },
+    "kb": {
+     "value": "9",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.44,
+      "y": 4.44,
+      "color": "blue",
+      "label": "phone"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.11,
+      "y": 1.11,
+      "color": "blue",
+      "label": "bff"
+     },
+     "c": {
+      "type": "hex",
+      "x": -0.91,
+      "y": -6.83,
+      "color": "teal",
+      "label": "chat-api"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 2.96,
+      "y": -2.96,
+      "color": "blue",
+      "label": "flags"
+     },
+     "e": {
+      "type": "hex",
+      "x": 6.83,
+      "y": 0.91,
+      "color": "green",
+      "label": "notify"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     },
+     "b>e": {
+      "from": "b",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b"
+      ],
+      "kind": "u",
+      "rate": 0.8
+     },
+     {
+      "route": [
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>e"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "API",
+   "chapter": "technique",
+   "title": "The endpoints",
+   "body": [
+    "`GET /m/v1/home`, `POST /m/v1/messages`, `GET /m/v1/messages/{id}/stream?after=40`, `POST /m/v1/uploads`, `PUT /m/v1/devices/{id}`.",
+    "All need the user token. Writes need `Idempotency-Key`. App version comes in a header, so the BFF can treat old apps differently."
+   ],
+   "metrics": {
+    "call": "5 endpoints",
+    "kb": "9"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Method → path",
+      "lines": [
+       "GET   /m/v1/home",
+       "POST  /m/v1/messages",
+       "GET   .../stream?after=40",
+       "POST  /m/v1/uploads",
+       "PUT   /m/v1/devices/id"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "@app.get(\"/m/v1/home\", response_model=Home)\nasync def home(user=Depends(auth), v=Header(alias=\"x-app-version\")):\n    flags = await config.flags(user, v)\n    if Version(v) < flags.min_version:\n        raise HTTPException(426, {\"code\": \"update_app\"})\n\n    chats, notices = await asyncio.gather(\n        soft(chat_api.recent(user, limit=10), 0.8, default=[]),\n        soft(notify.unread(user), 0.4, default=[]))\n    return Home(chats=[Row(id=c.id, title=c.title) for c in chats],\n                notices=notices[:3], flags=flags.public())\n\nasync def soft(call, timeout, default):\n    \"\"\"A part may fail, the screen may not.\"\"\"\n    try:\n        return await asyncio.wait_for(call, timeout)\n    except (asyncio.TimeoutError, UpstreamError):\n        return default",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Send",
+   "chapter": "technique",
+   "title": "Sending a question",
+   "body": [
+    "The app creates message id 9 itself and shows the question at once. BFF passes it to chat-api and gets **202**. Then the app opens the stream.",
+    "No network? The app keeps the question in its local store and sends it later, with the **same** id. No double answers."
+   ],
+   "metrics": {
+    "call": "2",
+    "kb": "9"
+   },
+   "scene": {
+    "entities": {
+     "h0": {
+      "type": "person",
+      "x": -8.865,
+      "y": 1.125,
+      "color": "blue",
+      "label": "app",
+      "size": 0.6
+     },
+     "h1": {
+      "type": "hex",
+      "x": -5.535,
+      "y": -2.205,
+      "color": "blue",
+      "label": "bff",
+      "size": 0.6
+     },
+     "h2": {
+      "type": "hex",
+      "x": -2.205,
+      "y": -5.535,
+      "color": "teal",
+      "label": "chat-api",
+      "size": 0.6
+     },
+     "h3": {
+      "type": "cylinder",
+      "x": 1.125,
+      "y": -8.865,
+      "color": "red",
+      "label": "Redis",
+      "size": 0.6
+     },
+     "m00": {
+      "type": "tile",
+      "x": -6.973,
+      "y": 3.017,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m01": {
+      "type": "tile",
+      "x": -3.643,
+      "y": -0.313,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m11": {
+      "type": "tile",
+      "x": -2.224,
+      "y": 1.106,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m12": {
+      "type": "tile",
+      "x": 1.106,
+      "y": -2.224,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m22": {
+      "type": "tile",
+      "x": 2.525,
+      "y": -0.805,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m20": {
+      "type": "tile",
+      "x": -4.135,
+      "y": 5.855,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m30": {
+      "type": "tile",
+      "x": -2.716,
+      "y": 7.274,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m31": {
+      "type": "tile",
+      "x": 0.614,
+      "y": 3.944,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m43": {
+      "type": "tile",
+      "x": 8.693,
+      "y": -1.297,
+      "color": "red",
+      "size": 0.22
+     },
+     "m40": {
+      "type": "tile",
+      "x": -1.297,
+      "y": 8.693,
+      "color": "blue",
+      "size": 0.22
+     }
+    },
+    "links": {
+     "h0>m00": {
+      "from": "h0",
+      "to": "m00",
+      "style": "dashed"
+     },
+     "h1>m01": {
+      "from": "h1",
+      "to": "m01",
+      "style": "dashed"
+     },
+     "m00>m01": {
+      "from": "m00",
+      "to": "m01",
+      "label": "POST, id 9"
+     },
+     "m01>m11": {
+      "from": "m01",
+      "to": "m11",
+      "style": "dashed"
+     },
+     "h2>m12": {
+      "from": "h2",
+      "to": "m12",
+      "style": "dashed"
+     },
+     "m11>m12": {
+      "from": "m11",
+      "to": "m12",
+      "label": "id 9"
+     },
+     "m12>m22": {
+      "from": "m12",
+      "to": "m22",
+      "style": "dashed"
+     },
+     "m00>m20": {
+      "from": "m00",
+      "to": "m20",
+      "style": "dashed"
+     },
+     "m22>m20": {
+      "from": "m22",
+      "to": "m20",
+      "label": "202"
+     },
+     "m20>m30": {
+      "from": "m20",
+      "to": "m30",
+      "style": "dashed"
+     },
+     "m11>m31": {
+      "from": "m11",
+      "to": "m31",
+      "style": "dashed"
+     },
+     "m30>m31": {
+      "from": "m30",
+      "to": "m31",
+      "label": "stream, after 0"
+     },
+     "h3>m43": {
+      "from": "h3",
+      "to": "m43",
+      "style": "dashed"
+     },
+     "m30>m40": {
+      "from": "m30",
+      "to": "m40",
+      "style": "dashed"
+     },
+     "m43>m40": {
+      "from": "m43",
+      "to": "m40",
+      "label": "tokens"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "m00>m01"
+      ],
+      "kind": "u",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m11>m12"
+      ],
+      "kind": "u",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m22>m20"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m30>m31"
+      ],
+      "kind": "u",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m43>m40"
+      ],
+      "kind": "t",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Not here",
+   "chapter": "tradeoff",
+   "title": "What a BFF must not do",
+   "body": [
+    "No business rules, no database of its own, no prompts, no permission decisions. When logic creeps in, web and mobile start to give different answers.",
+    "Test: could you throw away the BFF and write it again in one week? If not, it became too fat."
+   ],
+   "metrics": {
+    "call": "2",
+    "kb": "9"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Yes",
+      "lines": [
+       "join data",
+       "cut fields",
+       "app versions",
+       "upload links"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "No",
+      "lines": [
+       "business rules",
+       "own database",
+       "prompts",
+       "rights"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Azure",
+   "chapter": "technique",
+   "title": "Azure parts and scaling",
+   "body": [
+    "Runs on AKS in the API pool, 3 to 20 pods. Uses App Configuration, Blob for upload links, Notification Hubs through notify. Scales on **requests in work**, because the streams stay open.",
+    "If you have only one or two endpoints to join, a policy in API Management can be enough, without a service."
+   ],
+   "metrics": {
+    "call": "-",
+    "kb": "9"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "mobile-bff",
+      "lines": [
+       "pods         3 to 20",
+       "signal       80 open requests",
+       "cpu, memory  250m, 256 Mi",
+       "timeout      240 s for streams",
+       "if down      web still works"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata: { name: mobile-bff, namespace: chat }\nspec:\n  scaleTargetRef: { name: mobile-bff }\n  minReplicaCount: 3\n  maxReplicaCount: 20\n  triggers:\n    - type: prometheus\n      metadata:\n        serverAddress: http://prometheus.monitoring:9090\n        query: sum(http_requests_in_progress{app=\"mobile-bff\"})\n        threshold: \"80\"",
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Thin, tolerant, made for one screen",
+   "body": [
+    "One call per screen, soft failures, own message id, resume by number, no logic, scale on open requests.",
+    "Behind it stand the two services which do the main work."
+   ],
+   "metrics": {
+    "call": {
+     "value": "1 per screen",
+     "tone": "good"
+    },
+    "kb": {
+     "value": "9",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "phone"
+     },
+     "b": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.95,
+      "label": "bff"
+     },
+     "c": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "chat-api"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "What is a BFF and do you need one?",
+   "a": "A small backend for one client type. It joins calls, cuts data and handles app versions. For mobile on weak networks I like it. If web and mobile show the same data and there are few screens, I start without it."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

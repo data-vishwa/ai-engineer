@@ -92,7 +92,7 @@
    "title": "Read, draw, speak",
    "body": [
     "Reading alone feels good and stays not long. Each day: 20 minutes one or two lessons, 20 minutes draw from memory, 20 minutes speak aloud or code.",
-    "If you have only one week: Part 5 first, then the lessons which its steps point to."
+    "If you have only one week: Part 6 first, then the lessons which its steps point to."
    ],
    "metrics": {
     "day": "0",
@@ -271,10 +271,10 @@
   {
    "short": "Week 3",
    "chapter": "technique",
-   "title": "Week 3: Parts 3 and 4",
+   "title": "Week 3: Parts 3, 4 and 5",
    "body": [
     "Write the agent loop by hand with two tools and limits. Put a gateway in front, LiteLLM runs on your laptop, and switch the main model off to see the fallback work.",
-    "Draw the Azure map from memory. If you have an account, deploy the API once, and delete it after."
+    "In Part 5 read the HLD module first, then one service each day, and draw its API and tables from memory."
    ],
    "metrics": {
     "day": "15 to 21",
@@ -349,7 +349,7 @@
   {
    "short": "Week 4",
    "chapter": "technique",
-   "title": "Week 4: Part 5, only speaking",
+   "title": "Week 4: Part 6, only speaking",
    "body": [
     "Day 22 to 24: skills lessons. Day 25 and 26: case 1 and case 2 aloud, with a timer. Day 27: mock interview with a friend. Day 28: six stories, light reading, sleep.",
     "Do not learn new topics on the last day."

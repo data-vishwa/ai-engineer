@@ -25,7 +25,7 @@ h1{{font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 12px}}
 .go.w{{background:var(--card);color:var(--ink)}}.go:active{{transform:translate(2px,2px);box-shadow:none}}:focus-visible{{outline:3px solid #2f6bff;outline-offset:3px}}
 footer{{margin-top:44px;color:var(--muted);max-width:70ch}}footer a{{color:inherit;display:inline-block;padding:10px 0}}{css}</style></head><body><main>'''
 P={'1':('Foundations','How a model works, and a RAG system from empty page to cited answer.'),'2':('Production RAG','Tables, images, duplicates, permissions, latency, evaluation and SQL.'),
-'3':('Agents','Tools, MCP, runtime against framework, multi-agent, safety.'),'4':('Models and Azure','Gateways, fallback, fine-tuning, Foundry, microservices, AKS.'),'5':('System design interview','Two full cases drawn box by box, with the words to say.')}
+'3':('Agents','Tools, MCP, runtime against framework, multi-agent, safety.'),'4':('Models and Azure','Gateways, fallback, fine-tuning, Foundry, microservices, AKS.'),'5':('Architecture in depth','Every Azure service, the LLD of nine microservices, and AKS from first cluster to 50,000 users.'),'6':('System design interview','Two full cases drawn box by box, with the words to say.')}
 parts=''
 for k,(t1,d) in P.items():
     ms=[m for m in C['modules'] if m['part']==k]
@@ -60,4 +60,11 @@ data=json.dumps(Q,ensure_ascii=False).replace('<','\\u003c')
 open('practice/index.html','w',encoding='utf8').write(head('Practice questions',f'{len(Q)} senior AI engineer interview questions with short model answers.','../',pcss)+f'''<a class="back" href="../index.html">← Home</a><h1>Practice questions</h1><p>Say your answer aloud first. Then open ours and compare.</p>
 <div class="bar"><select id="m" aria-label="Topic"></select><select id="o" aria-label="Order"><option value="mix">Mixed</option><option value="new">Only not known</option><option value="order">In guide order</option></select></div>
 <div id="c" aria-live="polite"></div><p id="n"></p></main><script>{js.replace('__Q__',data)}</script></body></html>''')
+o=['# Plan and contents','',f'{NL} lessons in {len(P)} parts. Each lesson lists what the reader can explain after it.','']
+for m in C['modules']:
+    o+=['## '+m['title'],'']
+    for l in m['lessons']:
+        if l['id'] in D: d=D[l['id']]; o+=[f"- **{l['title']}** ({d['level']}, {len(d['steps'])} steps). {d['summary']}"]+['  - '+g['text'] for g in d['goals']]
+    o+=['']
+open('PLAN.md','w',encoding='utf8').write('\n'.join(o))
 print(NL,'lessons',NS,'steps',len(Q),'questions')

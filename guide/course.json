@@ -260,9 +260,146 @@
    ]
   },
   {
-   "title": "Part 5. Interview Skills",
-   "color": "rose",
+   "title": "Part 5. Azure Services in Detail",
+   "color": "sand",
    "part": "5",
+   "lessons": [
+    {
+     "id": "az-edge",
+     "title": "The Front Door Layer"
+    },
+    {
+     "id": "az-apim",
+     "title": "API Management in Depth"
+    },
+    {
+     "id": "az-compute",
+     "title": "Where Code Runs"
+    },
+    {
+     "id": "az-messaging",
+     "title": "Queues and Events"
+    },
+    {
+     "id": "az-data",
+     "title": "Stores and Their Limits"
+    },
+    {
+     "id": "az-search",
+     "title": "Azure AI Search in Depth"
+    },
+    {
+     "id": "az-ai",
+     "title": "The AI Services"
+    },
+    {
+     "id": "az-mobile",
+     "title": "Services for a Mobile App"
+    },
+    {
+     "id": "az-identity",
+     "title": "Identity From Phone to Database"
+    },
+    {
+     "id": "az-network",
+     "title": "The Private Network"
+    },
+    {
+     "id": "az-ops",
+     "title": "Watch, Protect, Pay"
+    }
+   ]
+  },
+  {
+   "title": "Part 5. HLD and LLD by Microservice",
+   "color": "violet",
+   "part": "5",
+   "lessons": [
+    {
+     "id": "bp-hld",
+     "title": "Enterprise HLD, Layer by Layer"
+    },
+    {
+     "id": "bp-services",
+     "title": "The Service Map"
+    },
+    {
+     "id": "svc-bff",
+     "title": "LLD: Mobile BFF"
+    },
+    {
+     "id": "svc-chat",
+     "title": "LLD: Chat API and Answer Worker"
+    },
+    {
+     "id": "svc-retrieval",
+     "title": "LLD: Retrieval Service"
+    },
+    {
+     "id": "svc-docs",
+     "title": "LLD: Document Service"
+    },
+    {
+     "id": "svc-ingest",
+     "title": "LLD: Ingestion Workers"
+    },
+    {
+     "id": "svc-tools",
+     "title": "LLD: Tools Service"
+    },
+    {
+     "id": "svc-notify",
+     "title": "LLD: Notify and Feedback"
+    },
+    {
+     "id": "bp-contracts",
+     "title": "How Services Talk"
+    }
+   ]
+  },
+  {
+   "title": "Part 5. Deploy and Scale on AKS",
+   "color": "teal",
+   "part": "5",
+   "lessons": [
+    {
+     "id": "k-landing",
+     "title": "Environments and Landing Zone"
+    },
+    {
+     "id": "k-cluster",
+     "title": "Build the Cluster"
+    },
+    {
+     "id": "k-ship",
+     "title": "From Git to Running Pods"
+    },
+    {
+     "id": "k-traffic",
+     "title": "Traffic Into the Cluster"
+    },
+    {
+     "id": "k-day",
+     "title": "When the Users Come"
+    },
+    {
+     "id": "k-layers",
+     "title": "How Each Azure Service Scales"
+    },
+    {
+     "id": "k-load",
+     "title": "Prove It With a Load Test"
+    },
+    {
+     "id": "k-dr",
+     "title": "When a Zone or Region Fails"
+    }
+   ]
+  },
+  {
+   "title": "Part 6. Interview Skills",
+   "color": "rose",
+   "part": "6",
    "lessons": [
     {
      "id": "interview-plan",
@@ -295,9 +432,9 @@
    ]
   },
   {
-   "title": "Part 5. Case 1: 50k Users, 100k Documents",
+   "title": "Part 6. Case 1: 50k Users, 100k Documents",
    "color": "red",
-   "part": "5",
+   "part": "6",
    "lessons": [
     {
      "id": "c1-scope",
@@ -310,6 +447,10 @@
     {
      "id": "c1-query",
      "title": "Draw the Question Side"
+    },
+    {
+     "id": "c1-lld",
+     "title": "Open the Boxes: LLD"
     },
     {
      "id": "c1-scale",
@@ -326,9 +467,9 @@
    ]
   },
   {
-   "title": "Part 5. Case 2: Mobile App, 1M PDFs",
+   "title": "Part 6. Case 2: Mobile App, 1M PDFs",
    "color": "violet",
-   "part": "5",
+   "part": "6",
    "lessons": [
     {
      "id": "c2-scope",
@@ -347,15 +488,19 @@
      "title": "Serving and HLD"
     },
     {
+     "id": "c2-lld",
+     "title": "Open the Boxes: LLD"
+    },
+    {
      "id": "c2-talk",
      "title": "The Whole Answer, Spoken"
     }
    ]
   },
   {
-   "title": "Part 5. Final Round",
+   "title": "Part 6. Final Round",
    "color": "green",
-   "part": "5",
+   "part": "6",
    "lessons": [
     {
      "id": "tradeoffs",

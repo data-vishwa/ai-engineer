@@ -1,0 +1,511 @@
+{
+ "title": "Watch, Protect, Pay",
+ "summary": "Monitor, Application Insights, Defender, Policy and cost, set up from day one.",
+ "minutes": 7,
+ "level": "intermediate",
+ "metrics": [
+  {
+   "id": "see",
+   "label": "You can see"
+  },
+  {
+   "id": "rule",
+   "label": "Rules enforced"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The three signals on Azure",
+   "step": 1
+  },
+  {
+   "text": "What a trace contains",
+   "step": 2
+  },
+  {
+   "text": "Control log cost",
+   "step": 3
+  },
+  {
+   "text": "Guardrails by policy",
+   "step": 4
+  },
+  {
+   "text": "Security monitoring",
+   "step": 5
+  },
+  {
+   "text": "Cost ownership",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: AKS best practices",
+   "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service"
+  },
+  {
+   "title": "Mother of AI: production agentic RAG course",
+   "url": "https://github.com/jamwithai/production-agentic-rag-course"
+  },
+  {
+   "title": "Microsoft: Optimize Foundry costs",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/optimize-costs"
+  },
+  {
+   "title": "Microsoft: AI gateway in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Three signals",
+   "chapter": "technique",
+   "title": "Metrics, logs, traces",
+   "body": [
+    "**Metrics**: numbers over time, cheap, for alerts. **Logs**: what happened, dear, for details. **Traces**: one request through all services.",
+    "On Azure: Managed Prometheus and Grafana for cluster metrics, Application Insights for traces, Log Analytics for logs. Send all by **OpenTelemetry**, so you can change the tool later."
+   ],
+   "metrics": {
+    "see": {
+     "value": "3 signals",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "pods"
+     },
+     "b": {
+      "type": "gear",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "OpenTelemetry"
+     },
+     "c": {
+      "type": "papers",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "sand",
+      "size": 0.95,
+      "label": "App Insights"
+     },
+     "d": {
+      "type": "papers",
+      "x": 6.77,
+      "y": 0.11,
+      "color": "green",
+      "label": "Grafana"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "One trace",
+   "chapter": "technique",
+   "title": "A trace for one question",
+   "body": [
+    "Trace id from the phone to the model. Each span: service, time, tokens, cost, version of prompt and index. Text of the question only masked, and only for a sample.",
+    "Then the question \"why was this one slow?\" takes two minutes, not two days."
+   ],
+   "metrics": {
+    "see": {
+     "value": "one request",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Trace 7c1e → time",
+      "lines": [
+       "bff                 20 ms",
+       "chat-api            35 ms",
+       "retrieval           590 ms",
+       "model gateway       12 ms",
+       "model, first token  700 ms"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    3
+   ]
+  },
+  {
+   "short": "Log bill",
+   "chapter": "problem",
+   "title": "Logs cost more than the servers",
+   "body": [
+    "Someone logs every full prompt and every token event. 120,000 questions × 40 KB = 4.8 GB a day, plus Kubernetes noise. The bill surprises everybody.",
+    "Log levels, sampling of good requests, basic tier for noisy tables, 30 days online then archive, and a daily cap with an alarm."
+   ],
+   "metrics": {
+    "see": "enough",
+    "rule": {
+     "value": "cap",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "GB per day",
+      "lines": [
+       "all, full text      60",
+       "masked, sampled      9",
+       "=noisy tables cheap   5"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Policy",
+   "chapter": "technique",
+   "title": "Azure Policy: rules that can not be forgotten",
+   "body": [
+    "\"No storage with public access.\" \"Only these regions.\" \"Each resource has an owner tag.\" Policy **denies** a wrong resource at creation. For AKS too: no root containers, only images from our registry.",
+    "A document with rules is read once. A policy works each day."
+   ],
+   "metrics": {
+    "see": "enough",
+    "rule": {
+     "value": "by machine",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "new storage"
+     },
+     "b": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "red",
+      "size": 0.95,
+      "label": "Policy: public?"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "private only"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    1
+   ]
+  },
+  {
+   "short": "Defender",
+   "chapter": "technique",
+   "title": "Defender and Purview",
+   "body": [
+    "**Defender for Cloud**: weak settings, vulnerable images, strange behaviour in containers, and attacks on AI models. **Purview**: which data is sensitive, who used it in AI chats.",
+    "The security team wants these logs in its own tool, often Sentinel. Ask them in the first month."
+   ],
+   "metrics": {
+    "see": "enough",
+    "rule": {
+     "value": "+ detection",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "server",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "your app"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Defender"
+     },
+     "c": {
+      "type": "papers",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "Sentinel"
+     },
+     "d": {
+      "type": "person",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "security team"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Tags",
+   "chapter": "technique",
+   "title": "Every dirham has an owner",
+   "body": [
+    "Tags on all resources: app, environment, team, cost centre. Budget with alerts at 50, 80 and 100%. In shared services like models, use the gateway's token metric to split cost by team.",
+    "Look at the cost **per answer** each week. Total cost grows with success, cost per answer should fall."
+   ],
+   "metrics": {
+    "see": {
+     "value": "cost per answer",
+     "tone": "good"
+    },
+    "rule": "+ detection"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Week 1 to 4",
+      "lines": [
+       "answers          90k, 210k, 340k, 480k",
+       "cost per answer  2.1, 1.6, 1.2, 1.0 cent"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Set it up first, not last",
+   "body": [
+    "Three signals by OpenTelemetry, one trace, logs with a cap, policy that denies, Defender for the security team, tags and budgets.",
+    "You know the parts now. Next module: put them together as HLD, and open each microservice."
+   ],
+   "metrics": {
+    "see": {
+     "value": "all",
+     "tone": "good"
+    },
+    "rule": {
+     "value": "all",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "watch"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "red",
+      "size": 0.8,
+      "label": "policy"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Defender"
+     },
+     "d": {
+      "type": "coins",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "cost"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    4
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you set up observability for an AI system on AKS?",
+   "a": "OpenTelemetry in every service with one trace id from the client. Traces in Application Insights, cluster metrics in managed Prometheus with Grafana, logs sampled and masked in Log Analytics with a cap. AI numbers on top: tokens, cost, not-found rate, sampled quality."
+  },
+  {
+   "q": "How do you make sure teams follow the security rules?",
+   "a": "Azure Policy with deny effect, for resources and for the cluster, templates that are right by default, and pipeline checks. Documents alone don't work."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

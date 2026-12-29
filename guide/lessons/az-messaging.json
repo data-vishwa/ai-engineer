@@ -1,0 +1,665 @@
+{
+ "title": "Queues and Events",
+ "summary": "Event Grid, Service Bus and Event Hubs, with the settings that matter.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "lost",
+   "label": "Lost work"
+  },
+  {
+   "id": "wait",
+   "label": "Waiting"
+  }
+ ],
+ "legend": [
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  },
+  {
+   "id": "x",
+   "label": "error",
+   "color": "red"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "a",
+   "label": "image or data",
+   "color": "violet"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Three messaging services",
+   "step": 1
+  },
+  {
+   "text": "Lock, complete, dead letter",
+   "step": 2
+  },
+  {
+   "text": "Publish and subscribe",
+   "step": 3
+  },
+  {
+   "text": "Sessions versus version check",
+   "step": 4
+  },
+  {
+   "text": "The claim check pattern",
+   "step": 5
+  },
+  {
+   "text": "Service Bus tiers",
+   "step": 6
+  },
+  {
+   "text": "Queue monitoring",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Service Bus premium tier",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging"
+  },
+  {
+   "title": "Microsoft: Service Bus dead-letter queues",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+  },
+  {
+   "title": "Microsoft: Service Bus duplicate detection",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection"
+  },
+  {
+   "title": "Microsoft: Service Bus quotas",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quotas"
+  },
+  {
+   "title": "Microsoft: Microservices architecture style",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Which",
+   "chapter": "technique",
+   "title": "News, work, or a river",
+   "body": [
+    "**Event Grid**: news. \"File created.\" Small, many receivers. **Service Bus**: work. \"Parse file 77.\" One worker takes it, finishes it, or gives it back. **Event Hubs**: a river of telemetry, read in order, replay possible.",
+    "Most AI apps need the first two."
+   ],
+   "metrics": {
+    "lost": "?",
+    "wait": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service → message",
+      "lines": [
+       "Event Grid   something happened",
+       "Service Bus  please do this",
+       "Event Hubs   millions of readings"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Life",
+   "chapter": "technique",
+   "title": "The life of a message",
+   "body": [
+    "A worker **locks** the message, works, then **completes** it. If the worker dies, the lock ends and another worker takes it. After 5 failed tries it goes to the **dead-letter** queue.",
+    "Lock is maximum 5 minutes, so for a long parse the worker must **renew** it, or split the file."
+   ],
+   "metrics": {
+    "lost": {
+     "value": "0",
+     "tone": "good"
+    },
+    "wait": "seconds"
+   },
+   "scene": {
+    "entities": {
+     "q": {
+      "type": "cylinder",
+      "x": -4.62,
+      "y": 2.04,
+      "color": "orange",
+      "size": 0.95,
+      "label": "queue"
+     },
+     "w": {
+      "type": "gear",
+      "x": -1.29,
+      "y": -1.29,
+      "color": "teal",
+      "size": 0.95,
+      "label": "worker: lock"
+     },
+     "d": {
+      "type": "papers",
+      "x": 2.04,
+      "y": -4.62,
+      "color": "green",
+      "size": 0.95,
+      "label": "complete"
+     },
+     "x": {
+      "type": "cylinder",
+      "x": 3.44,
+      "y": 3.44,
+      "color": "red",
+      "label": "dead letter",
+      "tags": [
+       "after 5 tries"
+      ]
+     }
+    },
+    "links": {
+     "q>w": {
+      "from": "q",
+      "to": "w"
+     },
+     "w>d": {
+      "from": "w",
+      "to": "d"
+     },
+     "w>x": {
+      "from": "w",
+      "to": "x"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "q>w",
+       "w>d"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "w>x"
+      ],
+      "kind": "x",
+      "rate": 0.2
+     }
+    ]
+   },
+   "code": "async with client.get_queue_receiver(\"parse\",\n        prefetch_count=0) as rx:\n    renew = AutoLockRenewer(max_lock_renewal_duration=900)\n    async for msg in rx:\n        renew.register(rx, msg)\n        try:\n            job = ParseJob.model_validate_json(str(msg))\n            await parse(job)                 # safe to repeat\n            await rx.complete_message(msg)\n        except BadFile as e:                 # will never work\n            await rx.dead_letter_message(msg, reason=e.code)\n        except Exception:\n            await rx.abandon_message(msg)    # try again",
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Topic",
+   "chapter": "technique",
+   "title": "One event, three listeners",
+   "body": [
+    "\"Document 77 indexed.\" The search cache must be cleared, the user gets a push, statistics count it. The ingestion service should not know these three.",
+    "Send to a **topic**. Each listener has its own **subscription**, with a filter. A new listener comes without changing the sender."
+   ],
+   "metrics": {
+    "lost": "0",
+    "wait": "seconds"
+   },
+   "scene": {
+    "entities": {
+     "s": {
+      "type": "gear",
+      "x": -4.07,
+      "y": 4.07,
+      "color": "sand",
+      "label": "ingestion"
+     },
+     "t": {
+      "type": "cylinder",
+      "x": -0.37,
+      "y": 0.37,
+      "color": "orange",
+      "label": "topic"
+     },
+     "a": {
+      "type": "gear",
+      "x": -1.03,
+      "y": -8.43,
+      "color": "blue",
+      "label": "clear cache"
+     },
+     "b": {
+      "type": "gear",
+      "x": 3.7,
+      "y": -3.7,
+      "color": "green",
+      "label": "push"
+     },
+     "c": {
+      "type": "gear",
+      "x": 8.43,
+      "y": 1.03,
+      "color": "violet",
+      "label": "statistics"
+     }
+    },
+    "links": {
+     "s>t": {
+      "from": "s",
+      "to": "t"
+     },
+     "t>a": {
+      "from": "t",
+      "to": "a"
+     },
+     "t>b": {
+      "from": "t",
+      "to": "b"
+     },
+     "t>c": {
+      "from": "t",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "s>t"
+      ],
+      "kind": "d",
+      "rate": 0.8
+     },
+     {
+      "route": [
+       "t>a"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "t>b"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "t>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Order",
+   "chapter": "technique",
+   "title": "Order, when it matters",
+   "body": [
+    "Version 3 of a document must not be overwritten by a late version 2. Two ways: **sessions** in Service Bus, all messages of one document go to one worker in order. Or simpler: every write checks the version, and an older one is ignored.",
+    "The version check is easier and also safe for repeats."
+   ],
+   "metrics": {
+    "lost": {
+     "value": "0, no old data",
+     "tone": "good"
+    },
+    "wait": "seconds"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "v3 arrives first"
+     },
+     "b": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "version check"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "index: v3"
+     },
+     "d": {
+      "type": "papers",
+      "x": 0.11,
+      "y": 6.77,
+      "color": "red",
+      "label": "v2, late"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "d>b": {
+      "from": "d",
+      "to": "b"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "d>b"
+      ],
+      "kind": "x",
+      "rate": 0.4,
+      "bounce": true
+     }
+    ]
+   },
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Size",
+   "chapter": "problem",
+   "title": "Do not send the PDF in the message",
+   "body": [
+    "Standard tier takes messages up to 256 KB. Premium can take up to 100 MB, but it is slower, and copies files around.",
+    "**Claim check**: put the file in Blob, send only its address. The message stays under 1 KB, and works in each tier."
+   ],
+   "metrics": {
+    "lost": "0, no old data",
+    "wait": {
+     "value": "short",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "s": {
+      "type": "gear",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "label": "sender"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -2.58,
+      "y": -2.58,
+      "color": "blue",
+      "label": "Blob: 40 MB"
+     },
+     "q": {
+      "type": "cylinder",
+      "x": 2.58,
+      "y": 2.58,
+      "color": "orange",
+      "label": "message: 1 KB"
+     },
+     "w": {
+      "type": "gear",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "teal",
+      "label": "worker"
+     }
+    },
+    "links": {
+     "s>b": {
+      "from": "s",
+      "to": "b"
+     },
+     "s>q": {
+      "from": "s",
+      "to": "q"
+     },
+     "q>w": {
+      "from": "q",
+      "to": "w"
+     },
+     "b>w": {
+      "from": "b",
+      "to": "w"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "s>q",
+       "q>w"
+      ],
+      "kind": "d",
+      "rate": 0.8
+     },
+     {
+      "route": [
+       "s>b",
+       "b>w"
+      ],
+      "kind": "a",
+      "rate": 0.4
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Tier",
+   "chapter": "tradeoff",
+   "title": "Standard or Premium?",
+   "body": [
+    "**Standard**: shared, cheap, speed can change, no private endpoint. **Premium**: own capacity in **messaging units** (1, 2, 4, 8 or 16), private link, stable speed, higher price also when idle.",
+    "In an enterprise the private endpoint decides, so it is mostly Premium with 1 unit."
+   ],
+   "metrics": {
+    "lost": "0",
+    "wait": "stable"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Standard",
+      "lines": [
+       "size     256 KB",
+       "network  public",
+       "price    per use"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Premium",
+      "lines": [
+       "size     to 100 MB",
+       "network  private",
+       "price    per unit"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Watch",
+   "chapter": "technique",
+   "title": "Three numbers to watch",
+   "body": [
+    "**Active messages**: is it growing? Workers too slow. **Oldest message age**: this is what users feel. **Dead letters**: must be near zero, and somebody must own them.",
+    "Make a small tool to look at a dead letter, fix it, and send it again. You will need it in the first week."
+   ],
+   "metrics": {
+    "lost": {
+     "value": "0",
+     "tone": "good"
+    },
+    "wait": {
+     "value": "under 10 min",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Alert when",
+      "lines": [
+       "active messages  grows 15 min",
+       "oldest message   over 10 min",
+       "dead letters     more than 20"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Work waits, nothing is lost",
+   "body": [
+    "Event Grid tells, Service Bus holds the work, topics for many listeners, version check for order, file in Blob, alerts on age and dead letters.",
+    "Now the places where data lives."
+   ],
+   "metrics": {
+    "lost": "0",
+    "wait": "known"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "Blob"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Event Grid"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Service Bus"
+     },
+     "d": {
+      "type": "gear",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "workers"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you guarantee that no document is lost in ingestion?",
+   "a": "Service Bus with peek-lock: complete only after the result is saved. Lock renewal for long work, dead letter after some tries, idempotent workers, and a nightly comparison between source and index for events that never arrived."
+  },
+  {
+   "q": "Event Grid or Service Bus?",
+   "a": "Both. Event Grid tells that a file changed, with many possible receivers. Service Bus keeps the work item with lock, retry and dead letter until a worker finishes it."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

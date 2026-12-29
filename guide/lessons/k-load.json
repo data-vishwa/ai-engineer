@@ -1,0 +1,467 @@
+{
+ "title": "Prove It With a Load Test",
+ "summary": "A test that feels like real users, how to read it, and what to fix first.",
+ "minutes": 7,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "rps",
+   "label": "Questions per min"
+  },
+  {
+   "id": "p95",
+   "label": "First word p95"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Why test above the peak",
+   "step": 1
+  },
+  {
+   "text": "Realistic load",
+   "step": 2
+  },
+  {
+   "text": "Control the cost of tests",
+   "step": 3
+  },
+  {
+   "text": "Four kinds of load test",
+   "step": 4
+  },
+  {
+   "text": "Find bottlenecks one by one",
+   "step": 5
+  },
+  {
+   "text": "Automated performance gates",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Azure Load Testing",
+   "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/overview-what-is-azure-load-testing"
+  },
+  {
+   "title": "Microsoft: Load test fail criteria",
+   "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/how-to-define-test-criteria"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Hope",
+   "chapter": "problem",
+   "title": "\"It should handle it\"",
+   "body": [
+    "On paper 600 a minute works. Paper does not know that one library keeps only 10 connections, or that the pod memory grows with each stream.",
+    "No go-live without a test at **1.5 times** the expected peak."
+   ],
+   "metrics": {
+    "rps": "600 expected",
+    "p95": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "size": 0.95,
+      "label": "on paper"
+     },
+     "b": {
+      "type": "gear",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "load test"
+     },
+     "c": {
+      "type": "shield",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "go live"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Real",
+   "chapter": "technique",
+   "title": "Make it look like real people",
+   "body": [
+    "Real questions, 500 different ones, or the cache answers all. Pauses between questions. Long streams, read slowly. 20% follow-ups. Different users with different rights.",
+    "Ten lines of a simple script with one question give a beautiful and useless result."
+   ],
+   "metrics": {
+    "rps": {
+     "value": "realistic",
+     "tone": "good"
+    },
+    "p95": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Test user",
+      "lines": [
+       "questions  500 different",
+       "pause      20 to 90 s",
+       "follow-up  20%",
+       "reads      slowly, 60 s",
+       "rights     12 user types"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "# Locust, runs in Azure Load Testing\nclass Employee(HttpUser):\n    wait_time = between(20, 90)\n\n    def on_start(self):\n        self.user = next(TEST_USERS)            # 12 groups of rights\n        self.chat = self.client.post(\"/v1/chats\",\n            headers=self.user.auth).json()[\"id\"]\n\n    @task\n    def ask(self):\n        t0, first = time.perf_counter(), None\n        mid = str(uuid4())\n        self.client.post(f\"/v1/chats/{self.chat}/messages\",\n            json={\"id\": mid, \"text\": random.choice(QUESTIONS)},\n            headers=self.user.auth | {\"Idempotency-Key\": mid})\n        with self.client.get(f\"/v1/messages/{mid}/stream\",\n                headers=self.user.auth, stream=True,\n                name=\"/stream\", catch_response=True) as r:\n            for line in r.iter_lines():\n                if line.startswith(b\"event: token\") and not first:\n                    first = time.perf_counter() - t0\n                    record(\"first_word\", first)\n            r.success() if first else r.failure(\"no answer\")",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Money",
+   "chapter": "tradeoff",
+   "title": "Do not pay for a million tokens",
+   "body": [
+    "900 questions a minute for one hour with real models is 54,000 answers, about 500 dollars. So most tests use a **fake model** behind the gateway: same speed, same tokens, no cost.",
+    "Then one short test with the real models, 15 minutes, with permission. Because only this one shows real 429s."
+   ],
+   "metrics": {
+    "rps": "900",
+    "p95": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Fake model",
+      "lines": [
+       "finds  pods, nodes, database",
+       "cost   nearly 0",
+       "run    each week"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Real model",
+      "lines": [
+       "finds  quota, latency",
+       "cost   125 dollars",
+       "run    before go-live"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Steps",
+   "chapter": "technique",
+   "title": "Four tests, four questions",
+   "body": [
+    "**Ramp**: from 0 to 900 in 20 minutes, where does it bend? **Spike**: 50 to 600 in one minute, does scaling follow? **Soak**: 300 for 8 hours, does memory leak? **Break**: switch off a zone or the main model during load.",
+    "Azure Load Testing runs JMeter or Locust scripts, from inside your network too."
+   ],
+   "metrics": {
+    "rps": "0 to 900",
+    "p95": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "ramp"
+     },
+     "b": {
+      "type": "tile",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "spike"
+     },
+     "c": {
+      "type": "tile",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "soak 8 h"
+     },
+     "d": {
+      "type": "tile",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "break it"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Read",
+   "chapter": "technique",
+   "title": "Read the first result",
+   "body": [
+    "At 380 a minute the first word jumps from 1.4 to 6 seconds. Pods fine, nodes fine, search fine. **Redis connections**: 1,000 of 1,000.",
+    "Each worker opened a new connection for each token. One shared pool fixes it. Next run bends at 720. There: the ranker. This is the work: find one, fix, run again."
+   ],
+   "metrics": {
+    "rps": {
+     "value": "380, 720, 910",
+     "tone": "good"
+    },
+    "p95": {
+     "value": "1.5 s",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Run → bends at, reason",
+      "lines": [
+       "1  380, Redis connections",
+       "2  720, semantic ranker",
+       "3  910, nothing found"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "I increase load until the curve bends, find the one resource that is full, fix it, and repeat. I never fix three things at once."
+   },
+   "sources": [
+    1,
+    3
+   ]
+  },
+  {
+   "short": "Gate",
+   "chapter": "technique",
+   "title": "Limits that stop a release",
+   "body": [
+    "Write pass and fail in the test file: first word p95 under 2 s, errors under 0.5%, no cut streams. The pipeline runs a small version each night in the test environment.",
+    "Azure Load Testing stops by itself if errors go very high, so a wrong address does not burn money."
+   ],
+   "metrics": {
+    "rps": "300 nightly",
+    "p95": {
+     "value": "gate",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Must hold",
+      "lines": [
+       "first word p95   under 2 s",
+       "errors           under 0.5%",
+       "cut streams      0",
+       "cost per answer  under 1.2 c"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "version: v0.1\ntestId: assist-nightly\ntestType: Locust\ntestPlan: assist.py\nengineInstances: 2\nsubnetId: /subscriptions/.../subnets/loadtest\nfailureCriteria:\n  - p95(response_time_ms) of /stream > 9000\n  - percentage(error) > 0.5\nautoStop:\n  errorPercentage: 60\n  timeWindow: 60",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Numbers, not hope",
+   "body": [
+    "1.5 times the peak, real behaviour, fake model for daily tests, four kinds, one fix at a time, limits in the pipeline.",
+    "We know it holds on a good day. What about a very bad day?"
+   ],
+   "metrics": {
+    "rps": {
+     "value": "910 proven",
+     "tone": "good"
+    },
+    "p95": {
+     "value": "1.5 s",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "gear",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "test"
+     },
+     "b": {
+      "type": "papers",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "find the bend"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "fix one"
+     },
+     "d": {
+      "type": "shield",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "gate"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you load test an AI chat system?",
+   "a": "Realistic users with many different questions, pauses and long streams. Mostly with a fake model that has the same timing, and one short run with real models. Ramp, spike, soak and failure tests. I raise load until the curve bends and fix the one full resource."
+  },
+  {
+   "q": "Which bottlenecks do you usually find first?",
+   "a": "Connection limits: Redis, database, HTTP client pools. Then ranker or search throttling, then model quota. CPU is rarely the first."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

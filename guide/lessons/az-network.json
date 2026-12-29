@@ -1,0 +1,638 @@
+{
+ "title": "The Private Network",
+ "summary": "Hub and spoke, subnets, private endpoints and the way out.",
+ "minutes": 7,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "pub",
+   "label": "Public addresses"
+  },
+  {
+   "id": "hop",
+   "label": "Path"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "v",
+   "label": "vectors",
+   "color": "violet"
+  },
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Hub and spoke",
+   "step": 1
+  },
+  {
+   "text": "Plan the subnets",
+   "step": 2
+  },
+  {
+   "text": "What private endpoints do",
+   "step": 3
+  },
+  {
+   "text": "Private DNS, the usual suspect",
+   "step": 4
+  },
+  {
+   "text": "Egress control",
+   "step": 5
+  },
+  {
+   "text": "Private cluster trade-off",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Foundry chat in a landing zone",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-landing-zone"
+  },
+  {
+   "title": "Microsoft: Private Link in hub and spoke",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/guide/private-link-hub-spoke-network"
+  },
+  {
+   "title": "Microsoft: Azure CNI Overlay",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-azure-cni-overlay"
+  },
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Private AKS cluster",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/private-clusters"
+  },
+  {
+   "title": "Microsoft: Azure Firewall for AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/aks/aks-firewall"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Hub, spoke",
+   "chapter": "technique",
+   "title": "Hub and spoke",
+   "body": [
+    "The **hub** belongs to the platform team: firewall, VPN, DNS. Each app has its own **spoke** network, connected to the hub. Cedar Assist is one spoke.",
+    "So apps can not see each other, and all of them use one guarded way out."
+   ],
+   "metrics": {
+    "pub": "1",
+    "hop": "via hub"
+   },
+   "scene": {
+    "entities": {
+     "h": {
+      "type": "zone",
+      "x": -3.01,
+      "y": -3.01,
+      "color": "orange",
+      "label": "hub: firewall, DNS",
+      "w": 6.0,
+      "d": 3.0
+     },
+     "a": {
+      "type": "zone",
+      "x": -1.12,
+      "y": 6.28,
+      "color": "blue",
+      "label": "Cedar Assist",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 2.58,
+      "y": 2.58,
+      "color": "grey",
+      "label": "other app",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "c": {
+      "type": "zone",
+      "x": 6.28,
+      "y": -1.12,
+      "color": "grey",
+      "label": "on-premises",
+      "w": 4.0,
+      "d": 4.0
+     }
+    },
+    "links": {
+     "h>a": {
+      "from": "h",
+      "to": "a"
+     },
+     "h>b": {
+      "from": "h",
+      "to": "b"
+     },
+     "h>c": {
+      "from": "h",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "h>a"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Subnets",
+   "chapter": "technique",
+   "title": "Subnets in the spoke",
+   "body": [
+    "One for AKS nodes, one for private endpoints, one for the ingress, one for API Management, one for agents' way out. Each with its own **network security group**.",
+    "Pods get addresses from a separate overlay range, so they do not eat your company's addresses. With classic CNI you run out of them quickly."
+   ],
+   "metrics": {
+    "pub": "1",
+    "hop": "via hub"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Spoke 10.20.0.0/20",
+      "lines": [
+       "nodes              /24",
+       "private endpoints  /25",
+       "ingress            /26",
+       "API Management     /27",
+       "pods, overlay      10.244.0.0/16"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Endpoints",
+   "chapter": "technique",
+   "title": "Private endpoints",
+   "body": [
+    "A private endpoint gives AI Search an address **inside** your subnet, 10.20.1.8. Public access is switched off.",
+    "You need one for each: Search, Foundry, Blob, Cosmos, Postgres, Redis, Service Bus, Key Vault, Container Registry. About ten."
+   ],
+   "metrics": {
+    "pub": {
+     "value": "0 for data",
+     "tone": "good"
+    },
+    "hop": {
+     "value": "inside",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "s": {
+      "type": "server",
+      "x": -4.07,
+      "y": 4.07,
+      "color": "teal",
+      "label": "AKS"
+     },
+     "z": {
+      "type": "zone",
+      "x": 1.11,
+      "y": -1.11,
+      "color": "violet",
+      "label": "private endpoints",
+      "w": 8.0,
+      "d": 6.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": 1.11,
+      "y": -1.11,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": -0.39,
+      "y": -1.11,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": 1.11,
+      "y": -2.61,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp3": {
+      "type": "hex",
+      "x": 1.11,
+      "y": 0.39,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp4": {
+      "type": "hex",
+      "x": 2.61,
+      "y": -1.11,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp5": {
+      "type": "hex",
+      "x": -0.39,
+      "y": -2.61,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp6": {
+      "type": "hex",
+      "x": 2.61,
+      "y": 0.39,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp7": {
+      "type": "hex",
+      "x": -0.39,
+      "y": 0.39,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     },
+     "zp8": {
+      "type": "hex",
+      "x": 2.61,
+      "y": -2.61,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "violet"
+     }
+    },
+    "links": {
+     "s>z": {
+      "from": "s",
+      "to": "z"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "s>z"
+      ],
+      "kind": "v",
+      "rate": 1.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    5
+   ]
+  },
+  {
+   "short": "DNS",
+   "chapter": "problem",
+   "title": "\"It worked yesterday\": always DNS",
+   "body": [
+    "The pod calls `cedar.search.windows.net` and gets the **public** address, which is closed. Error 403. Reason: the **private DNS zone** is not connected to this network.",
+    "Each service type has its own zone. The platform team usually owns them in the hub. Test with `nslookup` from inside a pod."
+   ],
+   "metrics": {
+    "pub": "0 for data",
+    "hop": {
+     "value": "by private DNS",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "server",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "label": "pod"
+     },
+     "d": {
+      "type": "gear",
+      "x": -2.58,
+      "y": -2.58,
+      "color": "orange",
+      "label": "private DNS"
+     },
+     "x": {
+      "type": "cloud",
+      "x": 0.32,
+      "y": -6.34,
+      "color": "red",
+      "label": "public, closed"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 6.34,
+      "y": -0.32,
+      "color": "green",
+      "label": "10.20.1.8"
+     }
+    },
+    "links": {
+     "a>d": {
+      "from": "a",
+      "to": "d"
+     },
+     "d>b": {
+      "from": "d",
+      "to": "b"
+     },
+     "a>x": {
+      "from": "a",
+      "to": "x",
+      "style": "dashed"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>d",
+       "d>b"
+      ],
+      "kind": "m",
+      "rate": 0.7
+     }
+    ]
+   },
+   "callout": {
+    "kind": "say",
+    "text": "When a private endpoint fails, I first check DNS from inside the pod. Most of the time the zone isn't linked."
+   },
+   "sources": [
+    2,
+    6
+   ]
+  },
+  {
+   "short": "Way out",
+   "chapter": "technique",
+   "title": "The way out",
+   "body": [
+    "Pods can call only allowed addresses: route table to **Azure Firewall**, with a list of names. Needed: container registry, Entra, monitoring, and Apple or Google push if you call them directly.",
+    "Inside the cluster: **network policy**. Parse workers read untrusted files, so they may reach only Blob and the queue."
+   ],
+   "metrics": {
+    "pub": "0",
+    "hop": {
+     "value": "listed",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -5.05,
+      "y": 1.61,
+      "color": "sand",
+      "size": 0.95,
+      "label": "parse worker"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.72,
+      "y": -1.72,
+      "color": "orange",
+      "size": 0.95,
+      "label": "firewall"
+     },
+     "c": {
+      "type": "cloud",
+      "x": 1.61,
+      "y": -5.05,
+      "color": "green",
+      "size": 0.95,
+      "label": "allowed names"
+     },
+     "x": {
+      "type": "cloud",
+      "x": 6.34,
+      "y": -0.32,
+      "color": "red",
+      "label": "anything else"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>x": {
+      "from": "b",
+      "to": "x",
+      "style": "dashed"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: { name: parser-egress, namespace: ingest }\nspec:\n  podSelector: { matchLabels: { app: parser } }\n  policyTypes: [Egress]\n  egress:\n    - to: [ { ipBlock: { cidr: 10.20.1.0/25 } } ]  # private endpoints\n      ports: [ { port: 443 }, { port: 5671 } ]\n    - to: [ { namespaceSelector: { matchLabels: {\n              kubernetes.io/metadata.name: kube-system } } } ]\n      ports: [ { port: 53, protocol: UDP } ]        # DNS",
+   "sources": [
+    7,
+    4
+   ]
+  },
+  {
+   "short": "Cluster",
+   "chapter": "tradeoff",
+   "title": "Private cluster: safer, and less comfortable",
+   "body": [
+    "In a **private** AKS cluster also the Kubernetes API has no public address. Your build server and your laptop can not reach it. You need a runner inside the network, Bastion, or GitOps that pulls from inside.",
+    "With GitOps nobody needs to push into the cluster. That is why these two fit together."
+   ],
+   "metrics": {
+    "pub": {
+     "value": "1 door only",
+     "tone": "good"
+    },
+    "hop": "listed"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Public API server",
+      "lines": [
+       "access  easy",
+       "risk    password guessing"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Private",
+      "lines": [
+       "access  runner, Bastion",
+       "risk    small",
+       "deploy  GitOps pulls"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6,
+    4
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Inside by default",
+   "body": [
+    "Own spoke, subnets with rules, private endpoints for all data, DNS zones linked, list for the way out, private cluster with GitOps.",
+    "Last group of services: the ones that watch."
+   ],
+   "metrics": {
+    "pub": {
+     "value": "1",
+     "tone": "good"
+    },
+    "hop": "private"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "one door in"
+     },
+     "b": {
+      "type": "server",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "AKS"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "private data"
+     },
+     "d": {
+      "type": "shield",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "listed way out"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Draw the network for an enterprise AI app on Azure.",
+   "a": "Hub with firewall and DNS, spoke for the app. In the spoke: subnets for AKS nodes, ingress, API Management and private endpoints. Data and AI services only by private endpoint with linked DNS zones. One public door at Front Door, egress by firewall with an allow list."
+  },
+  {
+   "q": "A pod gets 403 from AI Search after you enabled private endpoints. What do you check?",
+   "a": "DNS from inside the pod: does the name give a private address? Then the zone link, the network security group and network policy, and last the role of the pod's identity, since 403 can be either network or permission."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

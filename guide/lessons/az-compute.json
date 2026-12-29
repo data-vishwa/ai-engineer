@@ -1,0 +1,463 @@
+{
+ "title": "Where Code Runs",
+ "summary": "AKS, Container Apps, Functions, jobs and GPUs: pick with reasons, per part of the app.",
+ "minutes": 7,
+ "level": "intermediate",
+ "metrics": [
+  {
+   "id": "parts",
+   "label": "Parts to run"
+  },
+  {
+   "id": "ops",
+   "label": "Ops work"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  }
+ ],
+ "goals": [
+  {
+   "text": "AKS Automatic and Standard",
+   "step": 2
+  },
+  {
+   "text": "When Container Apps wins",
+   "step": 3
+  },
+  {
+   "text": "Good and bad use of Functions",
+   "step": 4
+  },
+  {
+   "text": "Choose the GPU way",
+   "step": 5
+  },
+  {
+   "text": "Reason a final choice",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Compute options for microservices",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/compute-options"
+  },
+  {
+   "title": "Microsoft: GPU best practices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-gpu"
+  },
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "Microsoft: Compare Container Apps with other options",
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/compare-options"
+  },
+  {
+   "title": "Microsoft: Serverless GPUs in Container Apps",
+   "url": "https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview"
+  },
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Six parts",
+   "chapter": "setup",
+   "title": "Different work, different home",
+   "body": [
+    "Cedar Assist has: chat API, answer worker, retrieval, parse workers, nightly check, own small model on GPU. They do not need the same home.",
+    "But each new kind of home is one more thing to learn. So use two kinds, not five."
+   ],
+   "metrics": {
+    "parts": "6",
+    "ops": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Part → behaviour",
+      "lines": [
+       "chat API       many open streams",
+       "answer worker  waits on models",
+       "parse worker   heavy CPU, waves",
+       "nightly check  once a day",
+       "small model    GPU"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "AKS",
+   "chapter": "technique",
+   "title": "AKS: full Kubernetes",
+   "body": [
+    "You get the Kubernetes API, own node pools, GPUs, network policies, any operator. You also get upgrades and patches.",
+    "**AKS Automatic** comes with good settings from the start: scaling, security, managed nodes. Microsoft calls it the recommended default for most production workloads. Choose AKS Standard when you must control everything."
+   ],
+   "metrics": {
+    "parts": "6",
+    "ops": "medium to high"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "AKS Automatic",
+      "lines": [
+       "nodes     managed for you",
+       "settings  safe defaults",
+       "choose    normally"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "AKS Standard",
+      "lines": [
+       "nodes     your pools",
+       "settings  yours",
+       "choose    special needs"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Container Apps",
+   "chapter": "technique",
+   "title": "Container Apps: containers without the cluster",
+   "body": [
+    "Runs your containers with HTTP or queue scaling, down to **zero**, traffic split for canary, and jobs. It is built on Kubernetes and KEDA, but you do not see the Kubernetes API.",
+    "Team of 5, no platform team? This is the better answer, also in an interview."
+   ],
+   "metrics": {
+    "parts": "6",
+    "ops": {
+     "value": "low",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "size": 0.95,
+      "label": "container"
+     },
+     "b": {
+      "type": "cloud",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "teal",
+      "size": 0.95,
+      "label": "Container Apps"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "0 to 100 copies"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "callout": {
+    "kind": "say",
+    "text": "If nobody runs Kubernetes today, I would start with Container Apps and move to AKS only for a clear need."
+   },
+   "sources": [
+    4,
+    1
+   ]
+  },
+  {
+   "short": "Functions",
+   "chapter": "technique",
+   "title": "Functions: small event code",
+   "body": [
+    "\"When a file lands in Blob, put a message in the queue.\" 20 lines, some calls per minute. Perfect for a Function.",
+    "Not good for the chat stream: long connections, state and cold start. And 60 small functions calling each other are hard to follow."
+   ],
+   "metrics": {
+    "parts": "6",
+    "ops": {
+     "value": "very low",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "Blob"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "event"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Function"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Service Bus"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "GPU",
+   "chapter": "technique",
+   "title": "GPU: three ways",
+   "body": [
+    "**Hosted model** in Foundry: no GPU for you, first choice. **Serverless GPU** in Container Apps: pay per second, scales to zero, good for irregular work. **GPU node pool** in AKS: full control, always-on, for high steady load.",
+    "GPU quota needs a request. Ask weeks before."
+   ],
+   "metrics": {
+    "parts": "6",
+    "ops": "very low"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Way → when",
+      "lines": [
+       "Foundry         first choice",
+       "serverless GPU  irregular",
+       "AKS GPU pool    steady, high"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    5,
+    2
+   ]
+  },
+  {
+   "short": "Decide",
+   "chapter": "tradeoff",
+   "title": "Cedar's choice",
+   "body": [
+    "AKS exists, with a platform team. So: chat API, answer worker, retrieval, parse workers on AKS. Nightly check as a Kubernetes CronJob. The file event as Event Grid to Service Bus directly, no Function needed. Models hosted.",
+    "One home, one way to deploy, one way to watch."
+   ],
+   "metrics": {
+    "parts": "5 on AKS",
+    "ops": {
+     "value": "one platform",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "z": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "label": "AKS",
+      "w": 12.0,
+      "d": 7.0
+     },
+     "a": {
+      "type": "hex",
+      "x": -3.88,
+      "y": 1.3,
+      "color": "blue",
+      "label": "chat API"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.29,
+      "y": -1.29,
+      "color": "teal",
+      "label": "answer worker"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.3,
+      "y": -3.88,
+      "color": "violet",
+      "label": "retrieval"
+     },
+     "d": {
+      "type": "hex",
+      "x": 0.24,
+      "y": 3.2,
+      "color": "sand",
+      "label": "parse workers"
+     },
+     "e": {
+      "type": "hex",
+      "x": 3.2,
+      "y": 0.24,
+      "color": "orange",
+      "label": "nightly job"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6,
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "As few homes as possible",
+   "body": [
+    "AKS with a team, Container Apps without one, Functions for small events, hosted models before GPUs.",
+    "The parts must talk without waiting for each other. Next: messages."
+   ],
+   "metrics": {
+    "parts": {
+     "value": "placed",
+     "tone": "good"
+    },
+    "ops": "known"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "You have → take",
+      "lines": [
+       "platform team  AKS",
+       "small team     Container Apps",
+       "tiny events    Functions",
+       "model          Foundry first"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "AKS or Container Apps for an AI chatbot?",
+   "a": "The deciding fact is the team. With a platform team, GPU pools, network policies or existing clusters: AKS, and AKS Automatic by default. Without, Container Apps gives scaling to zero, jobs and canary with much less operation."
+  },
+  {
+   "q": "Where would you run a small self-hosted model?",
+   "a": "First I ask if a hosted model does it. For irregular use, serverless GPU in Container Apps. For steady high load, a GPU node pool on AKS with a serving engine such as vLLM."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

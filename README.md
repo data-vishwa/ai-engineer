@@ -4,8 +4,9 @@ Interactive guide for a senior AI engineer interview: RAG, agents, LLM gateways,
 
 ![A lesson](docs/light.png)
 
-- **74 lessons, 573 steps** with diagrams, code samples and sources
-- **168 interview questions** with short model answers, also as flash cards
+- **105 lessons, 812 steps** with diagrams, code samples and sources
+- **230 interview questions** with short model answers, also as flash cards
+- **LLD by microservice:** API contracts, state machines, schemas, Kubernetes and Bicep samples
 - **Two full system design cases**, box by box, with the words to say
 - Works on phone, tablet and offline. No install, no tracking
 
@@ -15,7 +16,8 @@ Interactive guide for a senior AI engineer interview: RAG, agents, LLM gateways,
 | 2. Production RAG | Tables, images, duplicates, refresh, permissions, latency, evaluation, text to SQL |
 | 3. Agents | Tools, MCP, memory, runtime and framework, multi-agent, safety, tracing |
 | 4. Models and Azure | Gateway, fallback, quotas, fine-tuning, Foundry, microservices, AKS, security, cost |
-| 5. System design interview | HLD, LLD, sequence diagrams, two cases, mock interview, 4 week plan |
+| 5. Architecture in depth | Every Azure service for an enterprise or mobile AI app, LLD of nine microservices with APIs and tables, AKS deployment, scaling, load tests, disaster recovery |
+| 6. System design interview | HLD, LLD, sequence diagrams, two cases, mock interview, 4 week plan |
 
 **Read it online:** https://ai-engineer-interview-orpin.vercel.app
 

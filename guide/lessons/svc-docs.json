@@ -1,0 +1,651 @@
+{
+ "title": "LLD: Document Service",
+ "summary": "The boss of truth: metadata, versions, rights, deletes and the outbox.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "doc",
+   "label": "Document 77"
+  },
+  {
+   "id": "ev",
+   "label": "Event"
+  }
+ ],
+ "legend": [
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "What the document service owns",
+   "step": 1
+  },
+  {
+   "text": "Document API",
+   "step": 2
+  },
+  {
+   "text": "Outbox in detail",
+   "step": 3
+  },
+  {
+   "text": "Cheap permission updates",
+   "step": 4
+  },
+  {
+   "text": "Verified deletion",
+   "step": 5
+  },
+  {
+   "text": "Reconciliation job",
+   "step": 6
+  },
+  {
+   "text": "Deploy settings for documents",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Service Bus duplicate detection",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection"
+  },
+  {
+   "title": "Microsoft: Microservices architecture style",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices"
+  },
+  {
+   "title": "Microsoft: Document-level access control",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+  },
+  {
+   "title": "Microsoft: Service Bus dead-letter queues",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+  },
+  {
+   "title": "Mother of AI: production agentic RAG course",
+   "url": "https://github.com/jamwithai/production-agentic-rag-course"
+  },
+  {
+   "title": "Microsoft: Service Bus premium tier",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Owner",
+   "chapter": "technique",
+   "title": "It owns the facts about a file",
+   "body": [
+    "Not the text, not the vectors. Only: which file, which version, who may see it, in which state, where it came from.",
+    "All other services ask it, or listen to its events. If the index is lost, this service can start the rebuild."
+   ],
+   "metrics": {
+    "doc": "-",
+    "ev": "-"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cloud",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "size": 0.95,
+      "label": "SharePoint"
+     },
+     "b": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "documents"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "orange",
+      "size": 0.95,
+      "label": "Postgres"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 3.44,
+      "y": 3.44,
+      "color": "blue",
+      "label": "Blob: raw"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>d"
+      ],
+      "kind": "d",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "API",
+   "chapter": "technique",
+   "title": "Endpoints",
+   "body": [
+    "Register a file, get state, change rights, new version, delete, list by filter. Uploads go direct to Blob, then `register` with the address.",
+    "Bulk: `POST /v1/imports` with a list in Blob, for the first million. Answer 202 and a job id."
+   ],
+   "metrics": {
+    "doc": "registered",
+    "ev": "-"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Method → path",
+      "lines": [
+       "POST    /v1/documents",
+       "GET     /v1/documents/id",
+       "PUT     /v1/documents/id/acl",
+       "DELETE  /v1/documents/id",
+       "POST    /v1/imports"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "POST /v1/documents\n{ \"source_uri\": \"https://.../HomePlus.pdf\",\n  \"blob\": \"raw/9f/2c/9f2c...pdf\",\n  \"content_sha\": \"9f2c...\",\n  \"title\": \"Home Plus 2026\", \"lang\": \"en\",\n  \"product\": \"home-plus\",\n  \"acl_groups\": [\"claims\", \"sales\"] }\n\n201 { \"id\":\"d_77\", \"family\":\"f_12\", \"version\":3, \"state\":\"received\" }\n200 { \"id\":\"d_41\", \"duplicate\": true }     # same bytes, known file\n\n# family rule: same source path = new version\n# other path but same clean text = duplicate, only add the location",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Outbox",
+   "chapter": "technique",
+   "title": "State and event in one step",
+   "body": [
+    "Register writes two rows in **one transaction**: the document, and an event in the `outbox` table. A small sender reads the outbox and sends to Service Bus.",
+    "So there is never a document without an event, or an event without a document."
+   ],
+   "metrics": {
+    "doc": "received",
+    "ev": {
+     "value": "document.registered",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "documents"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "document + outbox"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "sender"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Service Bus"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "async with db.transaction():\n    doc = await docs.insert(new)                 # state = received\n    await outbox.insert(Event(\n        id=uuid7(), type=\"document.registered\", v=1,\n        subject=doc.id, data={\"version\": doc.version}))\n\n# sender: a small loop, may run in two pods\nasync def send_loop():\n    while True:\n        rows = await db.fetch(\"\"\"\n          SELECT * FROM outbox WHERE sent_at IS NULL\n          ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED\"\"\")\n        await bus.send_batch(rows)     # message_id = event id\n        await mark_sent(rows)",
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Rights",
+   "chapter": "problem",
+   "title": "Rights changed, 400 chunks are wrong",
+   "body": [
+    "HR moves a folder. 50 documents, 400 chunks have old groups. New embedding is not needed! Only the field `groups` must change.",
+    "Event `document.acl_changed` goes to the index worker. It **merges** the new groups in the chunks. Ready in seconds, costs nearly nothing."
+   ],
+   "metrics": {
+    "doc": "same version",
+    "ev": {
+     "value": "document.acl_changed",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cloud",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "rights changed"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "documents"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "index worker"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "merge groups"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    5
+   ]
+  },
+  {
+   "short": "Delete",
+   "chapter": "technique",
+   "title": "Delete, and prove it",
+   "body": [
+    "Set state `deleting`, send event. Index, caches, Blob and images each delete and answer with `deleted by index`. When all answers are there: state `deleted`.",
+    "After one hour something missing? Alarm. For the lawyer you have a list: what, when, by whom."
+   ],
+   "metrics": {
+    "doc": {
+     "value": "deleted, proved",
+     "tone": "good"
+    },
+    "ev": "document.deleted"
+   },
+   "scene": {
+    "entities": {
+     "d": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "label": "documents"
+     },
+     "a": {
+      "type": "cylinder",
+      "x": -3.62,
+      "y": -5.84,
+      "color": "violet",
+      "label": "index"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 1.11,
+      "y": -1.11,
+      "color": "red",
+      "label": "cache"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 5.84,
+      "y": 3.62,
+      "color": "blue",
+      "label": "Blob"
+     },
+     "e": {
+      "type": "shield",
+      "x": 4.44,
+      "y": -4.44,
+      "color": "green",
+      "label": "all done"
+     }
+    },
+    "links": {
+     "d>a": {
+      "from": "d",
+      "to": "a"
+     },
+     "d>b": {
+      "from": "d",
+      "to": "b"
+     },
+     "d>c": {
+      "from": "d",
+      "to": "c"
+     },
+     "a>e": {
+      "from": "a",
+      "to": "e"
+     },
+     "b>e": {
+      "from": "b",
+      "to": "e"
+     },
+     "c>e": {
+      "from": "c",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "d>a",
+       "a>e"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "d>b",
+       "b>e"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "d>c",
+       "c>e"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    6
+   ]
+  },
+  {
+   "short": "Compare",
+   "chapter": "technique",
+   "title": "The nightly comparison",
+   "body": [
+    "At 2:00 three lists: source, Postgres, index. In source but not in Postgres: event lost, register it. In Postgres but not in index: send again. In index but not in Postgres: delete.",
+    "Write the three counts on the dashboard. Good systems show 0, 0, 0, or a small honest number."
+   ],
+   "metrics": {
+    "doc": {
+     "value": "checked",
+     "tone": "good"
+    },
+    "ev": "document.deleted"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Last night",
+      "lines": [
+       "missing in Postgres   4",
+       "missing in index     11",
+       "too much in index     0",
+       "=repaired             15"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    7
+   ]
+  },
+  {
+   "short": "Scale",
+   "chapter": "technique",
+   "title": "Azure parts and scaling",
+   "body": [
+    "2 to 6 pods, on requests. PostgreSQL Flexible Server with standby in another zone, PgBouncer, one read replica for reports. The sender runs as a second container.",
+    "If it is down: chat still works, only new files wait. So its target is lower than the chat's."
+   ],
+   "metrics": {
+    "doc": "-",
+    "ev": "3 types"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "documents",
+      "lines": [
+       "pods      2 to 6",
+       "database  Postgres, 2 zones",
+       "events    Service Bus topic",
+       "target    99.5%, chat has 99.9%"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    8
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Truth in one place",
+   "body": [
+    "Own metadata and rights, API with duplicates, outbox, cheap rights change, proved delete, nightly comparison.",
+    "The event `document.registered` now wakes the workers."
+   ],
+   "metrics": {
+    "doc": {
+     "value": "owned",
+     "tone": "good"
+    },
+    "ev": {
+     "value": "out",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "documents"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "outbox"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "topic"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "ingestion"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4,
+    5
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you handle a permission change on 50 documents?",
+   "a": "The document service saves new groups and sends an acl-changed event. The index worker merges only the groups field on the chunks, no re-embedding. Cache keys contain groups, so old answers are not served to wrong people."
+  },
+  {
+   "q": "How do you prove a document is really deleted?",
+   "a": "Each store confirms its delete by event, the document service collects them, and state becomes deleted only when all answered. A timeout raises an alarm, and the audit list stays."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

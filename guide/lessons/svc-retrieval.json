@@ -1,0 +1,582 @@
+{
+ "title": "LLD: Retrieval Service",
+ "summary": "The API contract, the steps, the index schema and the settings of search.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "ms",
+   "label": "Time (ms)"
+  },
+  {
+   "id": "rec",
+   "label": "Recall@5"
+  }
+ ],
+ "legend": [
+  {
+   "id": "v",
+   "label": "vectors",
+   "color": "violet"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The retrieval contract",
+   "step": 1
+  },
+  {
+   "text": "The step pipeline",
+   "step": 2
+  },
+  {
+   "text": "Index schema decisions",
+   "step": 3
+  },
+  {
+   "text": "The query in detail",
+   "step": 4
+  },
+  {
+   "text": "Degraded modes",
+   "step": 5
+  },
+  {
+   "text": "Caches inside retrieval",
+   "step": 6
+  },
+  {
+   "text": "Quality gate of retrieval",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Document-level access control",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+  },
+  {
+   "title": "Microsoft: Create a hybrid query",
+   "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-how-to-query"
+  },
+  {
+   "title": "Microsoft: Security filter pattern",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  },
+  {
+   "title": "Microsoft: Semantic caching in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/azure-openai-enable-semantic-caching"
+  },
+  {
+   "title": "Es et al.: RAGAS",
+   "url": "https://arxiv.org/abs/2309.15217"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Contract",
+   "chapter": "technique",
+   "title": "The contract",
+   "body": [
+    "`POST /v1/search`. In: question, user groups, filters, how many. Out: chunks with score, document, version, page, and **why** a result is empty.",
+    "Used by the chat worker, by agents as a tool, and by tests. One service, so the rights filter is written one time only."
+   ],
+   "metrics": {
+    "ms": "target 400",
+    "rec": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "POST /v1/search",
+      "lines": [
+       "in      question, groups, filters",
+       "out     chunks, scores, pages",
+       "empty   no_match, or no_access",
+       "target  p95 400 ms"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "tip",
+    "text": "Return no_access only in logs, not to the user. Otherwise people learn that a secret document exists."
+   },
+   "code": "# proto/retrieval.proto : inner calls use gRPC\nservice Retrieval {\n  rpc Search (SearchRequest) returns (SearchReply);\n}\nmessage SearchRequest {\n  string question = 1;\n  repeated string groups = 2;      // from the token, never from a model\n  map<string, string> filters = 3; // product=P-200B, lang=en\n  int32 top = 4;                   // default 5, max 20\n  Mode mode = 5;                   // FAST, NORMAL, DEEP\n  string index_alias = 6;          // for tests of a new index\n}\nmessage Hit {\n  string chunk_id = 1; string doc_id = 2; int32 version = 3;\n  string title = 4; int32 page = 5; string text = 6;\n  float score = 7;  string image_url = 8;\n}\nmessage SearchReply { repeated Hit hits = 1; string trace = 2;\n                      string index_version = 3; bool degraded = 4; }",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Steps",
+   "chapter": "technique",
+   "title": "A pipeline of small steps",
+   "body": [
+    "embed, search, rerank, score limit, dedupe, load parents. Each step is a class with the same shape: `run(ctx)`. Order and settings come from configuration, per mode.",
+    "**FAST** skips the ranker. **DEEP** splits the question in parts. The caller only says the mode."
+   ],
+   "metrics": {
+    "ms": {
+     "value": "370",
+     "tone": "good"
+    },
+    "rec": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "sphere",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "embed"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "violet",
+      "size": 0.8,
+      "label": "search 50"
+     },
+     "c": {
+      "type": "funnel",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.8,
+      "label": "rerank"
+     },
+     "d": {
+      "type": "shield",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "red",
+      "size": 0.8,
+      "label": "limit"
+     },
+     "e": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "parents"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "v",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Schema",
+   "chapter": "technique",
+   "title": "The index schema in detail",
+   "body": [
+    "Key: `docId_version_n`, so a new version never overwrites by mistake. Searchable: text, title path, part numbers. Filter only: groups, status, product, language. Vector: 1,024 numbers, int8, not returned.",
+    "Parents live in Blob or Cosmos and not in the index. The index stays small."
+   ],
+   "metrics": {
+    "ms": "370",
+    "rec": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Field → how",
+      "lines": [
+       "id                       key",
+       "text, titlePath          search",
+       "partNo                   exact match",
+       "groups, status, product  filter",
+       "vector                   search only, int8",
+       "parentId, page           return"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Query",
+   "chapter": "technique",
+   "title": "The real query",
+   "body": [
+    "Filter first: groups, active, product. Then BM25 and vector together, 50 candidates, semantic ranker, top 20 back, our own limit after.",
+    "The group filter uses `search.in`, which stays fast with many groups."
+   ],
+   "metrics": {
+    "ms": "80 + 200",
+    "rec": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "filter"
+     },
+     "b": {
+      "type": "sphere",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "blue",
+      "size": 0.8,
+      "label": "BM25"
+     },
+     "c": {
+      "type": "sphere",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "violet",
+      "size": 0.8,
+      "label": "vector"
+     },
+     "d": {
+      "type": "gear",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "RRF"
+     },
+     "e": {
+      "type": "funnel",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "ranker"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "v",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "POST /indexes/chunks-live/docs/search?api-version=...\n{\n  \"search\": \"torque cover bolts\",\n  \"filter\": \"groups/any(g: search.in(g, 'g1,g7,g9')) and\n             status eq 'active' and product eq 'P-200B'\",\n  \"vectorFilterMode\": \"preFilter\",\n  \"vectorQueries\": [{\n     \"kind\": \"vector\", \"fields\": \"vector\",\n     \"vector\": [0.012, ...], \"k\": 50, \"oversampling\": 4 }],\n  \"queryType\": \"semantic\",\n  \"semanticConfiguration\": \"default\",\n  \"select\": \"id,docId,version,titlePath,page,text,parentId\",\n  \"top\": 20\n}",
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Plan B",
+   "chapter": "technique",
+   "title": "What if a step is slow?",
+   "body": [
+    "Embedding over 200 ms: keyword search only. Ranker over 400 ms: use the RRF order. Search error: try once more, then say `SearchDown`.",
+    "In each case the reply has `degraded = true`. So the chat can say \"quick search\", and we can count how often it happens."
+   ],
+   "metrics": {
+    "ms": {
+     "value": "always under 900",
+     "tone": "good"
+    },
+    "rec": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Broken → then",
+      "lines": [
+       "embedding    keyword only",
+       "ranker       RRF order",
+       "parent load  send the child",
+       "search       retry, then error"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Cache",
+   "chapter": "technique",
+   "title": "Two small caches",
+   "body": [
+    "**Question vector** by text hash, 24 hours: no risk, saves 60 ms. **Result ids** by question + filters + groups + index version, 10 minutes: safe, because groups and version are in the key.",
+    "We do not cache texts. They could be deleted in the meantime."
+   ],
+   "metrics": {
+    "ms": {
+     "value": "15 on hit",
+     "tone": "good"
+    },
+    "rec": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "question"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "red",
+      "size": 0.8,
+      "label": "vector cache"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "red",
+      "size": 0.8,
+      "label": "ids cache"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "index"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "v",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    5
+   ]
+  },
+  {
+   "short": "Quality",
+   "chapter": "technique",
+   "title": "Tests that belong to this service",
+   "body": [
+    "200 questions with right chunk ids. Recall@5 must be over 0.88, or the release stops. Leak test: 100 questions with a low user, zero hits allowed.",
+    "A new index version is tested through `index_alias` before the switch. That is why it is in the contract."
+   ],
+   "metrics": {
+    "ms": {
+     "value": "380",
+     "tone": "good"
+    },
+    "rec": {
+     "value": "91%",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Gate",
+      "lines": [
+       "recall@5  0.91, need 0.88",
+       "MRR       0.78, need 0.70",
+       "leaks     0, need 0",
+       "p95       380 ms, need 400"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    6,
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "One place for search and rights",
+   "body": [
+    "A clear contract, steps with modes, schema with filters, plan B with a flag, two caches, own gate.",
+    "3 to 12 pods, scale on requests, reads with an index reader role. Who fills this index? First the service that owns documents."
+   ],
+   "metrics": {
+    "ms": {
+     "value": "380",
+     "tone": "good"
+    },
+    "rec": {
+     "value": "91%",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "callers"
+     },
+     "b": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "violet",
+      "size": 0.95,
+      "label": "retrieval"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "violet",
+      "size": 0.95,
+      "label": "AI Search"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "v",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    1
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Design the API of a retrieval service.",
+   "a": "Search with question, groups from the token, filters, top and mode. Reply has chunks with document version, page, score, index version and a degraded flag. One service owns the rights filter. An index alias parameter lets me test a new index before the switch."
+  },
+  {
+   "q": "REST or gRPC between your services?",
+   "a": "gRPC inside for retrieval: typed contract, small and fast. REST at the edge for phones and partners. If the team doesn't know gRPC, REST with OpenAPI is fine, the model call is 100 times slower anyway."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

@@ -1,0 +1,572 @@
+{
+ "title": "LLD: Notify and Feedback",
+ "summary": "The two quiet services: push messages, and the loop that makes answers better.",
+ "minutes": 7,
+ "level": "intermediate",
+ "metrics": [
+  {
+   "id": "ev",
+   "label": "Event in"
+  },
+  {
+   "id": "out",
+   "label": "Result"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  },
+  {
+   "id": "x",
+   "label": "error",
+   "color": "red"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Event driven notifications",
+   "step": 1
+  },
+  {
+   "text": "Notification rules",
+   "step": 2
+  },
+  {
+   "text": "Collect useful signals",
+   "step": 3
+  },
+  {
+   "text": "Online quality scoring",
+   "step": 4
+  },
+  {
+   "text": "The weekly review loop",
+   "step": 5
+  },
+  {
+   "text": "Privacy in feedback",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Azure Notification Hubs",
+   "url": "https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview"
+  },
+  {
+   "title": "Microsoft: Notification Hubs secure push",
+   "url": "https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-aspnet-backend-ios-push-apple-apns-secure-notification"
+  },
+  {
+   "title": "AI Engineering: chapter summaries",
+   "url": "https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md"
+  },
+  {
+   "title": "Zheng et al.: Judging LLM-as-a-Judge",
+   "url": "https://arxiv.org/abs/2306.05685"
+  },
+  {
+   "title": "Es et al.: RAGAS",
+   "url": "https://arxiv.org/abs/2309.15217"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Listen",
+   "chapter": "technique",
+   "title": "Notify only listens",
+   "body": [
+    "It subscribes to topics: `answer.completed`, `approval.requested`, `document.failed`. Nobody calls it directly. A new message type is a new rule here, with no change in other services.",
+    "First question for each event: does the user need to know **now**?"
+   ],
+   "metrics": {
+    "ev": "answer.completed",
+    "out": "push"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "topic"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "green",
+      "size": 0.8,
+      "label": "notify"
+     },
+     "c": {
+      "type": "cloud",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "Notification Hubs"
+     },
+     "d": {
+      "type": "person",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "phone"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Rules",
+   "chapter": "technique",
+   "title": "Do not disturb people",
+   "body": [
+    "App is open and showing this chat: no push. Same event two times: send once, by event id. Night: wait until morning, except approvals. More than 5 in an hour: join them to one.",
+    "People switch off push after three useless messages. Then you lost them for ever."
+   ],
+   "metrics": {
+    "ev": "answer.completed",
+    "out": {
+     "value": "only useful",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Rule → do",
+      "lines": [
+       "chat is open   nothing",
+       "same event id  once",
+       "22:00 to 7:00  wait",
+       "more than 5    one summary"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "async def on_event(e: Event):\n    if not await seen.add(e.id, ttl=86400):     # redis SET NX\n        return                                  # delivered twice\n    rule = RULES.get(e.type)\n    if rule is None:\n        return\n    p = await profile.get(e.user_id)\n    if await presence.is_viewing(e.user_id, e.chat_id):\n        return\n    if p.quiet_now() and not rule.urgent:\n        return await later.schedule(e, p.morning())\n    await hub.send_template(\n        {\"title\": rule.title(p.lang), \"id\": e.subject},   # no content\n        tag=f\"user:{e.user_id}\")",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Feedback",
+   "chapter": "technique",
+   "title": "Feedback: more than a thumb",
+   "body": [
+    "Thumb down with a reason: wrong, old, not complete, not allowed. Silent signals: copied the answer, asked the same again, clicked the source, called the helpdesk.",
+    "All go as events to **feedback**, with the trace id. So we can see the full story behind each thumb."
+   ],
+   "metrics": {
+    "ev": "feedback.given",
+    "out": "joined with trace"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Signal → means",
+      "lines": [
+       "thumb down + reason  look at it",
+       "asks again           did not help",
+       "copies answer        good",
+       "opens source         checks us"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Judge",
+   "chapter": "technique",
+   "title": "The nightly quality job",
+   "body": [
+    "A CronJob takes 2% of the answers and all thumbs down. The judge model scores: supported by sources? answers the question? right to refuse?",
+    "The scores go by day, topic, prompt version. A drop of 3 points sends an alert, like an error."
+   ],
+   "metrics": {
+    "ev": "feedback.given",
+    "out": {
+     "value": "score per day",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "2% + thumbs down"
+     },
+     "b": {
+      "type": "server",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "judge"
+     },
+     "c": {
+      "type": "papers",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "green",
+      "size": 0.8,
+      "label": "score by topic"
+     },
+     "d": {
+      "type": "shield",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "alert"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "r",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Loop",
+   "chapter": "technique",
+   "title": "From a bad answer to a better system",
+   "body": [
+    "Each week one hour: look at 20 bad cases, give each a cause: missing document, bad chunk, wrong filter, prompt, model. Then add them to the golden set with the right answer.",
+    "This hour improves the product more than any new model."
+   ],
+   "metrics": {
+    "ev": "feedback.given",
+    "out": {
+     "value": "golden set grows",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -5.85,
+      "y": 1.55,
+      "color": "red",
+      "label": "bad answer"
+     },
+     "b": {
+      "type": "person",
+      "x": -2.15,
+      "y": -2.15,
+      "color": "blue",
+      "label": "cause"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 1.55,
+      "y": -5.85,
+      "color": "green",
+      "label": "golden set"
+     },
+     "d": {
+      "type": "shield",
+      "x": 3.01,
+      "y": 3.01,
+      "color": "orange",
+      "label": "release gate"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>a": {
+      "from": "d",
+      "to": "a",
+      "style": "dashed"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "x",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "c>d"
+      ],
+      "kind": "r",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Privacy",
+   "chapter": "tradeoff",
+   "title": "Who may read the questions?",
+   "body": [
+    "People ask private things. \"How do I resign?\" So: names removed before review, only few reviewers, reason for access, 90 days. And tell the users, in simple words, on the first screen.",
+    "Trust lost here is very hard to win back."
+   ],
+   "metrics": {
+    "ev": "feedback.given",
+    "out": {
+     "value": "private",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "question"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "names removed"
+     },
+     "c": {
+      "type": "person",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "green",
+      "size": 0.8,
+      "label": "2 reviewers"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "grey",
+      "size": 0.8,
+      "label": "90 days"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "r",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    6
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Quiet, but they decide success",
+   "body": [
+    "Notify: listen, filter, send only an id. Feedback: signals with trace, nightly judge, weekly review, names removed.",
+    "Both 1 to 5 pods, and may stop for one hour without anybody suffering. Now, the language all services speak."
+   ],
+   "metrics": {
+    "ev": "by topic",
+    "out": {
+     "value": "better each week",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "events"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "green",
+      "size": 0.8,
+      "label": "notify"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "feedback"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "golden set"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you build a feedback loop for an AI assistant?",
+   "a": "Collect thumbs with reasons and silent signals, joined by trace id. Score a sample each night with a judge model. A weekly human review assigns causes and adds cases to the golden set, which is the release gate. Personal data is masked before review."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

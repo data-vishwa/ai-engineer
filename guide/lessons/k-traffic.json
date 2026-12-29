@@ -1,0 +1,684 @@
+{
+ "title": "Traffic Into the Cluster",
+ "summary": "From the phone to the right pod: every hop, with timeouts, TLS and health.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "hop",
+   "label": "Hop"
+  },
+  {
+   "id": "ms",
+   "label": "Added time (ms)"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Know every hop",
+   "step": 1
+  },
+  {
+   "text": "Gateway API on AKS",
+   "step": 2
+  },
+  {
+   "text": "TLS on each hop",
+   "step": 3
+  },
+  {
+   "text": "Probes without self-made outages",
+   "step": 4
+  },
+  {
+   "text": "Streaming through all hops",
+   "step": 5
+  },
+  {
+   "text": "Rebalance long connections",
+   "step": 6
+  },
+  {
+   "text": "Graceful termination in detail",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "Microsoft: Front Door origin settings",
+   "url": "https://learn.microsoft.com/en-us/azure/frontdoor/how-to-configure-origin"
+  },
+  {
+   "title": "Microsoft: AKS app routing with Gateway API",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/app-routing-gateway-api"
+  },
+  {
+   "title": "Kubernetes: Deployments",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  },
+  {
+   "title": "Microsoft: AKS best practices",
+   "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service"
+  },
+  {
+   "title": "Microsoft: Server-sent events in API Management",
+   "url": "https://learn.microsoft.com/en-us/azure/api-management/how-to-server-sent-events"
+  },
+  {
+   "title": "Microsoft: Autoscaling guidance",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Hops",
+   "chapter": "technique",
+   "title": "Six hops to a pod",
+   "body": [
+    "Phone, Front Door, API Management, cluster **gateway**, service, pod. Each hop can check, slow down, or break.",
+    "Write down for each: who ends TLS, which timeout, does it buffer, what is the health check. This table solves half of all network tickets."
+   ],
+   "metrics": {
+    "hop": "5",
+    "ms": "about 20"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "phone"
+     },
+     "b": {
+      "type": "cloud",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Front Door"
+     },
+     "c": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.8,
+      "label": "APIM"
+     },
+     "d": {
+      "type": "shield",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "teal",
+      "size": 0.8,
+      "label": "cluster gateway"
+     },
+     "e": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "pod"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Gateway",
+   "chapter": "technique",
+   "title": "The cluster gateway",
+   "body": [
+    "Inside AKS, the **Gateway API** describes the routes. AKS offers it managed, by the application routing add-on, or by Application Gateway for Containers.",
+    "Attention, old tutorials: the Ingress NGINX project was retired in March 2026. Do not start a new system on it."
+   ],
+   "metrics": {
+    "hop": "gateway",
+    "ms": "about 20"
+   },
+   "scene": {
+    "entities": {
+     "g": {
+      "type": "shield",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "label": "gateway, internal"
+     },
+     "a": {
+      "type": "hex",
+      "x": -3.25,
+      "y": -6.21,
+      "color": "blue",
+      "label": "/m/v1 : bff"
+     },
+     "b": {
+      "type": "hex",
+      "x": 1.48,
+      "y": -1.48,
+      "color": "blue",
+      "label": "/v1 : chat-api"
+     },
+     "c": {
+      "type": "hex",
+      "x": 6.21,
+      "y": 3.25,
+      "color": "orange",
+      "label": "/v1/documents"
+     }
+    },
+    "links": {
+     "g>a": {
+      "from": "g",
+      "to": "a"
+     },
+     "g>b": {
+      "from": "g",
+      "to": "b"
+     },
+     "g>c": {
+      "from": "g",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "g>a"
+      ],
+      "kind": "u",
+      "rate": 0.7
+     },
+     {
+      "route": [
+       "g>b"
+      ],
+      "kind": "u",
+      "rate": 0.9
+     },
+     {
+      "route": [
+       "g>c"
+      ],
+      "kind": "u",
+      "rate": 0.3
+     }
+    ]
+   },
+   "callout": {
+    "kind": "say",
+    "text": "I would use the Gateway API. Ingress NGINX is retired, so I would not build new things on it."
+   },
+   "sources": [
+    3,
+    1
+   ]
+  },
+  {
+   "short": "TLS",
+   "chapter": "technique",
+   "title": "Who ends TLS?",
+   "body": [
+    "Front Door ends the public one, and opens a new one to API Management, and that one to the cluster gateway. Inside the cluster: plain, or mTLS with a mesh if the rules ask.",
+    "Certificates come from Key Vault and renew by themselves. An expired certificate is still a top reason for outages in big companies."
+   ],
+   "metrics": {
+    "hop": {
+     "value": "encrypted",
+     "tone": "good"
+    },
+    "ms": "about 20"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cloud",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "TLS 1"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "TLS 2"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "TLS 3"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "plain or mTLS"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Health",
+   "chapter": "problem",
+   "title": "Healthy pod, broken service",
+   "body": [
+    "Liveness checks Redis. Redis is slow for 20 seconds. Kubernetes kills **all** chat pods. A small problem became an outage.",
+    "**Liveness**: only \"is my process alive?\". **Readiness**: \"can I take traffic now?\". **Startup**: gives slow starters time. Never check other systems in liveness."
+   ],
+   "metrics": {
+    "hop": {
+     "value": "probes right",
+     "tone": "good"
+    },
+    "ms": "about 20"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Probe → asks, if it fails",
+      "lines": [
+       "startup    ready to begin? wait",
+       "readiness  take traffic? pause",
+       "liveness   alive? restart"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "warn",
+    "text": "Liveness that checks a database is a classic way to turn a slow database into a full outage."
+   },
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Streams",
+   "chapter": "technique",
+   "title": "Long streams need care on every hop",
+   "body": [
+    "Timeout at least 240 s, buffering off, heartbeat each 15 s, compression off for `text/event-stream`. And balance by **open requests**, not round robin, because one stream can be 60 times longer than another.",
+    "Test with a 90 second answer through the full path. Do it before the first demo."
+   ],
+   "metrics": {
+    "hop": "probes right",
+    "ms": {
+     "value": "streams flow",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Hop → idle limit",
+      "lines": [
+       "Front Door  up to 240 s",
+       "APIM        240 s, no buffer",
+       "gateway     240 s",
+       "app server  none",
+       "heartbeat   15 s"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    6
+   ]
+  },
+  {
+   "short": "New pod",
+   "chapter": "problem",
+   "title": "New pods get nothing, old ones are full",
+   "body": [
+    "At 9:00 the scaler adds 10 pods. But 3,000 open streams stay on the old ones, HTTP/2 connections are long. New pods are empty, old ones suffer.",
+    "Limit the life of a connection, for example 5 minutes, and end streams after the answer. Then the load spreads again."
+   ],
+   "metrics": {
+    "hop": "probes right",
+    "ms": {
+     "value": "uneven",
+     "tone": "bad"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -2.96,
+      "y": 2.96,
+      "color": "red",
+      "label": "old: 300 streams",
+      "w": 5.0,
+      "d": 5.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 2.96,
+      "y": -2.96,
+      "color": "green",
+      "label": "new: 4 streams",
+      "w": 5.0,
+      "d": 5.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -2.96,
+      "y": 2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -4.46,
+      "y": 2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "ap2": {
+      "type": "hex",
+      "x": -2.96,
+      "y": 1.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "bp0": {
+      "type": "hex",
+      "x": 2.96,
+      "y": -2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "bp1": {
+      "type": "hex",
+      "x": 1.46,
+      "y": -2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "bp2": {
+      "type": "hex",
+      "x": 2.96,
+      "y": -4.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "bp3": {
+      "type": "hex",
+      "x": 2.96,
+      "y": -1.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "bp4": {
+      "type": "hex",
+      "x": 4.46,
+      "y": -2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    7
+   ]
+  },
+  {
+   "short": "Goodbye",
+   "chapter": "technique",
+   "title": "How a pod says goodbye",
+   "body": [
+    "1. Kubernetes marks it \"terminating\". 2. `preStop` waits 10 s, so the gateways forget it. 3. The app gets SIGTERM: readiness off, no new requests. 4. Open streams finish, maximum 110 s. 5. End.",
+    "Test: deploy 10 times in a row during a load test. Cut answers must be zero."
+   ],
+   "metrics": {
+    "hop": "probes right",
+    "ms": {
+     "value": "0 answers cut",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "orange",
+      "size": 0.8,
+      "label": "terminating"
+     },
+     "b": {
+      "type": "tile",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "sand",
+      "size": 0.8,
+      "label": "wait 10 s"
+     },
+     "c": {
+      "type": "tile",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.8,
+      "label": "no new work"
+     },
+     "d": {
+      "type": "tile",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "teal",
+      "size": 0.8,
+      "label": "finish streams"
+     },
+     "e": {
+      "type": "tile",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "end"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "A table for every hop",
+   "body": [
+    "Hops, Gateway API, TLS by Key Vault, honest probes, stream settings, spread connections, soft goodbye.",
+    "The road is ready. Open the gates: the users come."
+   ],
+   "metrics": {
+    "hop": {
+     "value": "5, all known",
+     "tone": "good"
+    },
+    "ms": {
+     "value": "20",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "For each hop know",
+      "lines": [
+       "who ends TLS",
+       "timeout",
+       "buffering",
+       "health check",
+       "how it scales"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    3,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Trace a request from the phone to the pod.",
+   "a": "Front Door ends TLS and checks WAF, private link to API Management which validates the token and limits, then the internal cluster gateway by HTTPRoute to the service and pod. I can tell timeout, buffering and health check for each hop."
+  },
+  {
+   "q": "Readiness versus liveness?",
+   "a": "Readiness decides if the pod gets traffic, liveness decides if it is restarted. Liveness must check only the process itself. Dependencies go to readiness at most, with care, or all pods leave together."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

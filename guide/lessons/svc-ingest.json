@@ -1,0 +1,889 @@
+{
+ "title": "LLD: Ingestion Workers",
+ "summary": "Four small workers, their messages, their limits, and their scaling.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "pps",
+   "label": "Pages per second"
+  },
+  {
+   "id": "q",
+   "label": "Where it waits"
+  }
+ ],
+ "legend": [
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Four workers, one image",
+   "step": 1
+  },
+  {
+   "text": "Design the message",
+   "step": 2
+  },
+  {
+   "text": "Fan-out and fan-in",
+   "step": 3
+  },
+  {
+   "text": "A distributed limiter",
+   "step": 4
+  },
+  {
+   "text": "Inside the embed worker",
+   "step": 5
+  },
+  {
+   "text": "Switch versions cleanly",
+   "step": 6
+  },
+  {
+   "text": "Separate live and bulk lanes",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  },
+  {
+   "title": "Microsoft: Service Bus premium tier",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging"
+  },
+  {
+   "title": "Microsoft: Service Bus duplicate detection",
+   "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  },
+  {
+   "title": "Microsoft: RAG chunking phase",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase"
+  },
+  {
+   "title": "Anthropic: Contextual Retrieval",
+   "url": "https://www.anthropic.com/research/contextual-retrieval"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Four",
+   "chapter": "technique",
+   "title": "Four workers, four queues",
+   "body": [
+    "**split** cuts big files, **parse** makes Markdown, **embed** makes chunks and vectors, **index** writes. Same code base, four start commands, four deployments.",
+    "Each one can scale, fail and be deployed alone. One image, less work."
+   ],
+   "metrics": {
+    "pps": "?",
+    "q": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "split"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "parse"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "embed"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "index"
+     },
+     "p": {
+      "type": "panel",
+      "x": 3.44,
+      "y": 3.44,
+      "title": "Between them",
+      "lines": [
+       "one Service Bus queue each"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Message",
+   "chapter": "technique",
+   "title": "The message",
+   "body": [
+    "Small, with everything to find the work: document id, version, part, address in Blob, try number, trace. Never the content.",
+    "A **schema version** is inside. Then old and new workers can live together during a deploy."
+   ],
+   "metrics": {
+    "pps": "?",
+    "q": "parse"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "parse message",
+      "lines": [
+       "doc, version  d_77, 3",
+       "part          4 of 45",
+       "blob          parts/d_77/3/4.pdf",
+       "schema        1",
+       "trace         7c1e"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "class ParseJob(BaseModel):\n    schema_v: Literal[1] = 1\n    doc_id: str\n    version: int\n    part: int\n    parts: int\n    blob: str\n    trace: str\n\n    @property\n    def key(self):                      # the same work, the same key\n        return f\"{self.doc_id}:{self.version}:{self.part}\"\n\nasync def handle_parse(job: ParseJob):\n    out = f\"parsed/{job.doc_id}/{job.version}/{job.part}.json\"\n    if not await blob.exists(out):      # done before? skip the bill\n        pages = await read_pages(job.blob)\n        await blob.put_json(out, [await route(p) for p in pages])\n    await parts.mark(job.key, \"parsed\")\n    if await parts.all_done(job.doc_id, job.version, \"parsed\"):\n        await bus.send(\"embed\", EmbedJob.of(job))   # fan in",
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Fan in",
+   "chapter": "problem",
+   "title": "45 parts, who is the last?",
+   "body": [
+    "A 900 page file has 45 parts, worked in any order. When all are parsed, embed starts **once**. If two workers finish at the same moment, both think they are the last.",
+    "Let the database decide: count and set a flag in one statement. Only one worker gets \"yes\"."
+   ],
+   "metrics": {
+    "pps": "?",
+    "q": {
+     "value": "fan in",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "z": {
+      "type": "zone",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "label": "45 parts",
+      "w": 5.0,
+      "d": 5.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp3": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp4": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp5": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp6": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp7": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp8": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "c": {
+      "type": "gear",
+      "x": 0.37,
+      "y": -0.37,
+      "color": "blue",
+      "label": "counter in Postgres"
+     },
+     "e": {
+      "type": "hex",
+      "x": 4.07,
+      "y": -4.07,
+      "color": "violet",
+      "label": "embed, once"
+     }
+    },
+    "links": {
+     "z>c": {
+      "from": "z",
+      "to": "c"
+     },
+     "c>e": {
+      "from": "c",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "z>c"
+      ],
+      "kind": "d",
+      "rate": 1.6
+     },
+     {
+      "route": [
+       "c>e"
+      ],
+      "kind": "d",
+      "rate": 0.2
+     }
+    ]
+   },
+   "code": "-- exactly one caller gets a row back\nUPDATE document\n   SET state = 'parsed'\n WHERE id = $1 AND version = $2 AND state = 'parsing'\n   AND NOT EXISTS (\n        SELECT 1 FROM document_part\n         WHERE doc_id = $1 AND version = $2\n           AND state <> 'parsed')\nRETURNING id;",
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Limits",
+   "chapter": "technique",
+   "title": "Each worker has another limit",
+   "body": [
+    "split: CPU. parse: requests per second of Document Intelligence. embed: tokens per minute. index: write speed of the search service.",
+    "So a **shared limiter** in Redis: \"may I call OCR now?\" 40 pods ask, and together they stay under the quota. Without it, KEDA makes pods and pods make 429."
+   ],
+   "metrics": {
+    "pps": {
+     "value": "8, stable",
+     "tone": "good"
+    },
+    "q": "fan in"
+   },
+   "scene": {
+    "entities": {
+     "z": {
+      "type": "zone",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "label": "40 parse pods",
+      "w": 5.0,
+      "d": 5.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp3": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp4": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp5": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp6": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp7": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "zp8": {
+      "type": "hex",
+      "x": -1.83,
+      "y": 1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "l": {
+      "type": "shield",
+      "x": 0.37,
+      "y": -0.37,
+      "color": "red",
+      "label": "limiter in Redis",
+      "tags": [
+       "12 at once"
+      ]
+     },
+     "o": {
+      "type": "server",
+      "x": 4.07,
+      "y": -4.07,
+      "color": "teal",
+      "label": "OCR"
+     }
+    },
+    "links": {
+     "z>l": {
+      "from": "z",
+      "to": "l"
+     },
+     "l>o": {
+      "from": "l",
+      "to": "o"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "z>l"
+      ],
+      "kind": "d",
+      "rate": 1.8
+     },
+     {
+      "route": [
+       "l>o"
+      ],
+      "kind": "d",
+      "rate": 0.7
+     }
+    ]
+   },
+   "sources": [
+    5,
+    2
+   ]
+  },
+  {
+   "short": "Embed",
+   "chapter": "technique",
+   "title": "The embed worker",
+   "body": [
+    "Takes the document's Markdown, chooses the chunker by type, asks the document service for the **current rights**, makes chunks, compares hashes with the old version, and embeds only the changed ones, 100 per call.",
+    "It writes the batch to Blob. Then the index worker takes it. If indexing fails, we do not pay for vectors again."
+   ],
+   "metrics": {
+    "pps": "8",
+    "q": "fan in"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "Markdown"
+     },
+     "b": {
+      "type": "gear",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "chunk by type"
+     },
+     "c": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "red",
+      "size": 0.8,
+      "label": "rights"
+     },
+     "d": {
+      "type": "sphere",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "violet",
+      "size": 0.8,
+      "label": "only changed"
+     },
+     "e": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "batch"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    6,
+    7
+   ]
+  },
+  {
+   "short": "Index",
+   "chapter": "technique",
+   "title": "The index worker: visible in one moment",
+   "body": [
+    "500 chunks written, then the pod dies. Users would see half a document. So new chunks go in with status `loading`. When all are there, set them to `active` and the old version to `old`.",
+    "At most 1,000 documents or 16 MB in one upload call. On 429 or 503: wait longer each time."
+   ],
+   "metrics": {
+    "pps": "8",
+    "q": {
+     "value": "index",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "violet",
+      "size": 0.95,
+      "label": "v3: loading"
+     },
+     "b": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "all there?"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "v3: active"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 6.77,
+      "y": 0.11,
+      "color": "grey",
+      "label": "v2: old",
+      "state": "off"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "callout": {
+    "kind": "tip",
+    "text": "Search has no transaction over many documents. The status switch gives nearly the same result for the user."
+   },
+   "sources": [
+    8
+   ]
+  },
+  {
+   "short": "Two lanes",
+   "chapter": "tradeoff",
+   "title": "Live changes must not wait behind a million files",
+   "body": [
+    "The first load fills the queue for two weeks. A new policy, uploaded today, waits behind it. So **two lanes**: `parse-live` and `parse-bulk`, own workers, own part of the quota.",
+    "80% of the quota for bulk, 20% always free for live."
+   ],
+   "metrics": {
+    "pps": "8",
+    "q": {
+     "value": "live never waits",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -5.91,
+      "y": 0.75,
+      "color": "green",
+      "label": "parse-live",
+      "tags": [
+       "10 messages"
+      ]
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -0.32,
+      "y": 6.34,
+      "color": "sand",
+      "label": "parse-bulk",
+      "tags": [
+       "400,000"
+      ]
+     },
+     "c": {
+      "type": "hex",
+      "x": -1.84,
+      "y": -3.32,
+      "color": "green",
+      "label": "2 to 10 pods"
+     },
+     "d": {
+      "type": "hex",
+      "x": 3.75,
+      "y": 2.27,
+      "color": "sand",
+      "label": "0 to 40 pods"
+     },
+     "o": {
+      "type": "server",
+      "x": 4.44,
+      "y": -4.44,
+      "color": "teal",
+      "label": "OCR"
+     }
+    },
+    "links": {
+     "a>c": {
+      "from": "a",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     },
+     "c>o": {
+      "from": "c",
+      "to": "o"
+     },
+     "d>o": {
+      "from": "d",
+      "to": "o"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>c",
+       "c>o"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "b>d",
+       "d>o"
+      ],
+      "kind": "d",
+      "rate": 1.4
+     }
+    ]
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Small messages, shared limits, clean switch",
+   "body": [
+    "Four workers from one image, messages with keys, fan-in by the database, one limiter, embed only changes, switch by status, two lanes.",
+    "On spot nodes, from 0 to 40 pods. A killed pod only means: someone else does it again."
+   ],
+   "metrics": {
+    "pps": {
+     "value": "8",
+     "tone": "good"
+    },
+    "q": {
+     "value": "known",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "split"
+     },
+     "b": {
+      "type": "hex",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "parse"
+     },
+     "c": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "violet",
+      "size": 0.8,
+      "label": "embed"
+     },
+     "d": {
+      "type": "hex",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "green",
+      "size": 0.8,
+      "label": "index"
+     },
+     "e": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "active"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    1
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you process a 900 page PDF reliably?",
+   "a": "Split in parts of 20 pages, one message per part, each result saved in Blob under a fixed name, so a retry skips finished work. The database decides who is last and starts the next stage once. New chunks become visible only when all are written."
+  },
+  {
+   "q": "KEDA starts 40 pods and Document Intelligence returns 429. Fix?",
+   "a": "Max replicas by quota, plus a shared limiter in Redis so all pods together respect the rate. Retry-After is honoured. And separate lanes, so the live files keep a reserved part of the quota."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

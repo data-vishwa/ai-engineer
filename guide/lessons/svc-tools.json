@@ -1,0 +1,741 @@
+{
+ "title": "LLD: Tools Service",
+ "summary": "How the agent acts in other systems: registry, checks, approval, audit.",
+ "minutes": 7,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "act",
+   "label": "Action"
+  },
+  {
+   "id": "safe",
+   "label": "Checks passed"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "r",
+   "label": "result",
+   "color": "green"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Why a tools service",
+   "step": 1
+  },
+  {
+   "text": "Tool registry record",
+   "step": 2
+  },
+  {
+   "text": "The checks in order",
+   "step": 3
+  },
+  {
+   "text": "Durable approval flow",
+   "step": 4
+  },
+  {
+   "text": "Protect legacy systems",
+   "step": 5
+  },
+  {
+   "text": "Audit for agent actions",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Model Context Protocol: architecture",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28/architecture"
+  },
+  {
+   "title": "OWASP: MCP security cheat sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"
+  },
+  {
+   "title": "Anthropic: Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents"
+  },
+  {
+   "title": "Model Context Protocol: server concepts",
+   "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts"
+  },
+  {
+   "title": "Microsoft: App types and authentication flows",
+   "url": "https://learn.microsoft.com/en-us/entra/identity-platform/authentication-flows-app-scenarios"
+  },
+  {
+   "title": "Microsoft: AI agent orchestration patterns",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  }
+ ],
+ "steps": [
+  {
+   "short": "One door",
+   "chapter": "technique",
+   "title": "One service for all actions",
+   "body": [
+    "The agent in the answer worker never calls the claims system directly. It calls **tools**, which knows: which tools exist, who may use them, which need approval.",
+    "It can speak **MCP**, so other agents in the company use the same tools."
+   ],
+   "metrics": {
+    "act": "-",
+    "safe": "-"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "agent"
+     },
+     "b": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "tools service"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "claims system"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 6.77,
+      "y": 0.11,
+      "color": "sand",
+      "label": "HR system"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>d"
+      ],
+      "kind": "m",
+      "rate": 0.4
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Registry",
+   "chapter": "technique",
+   "title": "The tool registry",
+   "body": [
+    "Each tool is a record: name, description, input schema, risk level, needed scope, timeout, owner. The agent asks: \"which tools for **this** user and **this** task?\" and gets 5, not 60.",
+    "New tool: a pull request with tests, no new prompt."
+   ],
+   "metrics": {
+    "act": "draft",
+    "safe": "registered"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "create_claim_draft",
+      "lines": [
+       "input    policy_id, date, text",
+       "risk     write, can undo",
+       "scope    claims.write",
+       "timeout  5 s",
+       "owner    claims team"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "GET /v1/tools?task=claims\n-> only the tools this user's token allows\n\nPOST /v1/tools/create_claim_draft:run\nAuthorization: Bearer <user token>\nIdempotency-Key: run_88:step_5\n{ \"policy_id\": \"POL-123456\", \"accident_date\": \"2026-12-20\",\n  \"text\": \"Broken window\" }\n\n200 { \"status\": \"ok\", \"result\": { \"draft_id\": \"C-991\" } }\n202 { \"status\": \"needs_approval\", \"approval_id\": \"a_17\",\n      \"show\": { \"action\": \"pay claim\", \"amount\": \"4,200 AED\" } }\n422 { \"status\": \"invalid\",\n      \"message\": \"policy_id must look like POL-123456\" }",
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Checks",
+   "chapter": "technique",
+   "title": "Six checks before each action",
+   "body": [
+    "Schema right? Tool allowed for this task? User has the scope? User has rights on **this** policy? Risk needs approval? Same key done before?",
+    "Only after six times yes the system is called, with the user's own token by on-behalf-of."
+   ],
+   "metrics": {
+    "act": "draft",
+    "safe": {
+     "value": "6 of 6",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Check → result",
+      "lines": [
+       "schema            ok",
+       "allowed for task  ok",
+       "user scope        ok",
+       "this policy       ok",
+       "approval          not needed",
+       "done before       no"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    5
+   ]
+  },
+  {
+   "short": "Approve",
+   "chapter": "technique",
+   "title": "Approval that can wait two days",
+   "body": [
+    "`pay_claim` is risk high. The service saves an approval with the **real arguments**, answers 202, and the agent run is saved and ends.",
+    "The manager says yes on her phone. An event wakes the run again. The approval is valid for exactly these arguments and only once."
+   ],
+   "metrics": {
+    "act": "pay claim",
+    "safe": {
+     "value": "+ human",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "h0": {
+      "type": "hex",
+      "x": -8.865,
+      "y": 1.125,
+      "color": "teal",
+      "label": "agent run",
+      "size": 0.6
+     },
+     "h1": {
+      "type": "hex",
+      "x": -5.535,
+      "y": -2.205,
+      "color": "orange",
+      "label": "tools",
+      "size": 0.6
+     },
+     "h2": {
+      "type": "person",
+      "x": -2.205,
+      "y": -5.535,
+      "color": "blue",
+      "label": "manager",
+      "size": 0.6
+     },
+     "h3": {
+      "type": "cylinder",
+      "x": 1.125,
+      "y": -8.865,
+      "color": "green",
+      "label": "claims",
+      "size": 0.6
+     },
+     "m00": {
+      "type": "tile",
+      "x": -6.973,
+      "y": 3.017,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m01": {
+      "type": "tile",
+      "x": -3.643,
+      "y": -0.313,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m11": {
+      "type": "tile",
+      "x": -2.396,
+      "y": 0.934,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m10": {
+      "type": "tile",
+      "x": -5.726,
+      "y": 4.264,
+      "color": "teal",
+      "size": 0.22
+     },
+     "m21": {
+      "type": "tile",
+      "x": -1.149,
+      "y": 2.181,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m22": {
+      "type": "tile",
+      "x": 2.181,
+      "y": -1.149,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m32": {
+      "type": "tile",
+      "x": 3.428,
+      "y": 0.098,
+      "color": "blue",
+      "size": 0.22
+     },
+     "m31": {
+      "type": "tile",
+      "x": 0.098,
+      "y": 3.428,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m41": {
+      "type": "tile",
+      "x": 1.345,
+      "y": 4.675,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m43": {
+      "type": "tile",
+      "x": 8.005,
+      "y": -1.985,
+      "color": "green",
+      "size": 0.22
+     },
+     "m51": {
+      "type": "tile",
+      "x": 2.592,
+      "y": 5.922,
+      "color": "orange",
+      "size": 0.22
+     },
+     "m50": {
+      "type": "tile",
+      "x": -0.738,
+      "y": 9.252,
+      "color": "teal",
+      "size": 0.22
+     }
+    },
+    "links": {
+     "h0>m00": {
+      "from": "h0",
+      "to": "m00",
+      "style": "dashed"
+     },
+     "h1>m01": {
+      "from": "h1",
+      "to": "m01",
+      "style": "dashed"
+     },
+     "m00>m01": {
+      "from": "m00",
+      "to": "m01",
+      "label": "pay 4,200"
+     },
+     "m01>m11": {
+      "from": "m01",
+      "to": "m11",
+      "style": "dashed"
+     },
+     "m00>m10": {
+      "from": "m00",
+      "to": "m10",
+      "style": "dashed"
+     },
+     "m11>m10": {
+      "from": "m11",
+      "to": "m10",
+      "label": "202, needs yes"
+     },
+     "m11>m21": {
+      "from": "m11",
+      "to": "m21",
+      "style": "dashed"
+     },
+     "h2>m22": {
+      "from": "h2",
+      "to": "m22",
+      "style": "dashed"
+     },
+     "m21>m22": {
+      "from": "m21",
+      "to": "m22",
+      "label": "push: approve?"
+     },
+     "m22>m32": {
+      "from": "m22",
+      "to": "m32",
+      "style": "dashed"
+     },
+     "m21>m31": {
+      "from": "m21",
+      "to": "m31",
+      "style": "dashed"
+     },
+     "m32>m31": {
+      "from": "m32",
+      "to": "m31",
+      "label": "yes, after 5 h"
+     },
+     "m31>m41": {
+      "from": "m31",
+      "to": "m41",
+      "style": "dashed"
+     },
+     "h3>m43": {
+      "from": "h3",
+      "to": "m43",
+      "style": "dashed"
+     },
+     "m41>m43": {
+      "from": "m41",
+      "to": "m43",
+      "label": "pay, key 88:5"
+     },
+     "m41>m51": {
+      "from": "m41",
+      "to": "m51",
+      "style": "dashed"
+     },
+     "m10>m50": {
+      "from": "m10",
+      "to": "m50",
+      "style": "dashed"
+     },
+     "m51>m50": {
+      "from": "m51",
+      "to": "m50",
+      "label": "event: done"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "m00>m01"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m11>m10"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m21>m22"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m32>m31"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m41>m43"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     },
+     {
+      "route": [
+       "m51>m50"
+      ],
+      "kind": "r",
+      "rate": 0.5
+     }
+    ]
+   },
+   "sources": [
+    6,
+    2
+   ]
+  },
+  {
+   "short": "Slow system",
+   "chapter": "problem",
+   "title": "The claims system is old and slow",
+   "body": [
+    "It allows 5 calls at once and takes 4 seconds. 60 agents would kill it. **Bulkhead**: own small connection pool for each system. **Circuit breaker**: after errors, answer \"claims system is not available\" at once.",
+    "The agent can read this message and tell the user, or offer to try later."
+   ],
+   "metrics": {
+    "act": "pay claim",
+    "safe": {
+     "value": "old system protected",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "label": "60 agents"
+     },
+     "b": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "label": "5 at once + breaker"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "red",
+      "label": "old system",
+      "tags": [
+       "4 s"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b"
+      ],
+      "kind": "m",
+      "rate": 1.6
+     },
+     {
+      "route": [
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.4
+     }
+    ]
+   },
+   "sources": [
+    7
+   ]
+  },
+  {
+   "short": "Audit",
+   "chapter": "technique",
+   "title": "The audit table",
+   "body": [
+    "Who (user), what (tool, arguments masked), when, result, trace, who approved, which prompt and model version. Append only. Kept as long as the law says.",
+    "One day someone asks \"why did the bot pay this?\". You answer in one minute."
+   ],
+   "metrics": {
+    "act": "pay claim",
+    "safe": {
+     "value": "recorded",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Audit row",
+      "lines": [
+       "user         sara",
+       "tool         pay_claim",
+       "claim        C-991, 4,200",
+       "approved by  omar",
+       "versions     prompt 15, model 2026-08"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "The model asks, this service decides",
+   "body": [
+    "Registry, few tools per task, six checks, approval by real arguments, protection for old systems, audit.",
+    "2 to 10 pods, egress only to listed systems. If it is down, the assistant still answers questions."
+   ],
+   "metrics": {
+    "act": {
+     "value": "controlled",
+     "tone": "good"
+    },
+    "safe": {
+     "value": "6 + human",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "agent"
+     },
+     "b": {
+      "type": "shield",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "6 checks"
+     },
+     "c": {
+      "type": "person",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.8,
+      "label": "approval"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "green",
+      "size": 0.8,
+      "label": "system"
+     },
+     "e": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "audit"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    6
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Design a service that lets an agent act in company systems.",
+   "a": "A tools service with a registry: schema, risk, scope, owner. On each call it validates, checks user rights, asks approval for high risk with the real arguments, uses an idempotency key, calls the system on behalf of the user behind a breaker, and writes an audit row."
+  },
+  {
+   "q": "How do you protect a slow legacy system from many agents?",
+   "a": "Bulkhead with a small concurrency limit per system, short timeout, circuit breaker, cached reads where allowed, and a clear message to the agent so it doesn't retry in a loop."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

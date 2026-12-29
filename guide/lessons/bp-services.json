@@ -1,0 +1,504 @@
+{
+ "title": "The Service Map",
+ "summary": "Nine microservices: what each owns, its data, its Azure parts and its scaling signal.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "svc",
+   "label": "Services"
+  },
+  {
+   "id": "team",
+   "label": "Teams"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The service card",
+   "step": 1
+  },
+  {
+   "text": "Cards for online services",
+   "step": 2
+  },
+  {
+   "text": "Cards for knowledge services",
+   "step": 3
+  },
+  {
+   "text": "Cards for side services",
+   "step": 4
+  },
+  {
+   "text": "Draw the call map",
+   "step": 5
+  },
+  {
+   "text": "Match services to teams",
+   "step": 6
+  },
+  {
+   "text": "A common service template",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Microservices architecture style",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices"
+  },
+  {
+   "title": "Microsoft: Microservices on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-microservices/aks-microservices"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Rule",
+   "chapter": "technique",
+   "title": "One service, one reason to exist",
+   "body": [
+    "For each service write four lines: what it **owns**, which **data**, who **calls** it, and what makes it **scale**. If two services have the same four lines, join them.",
+    "If one service has \"and\" three times in its description, cut it."
+   ],
+   "metrics": {
+    "svc": "?",
+    "team": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service card",
+      "lines": [
+       "owns       one job",
+       "data       its own store",
+       "called by  who, how",
+       "scales on  one signal"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Online",
+   "chapter": "technique",
+   "title": "Online services",
+   "body": [
+    "**mobile-bff**: shapes for phones. **chat-api**: chats, messages, stream. **answer-worker**: builds the answer. **retrieval**: finds chunks with rights.",
+    "All are stateless pods. State is in Cosmos and Redis."
+   ],
+   "metrics": {
+    "svc": "4",
+    "team": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service → data, scales on",
+      "lines": [
+       "mobile-bff     none, requests",
+       "chat-api       Cosmos, open streams",
+       "answer-worker  Redis, waiting jobs",
+       "retrieval      AI Search, requests"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Offline",
+   "chapter": "technique",
+   "title": "Knowledge services",
+   "body": [
+    "**documents**: metadata, versions, rights, delete. **ingestion**: four workers for split, parse, embed, index.",
+    "The document service is the **boss of truth**. Ingestion never decides rights. It asks the document service and copies them to the chunks."
+   ],
+   "metrics": {
+    "svc": "6",
+    "team": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service → data, scales on",
+      "lines": [
+       "documents  Postgres, requests",
+       "split      Blob, queue",
+       "parse      Blob, queue, OCR quota",
+       "embed      none, queue, TPM",
+       "index      AI Search, queue"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Side",
+   "chapter": "technique",
+   "title": "Side services",
+   "body": [
+    "**tools**: actions in claims and HR systems, with approval. **notify**: push and mail. **feedback**: thumbs, golden set, quality jobs.",
+    "They can be down and people still get answers. So they connect by **events**, not by direct calls. Only tools is called directly, when the agent needs it."
+   ],
+   "metrics": {
+    "svc": {
+     "value": "9",
+     "tone": "good"
+    },
+    "team": "?"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service → data, scales on",
+      "lines": [
+       "tools     Postgres audit, requests",
+       "notify    none, queue",
+       "feedback  Postgres, queue"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Map",
+   "chapter": "technique",
+   "title": "Who calls whom",
+   "body": [
+    "Solid line: direct call, the user waits. Dashed: event, nobody waits.",
+    "Look at the direct chain: BFF, chat API, then a job. Worker, retrieval, model. Never more than three direct calls in a row. That was the goal."
+   ],
+   "metrics": {
+    "svc": "9",
+    "team": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -8.25,
+      "y": 1.37,
+      "color": "blue",
+      "size": 0.8,
+      "label": "bff"
+     },
+     "b": {
+      "type": "hex",
+      "x": -5.043,
+      "y": -1.837,
+      "color": "blue",
+      "size": 0.8,
+      "label": "chat-api"
+     },
+     "c": {
+      "type": "hex",
+      "x": -1.837,
+      "y": -5.043,
+      "color": "teal",
+      "size": 0.8,
+      "label": "answer-worker"
+     },
+     "d": {
+      "type": "sphere",
+      "x": 1.37,
+      "y": -8.25,
+      "color": "violet",
+      "size": 0.8,
+      "label": "retrieval"
+     },
+     "t": {
+      "type": "hex",
+      "x": 4.62,
+      "y": -2.04,
+      "color": "orange",
+      "label": "tools"
+     },
+     "n": {
+      "type": "hex",
+      "x": 1.29,
+      "y": 1.29,
+      "color": "green",
+      "label": "notify"
+     },
+     "f": {
+      "type": "hex",
+      "x": -2.04,
+      "y": 4.62,
+      "color": "sand",
+      "label": "feedback"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "c>t": {
+      "from": "c",
+      "to": "t"
+     },
+     "c>n": {
+      "from": "c",
+      "to": "n",
+      "style": "dashed"
+     },
+     "b>f": {
+      "from": "b",
+      "to": "f",
+      "style": "dashed"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "c>t"
+      ],
+      "kind": "m",
+      "rate": 0.4
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Teams",
+   "chapter": "tradeoff",
+   "title": "Nine services, how many teams?",
+   "body": [
+    "Two teams: **assist** (online and side services) and **knowledge** (documents, ingestion, retrieval). The platform team runs AKS.",
+    "With only 5 people I would build **four** deployables: api (BFF inside), worker, retrieval, ingestion. The modules stay clean inside, and we cut later."
+   ],
+   "metrics": {
+    "svc": "4 or 9",
+    "team": {
+     "value": "1 or 2",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Team of 5",
+      "lines": [
+       "api + bff",
+       "answer-worker",
+       "retrieval + documents",
+       "ingestion"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Two teams of 6",
+      "lines": [
+       "9 services",
+       "clear owners",
+       "more pipelines"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "For a small team I start with four deployables and keep the same module borders inside. Then cutting is easy later."
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Template",
+   "chapter": "technique",
+   "title": "All look the same inside",
+   "body": [
+    "Same folder structure, same health endpoints, same logging, same retry, same Helm chart. A new service is ready in an hour.",
+    "A **golden path** template by the platform team is worth more than 50 pages of standards."
+   ],
+   "metrics": {
+    "svc": {
+     "value": "9, one shape",
+     "tone": "good"
+    },
+    "team": "1 or 2"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Every service has",
+      "lines": [
+       "/healthz, /readyz",
+       "trace id in, trace id out",
+       "timeouts on each call",
+       "one Helm chart",
+       "one owner"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "code": "answer-worker/\n  app/\n    api/          # http or queue handlers, no logic\n    domain/       # rules and use cases, no Azure import\n    adapters/     # search, model gateway, redis, cosmos\n    settings.py   # typed config from environment\n  tests/\n    unit/         # fake adapters, run in seconds\n    contract/     # checks openapi and event schemas\n    golden/       # 50 questions with thresholds\n  Dockerfile\n  chart/values.yaml\n  openapi.yaml\n  OWNERS",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "A map before the details",
+   "body": [
+    "Nine cards, short direct chains, events for the rest, two teams, one template.",
+    "Now we open the boxes one by one, starting where the phone arrives: the BFF."
+   ],
+   "metrics": {
+    "svc": "9",
+    "team": {
+     "value": "2",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "tile",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "4 online"
+     },
+     "b": {
+      "type": "tile",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "sand",
+      "size": 0.95,
+      "label": "2 knowledge"
+     },
+     "c": {
+      "type": "tile",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "3 side"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Which microservices would you create for an enterprise AI assistant?",
+   "a": "Mobile BFF, chat API, answer worker, retrieval, documents, ingestion workers, tools, notify and feedback. Each with own data and own scaling signal. For a small team I join them to four deployables with the same internal borders."
+  },
+  {
+   "q": "How do you decide the border of a microservice?",
+   "a": "By reason to change, data ownership, scaling signal and team. If two parts always change together or share tables, they belong in one service."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its services, APIs, traffic and timings are made up. Limits come from the linked pages"
+}

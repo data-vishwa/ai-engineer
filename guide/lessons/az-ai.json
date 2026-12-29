@@ -1,0 +1,510 @@
+{
+ "title": "The AI Services",
+ "summary": "Foundry models, Document Intelligence, Content Safety, Speech and more: which one for which job.",
+ "minutes": 7,
+ "level": "intermediate",
+ "metrics": [
+  {
+   "id": "svc",
+   "label": "AI services"
+  },
+  {
+   "id": "bill",
+   "label": "Paid by"
+  }
+ ],
+ "legend": [
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  },
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The AI services family",
+   "step": 1
+  },
+  {
+   "text": "Separate model deployments",
+   "step": 2
+  },
+  {
+   "text": "Pick a Document Intelligence model",
+   "step": 3
+  },
+  {
+   "text": "Content Safety in the flow",
+   "step": 4
+  },
+  {
+   "text": "Add voice the safe way",
+   "step": 5
+  },
+  {
+   "text": "Track quotas early",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: What is Foundry",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+  },
+  {
+   "title": "Microsoft: RAG chunking phase",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase"
+  },
+  {
+   "title": "Microsoft: Model deployment types",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+  },
+  {
+   "title": "Microsoft: Provisioned throughput",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "OWASP: Top 10 for LLM applications",
+   "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+  },
+  {
+   "title": "Microsoft: Azure AI Search service limits",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Family",
+   "chapter": "technique",
+   "title": "Not only the chat model",
+   "body": [
+    "Cedar Assist uses seven AI services: chat models, embeddings, reranking, document reading, picture understanding, content safety and speech.",
+    "Each has its own quota, its own price unit, and its own failure. Draw them as separate boxes."
+   ],
+   "metrics": {
+    "svc": "5 or more",
+    "bill": "tokens, pages, minutes"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Job → service",
+      "lines": [
+       "chat, embed  Foundry models",
+       "read files   Document Intelligence",
+       "mixed media  Content Understanding",
+       "safety       Content Safety",
+       "voice        Speech"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Models",
+   "chapter": "technique",
+   "title": "Three model deployments, not one",
+   "body": [
+    "**Main**: good chat model, for answers. **Small**: for rewrite, routing, grading. **Embedding**: two deployments, one for live questions and one for loading files.",
+    "Why two? Loading a million PDFs would eat the quota of the live chat."
+   ],
+   "metrics": {
+    "svc": {
+     "value": "4 deployments",
+     "tone": "good"
+    },
+    "bill": "tokens, pages, minutes"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "server",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "violet",
+      "label": "main chat"
+     },
+     "b": {
+      "type": "server",
+      "x": -1.295,
+      "y": 1.295,
+      "color": "teal",
+      "label": "small chat"
+     },
+     "c": {
+      "type": "server",
+      "x": 1.295,
+      "y": -1.295,
+      "color": "green",
+      "label": "embed: live"
+     },
+     "d": {
+      "type": "server",
+      "x": 3.7,
+      "y": -3.7,
+      "color": "sand",
+      "label": "embed: loading"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "I separate deployments by purpose, so a batch load can never slow down the live chat."
+   },
+   "sources": [
+    3,
+    4
+   ]
+  },
+  {
+   "short": "Documents",
+   "chapter": "technique",
+   "title": "Document Intelligence",
+   "body": [
+    "**Read**: text only, cheapest. **Layout**: tables, headings, Markdown output. **Prebuilt**: invoices, ids, contracts. **Custom**: your own forms, trained with some examples.",
+    "It works async: send, get an operation id, ask later. Paid per page, with a limit of requests per second."
+   ],
+   "metrics": {
+    "svc": "4 deployments",
+    "bill": "per page"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "size": 0.95,
+      "label": "PDF"
+     },
+     "b": {
+      "type": "gear",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "layout model"
+     },
+     "c": {
+      "type": "papers",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "Markdown + tables"
+     },
+     "p": {
+      "type": "panel",
+      "x": 3.44,
+      "y": 3.44,
+      "title": "Models",
+      "lines": [
+       "read, layout",
+       "prebuilt, custom"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "d",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "from azure.ai.documentintelligence.aio import (\n    DocumentIntelligenceClient)\nfrom azure.ai.documentintelligence.models import (\n    AnalyzeDocumentRequest, DocumentContentFormat)\n\nasync def layout(url: str) -> str:\n    async with DocumentIntelligenceClient(ENDPOINT, cred) as di:\n        poller = await di.begin_analyze_document(\n            \"prebuilt-layout\",\n            AnalyzeDocumentRequest(url_source=url),\n            output_content_format=DocumentContentFormat.MARKDOWN)\n        result = await poller.result()\n        return result.content       # tables stay tables",
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Safety",
+   "chapter": "technique",
+   "title": "Content Safety",
+   "body": [
+    "Checks text and pictures for hate, violence, sexual and self-harm content, with levels. **Prompt Shields** looks for injection in the question **and** in documents. **Groundedness** checks if the answer fits the sources.",
+    "Tune the levels: an insurance app must be able to speak about injuries."
+   ],
+   "metrics": {
+    "svc": "+ safety",
+    "bill": "per page"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "question"
+     },
+     "b": {
+      "type": "shield",
+      "x": -2.405,
+      "y": 2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "input check"
+     },
+     "c": {
+      "type": "server",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "teal",
+      "size": 0.8,
+      "label": "model"
+     },
+     "d": {
+      "type": "shield",
+      "x": 2.405,
+      "y": -2.405,
+      "color": "orange",
+      "size": 0.8,
+      "label": "output check"
+     },
+     "e": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "answer"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    5,
+    6
+   ]
+  },
+  {
+   "short": "Speech",
+   "chapter": "technique",
+   "title": "Voice for hands that are busy",
+   "body": [
+    "A technician with gloves wants to speak. **Speech to text**, then the normal chat flow, then **text to speech**. Or a realtime voice model that does all in one, faster and more natural, but dearer and harder to check.",
+    "For facts from documents, the three-step way keeps your citations and checks."
+   ],
+   "metrics": {
+    "svc": "+ safety",
+    "bill": "+ minutes"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "speaks"
+     },
+     "b": {
+      "type": "gear",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "violet",
+      "size": 0.8,
+      "label": "speech to text"
+     },
+     "c": {
+      "type": "server",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "normal chat"
+     },
+     "d": {
+      "type": "gear",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "violet",
+      "size": 0.8,
+      "label": "text to speech"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Quota list",
+   "chapter": "problem",
+   "title": "The quota nobody asked for",
+   "body": [
+    "Go-live is Monday. On Friday you see: Document Intelligence has a default limit, GPU quota is 0, and embedding is shared with another team. New quota needs days.",
+    "Make a table in week one: service, limit now, limit needed, asked on, answer."
+   ],
+   "metrics": {
+    "svc": {
+     "value": "all with quota",
+     "tone": "good"
+    },
+    "bill": "+ minutes"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Service → have / need",
+      "lines": [
+       "chat tokens / min    300k / 2.1M",
+       "embeddings / min     1M / 3M",
+       "layout requests / s  check",
+       "GPU cores            0 / 0"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    4,
+    7
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "A box, a quota, a price",
+   "body": [
+    "Four model deployments, right document model, safety on both sides, voice by three steps, quota table in week one.",
+    "So far for all apps. Now what a **mobile** app needs on top."
+   ],
+   "metrics": {
+    "svc": {
+     "value": "known",
+     "tone": "good"
+    },
+    "bill": "known"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "For each AI service know",
+      "lines": [
+       "what it does",
+       "quota and unit",
+       "price unit",
+       "what if it fails"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "Which Azure AI services would you use in an enterprise document assistant?",
+   "a": "Foundry for chat, small and embedding deployments, Document Intelligence layout for scans and tables, Content Safety with Prompt Shields, AI Search for retrieval with semantic ranker. Speech only if users need voice. Each with own quota and fallback."
+  },
+  {
+   "q": "Why separate embedding deployments?",
+   "a": "Live questions need small, fast calls all day. Loading files needs huge volume. If they share a quota, the load blocks the chat. Two deployments with the same model version solve it."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

@@ -1,0 +1,690 @@
+{
+ "title": "When a Zone or Region Fails",
+ "summary": "Zones, second region, backups: what each protects from, and its price.",
+ "minutes": 8,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "down",
+   "label": "Downtime"
+  },
+  {
+   "id": "lossv",
+   "label": "Lost data"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  },
+  {
+   "id": "x",
+   "label": "error",
+   "color": "red"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "RTO and RPO with a price",
+   "step": 1
+  },
+  {
+   "text": "Survive a zone failure",
+   "step": 2
+  },
+  {
+   "text": "Active-passive design",
+   "step": 3
+  },
+  {
+   "text": "Replicate each store",
+   "step": 4
+  },
+  {
+   "text": "Model capacity in the second region",
+   "step": 5
+  },
+  {
+   "text": "Backup is not replication",
+   "step": 6
+  },
+  {
+   "text": "Run failure drills",
+   "step": 7
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Multi-region recovery comparison",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/web-apps/guides/multi-region-app-service/multi-region-app-service"
+  },
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Active-passive DR for AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/active-passive-solution"
+  },
+  {
+   "title": "Microsoft: Multi-region models for AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/ha-dr-overview"
+  },
+  {
+   "title": "Microsoft: Model deployment types",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Ask first",
+   "chapter": "technique",
+   "title": "Two numbers from the business",
+   "body": [
+    "**RTO**: how long may it be down? **RPO**: how much data may be lost? \"Never and nothing\" is an answer that costs three times the money. Show the price list, then they choose.",
+    "For Cedar Assist: 1 hour down, 5 minutes of chats lost. It helps people, it does not fly planes."
+   ],
+   "metrics": {
+    "down": "goal 1 h",
+    "lossv": "goal 5 min"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Level → down, price",
+      "lines": [
+       "one region, zones    hours, 1.0×",
+       "second region waits  minutes, 1.4×",
+       "two regions active   seconds, 2.1×"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "say",
+    "text": "I would first ask for RTO and RPO, and show the price of each level. Then the architecture follows."
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Zone",
+   "chapter": "technique",
+   "title": "A zone dies: nobody should notice",
+   "body": [
+    "Pods in three zones, nodes for the peak with one zone less, search with 3 replicas, Postgres with standby, Cosmos and Redis zone redundant, storage ZRS.",
+    "Test it: switch off all nodes of zone 2 at 11:00 on a normal day. If you are afraid of this test, it is not ready."
+   ],
+   "metrics": {
+    "down": {
+     "value": "seconds",
+     "tone": "good"
+    },
+    "lossv": {
+     "value": "0",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "green",
+      "label": "zone 1",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "red",
+      "label": "zone 2, dead",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "c": {
+      "type": "zone",
+      "x": 3.7,
+      "y": -3.7,
+      "color": "green",
+      "label": "zone 3",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -5.2,
+      "y": 3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "ap2": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 2.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "ap3": {
+      "type": "hex",
+      "x": -3.7,
+      "y": 5.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp0": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp1": {
+      "type": "hex",
+      "x": 2.2,
+      "y": -3.7,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp2": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -5.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp3": {
+      "type": "hex",
+      "x": 3.7,
+      "y": -2.2,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Region",
+   "chapter": "technique",
+   "title": "A second region that waits",
+   "body": [
+    "Region B has the same Bicep, small: 3 nodes, search with the index, database copies. Front Door sends everything to A. If A dies: switch to B and scale up.",
+    "This is **active-passive**. Minutes of downtime, about 1.4 times the cost. Good for most companies."
+   ],
+   "metrics": {
+    "down": "15 minutes",
+    "lossv": "some seconds"
+   },
+   "scene": {
+    "entities": {
+     "f": {
+      "type": "cloud",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "blue",
+      "label": "Front Door"
+     },
+     "a": {
+      "type": "zone",
+      "x": -1.9,
+      "y": -4.12,
+      "color": "red",
+      "label": "region A",
+      "w": 5.0,
+      "d": 3.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 4.55,
+      "y": 2.33,
+      "color": "green",
+      "label": "region B, small",
+      "w": 5.0,
+      "d": 3.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -1.9,
+      "y": -4.12,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -3.4,
+      "y": -4.12,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "ap2": {
+      "type": "hex",
+      "x": -1.9,
+      "y": -5.62,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "ap3": {
+      "type": "hex",
+      "x": -1.9,
+      "y": -2.62,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "ap4": {
+      "type": "hex",
+      "x": -0.4,
+      "y": -4.12,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "bp0": {
+      "type": "hex",
+      "x": 4.55,
+      "y": 2.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "bp1": {
+      "type": "hex",
+      "x": 3.05,
+      "y": 2.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     }
+    },
+    "links": {
+     "f>a": {
+      "from": "f",
+      "to": "a",
+      "style": "dashed"
+     },
+     "f>b": {
+      "from": "f",
+      "to": "b"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "f>b"
+      ],
+      "kind": "u",
+      "rate": 1.0
+     }
+    ]
+   },
+   "sources": [
+    4,
+    5
+   ]
+  },
+  {
+   "short": "Copies",
+   "chapter": "technique",
+   "title": "How each store gets to region B",
+   "body": [
+    "**Cosmos**: replicates by itself. **Postgres**: read replica in B, promote it. **Blob**: GRS or object replication. **AI Search**: no copy function between regions! The index worker writes to **both**, or you rebuild from Blob. **Redis**: starts empty.",
+    "Search is the one people forget."
+   ],
+   "metrics": {
+    "down": "15 minutes",
+    "lossv": {
+     "value": "under 5 min",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Store → way to region B",
+      "lines": [
+       "Cosmos DB  built in",
+       "Postgres   read replica",
+       "Blob       geo copy",
+       "AI Search  write to both",
+       "Redis      start empty"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "warn",
+    "text": "Rebuilding 30 million chunks takes days. If the index is only in one region, your real RTO is days."
+   },
+   "sources": [
+    3,
+    5
+   ]
+  },
+  {
+   "short": "Models",
+   "chapter": "problem",
+   "title": "The models in region B",
+   "body": [
+    "Do you have quota in B? Same model and version? May data go there by law? Many teams find out during the disaster that B has 10% of the tokens.",
+    "Use a data zone or global deployment if allowed, and keep B's quota ready and tested. Otherwise, B is a nice museum."
+   ],
+   "metrics": {
+    "down": {
+     "value": "real answer?",
+     "tone": "bad"
+    },
+    "lossv": "under 5 min"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "server",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "red",
+      "size": 0.95,
+      "label": "A has 2.1M"
+     },
+     "b": {
+      "type": "cloud",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.95,
+      "label": "switch"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "orange",
+      "size": 0.95,
+      "label": "B has 0.2M"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    6,
+    7
+   ]
+  },
+  {
+   "short": "Backup",
+   "chapter": "technique",
+   "title": "Backups are for people's mistakes",
+   "body": [
+    "Zones and regions do not help if a script deletes all chats: the delete is copied everywhere in a second. For this you need **backup**: point in time restore, soft delete, delete locks.",
+    "And restore it, for real, each quarter. An untested backup is a hope."
+   ],
+   "metrics": {
+    "down": "40 minutes",
+    "lossv": {
+     "value": "5 minutes",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "gear",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "red",
+      "size": 0.95,
+      "label": "wrong script"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "grey",
+      "size": 0.95,
+      "label": "deleted"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "restore 10:42"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "x",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    3
+   ]
+  },
+  {
+   "short": "Drill",
+   "chapter": "technique",
+   "title": "Practise the bad day",
+   "body": [
+    "Twice a year: 90 minutes, region A is \"gone\". Who decides? Who switches Front Door? Does B scale? What do users see?",
+    "Write down each surprise. The first drill always finds something funny: once the runbook was only on the wiki in region A."
+   ],
+   "metrics": {
+    "down": {
+     "value": "22 minutes, measured",
+     "tone": "good"
+    },
+    "lossv": "5 minutes"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "red",
+      "size": 0.8,
+      "label": "A is gone"
+     },
+     "b": {
+      "type": "person",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "who decides?"
+     },
+     "c": {
+      "type": "cloud",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "switch"
+     },
+     "d": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "lessons"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Protection by price",
+   "body": [
+    "Numbers from the business, zones always, second region if they pay, index in both, model quota in B, backups tested, drills.",
+    "The deep part is complete. You know every box, its API, its size and its bad day. Now take all this to the whiteboard."
+   ],
+   "metrics": {
+    "down": {
+     "value": "22 min",
+     "tone": "good"
+    },
+    "lossv": {
+     "value": "5 min",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Protects from",
+      "lines": [
+       "pod, node  replicas",
+       "zone       3 zones",
+       "region     second region",
+       "mistake    backup",
+       "panic      drill"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you design disaster recovery for a RAG system?",
+   "a": "First RTO and RPO. Zones as the base. For region loss a warm second region from the same code, Front Door for the switch, Cosmos and Postgres replicas, geo-replicated files, and the search index written to both regions since it has no built-in copy. Model quota in region two must be real. Then drills."
+  },
+  {
+   "q": "Is replication the same as backup?",
+   "a": "No. Replication copies mistakes too. Backup with point in time restore protects from wrong deletes. I use both and test the restore."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

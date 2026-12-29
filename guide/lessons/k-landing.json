@@ -1,0 +1,695 @@
+{
+ "title": "Environments and Landing Zone",
+ "summary": "Before the first pod: subscriptions, environments, and everything as code.",
+ "minutes": 7,
+ "level": "intermediate",
+ "metrics": [
+  {
+   "id": "env",
+   "label": "Environments"
+  },
+  {
+   "id": "hand",
+   "label": "Made by hand"
+  }
+ ],
+ "legend": [
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Why infrastructure as code comes first",
+   "step": 1
+  },
+  {
+   "text": "Split of ownership",
+   "step": 2
+  },
+  {
+   "text": "Dev, test, prod",
+   "step": 3
+  },
+  {
+   "text": "Structure of the infrastructure code",
+   "step": 4
+  },
+  {
+   "text": "Order of building",
+   "step": 5
+  },
+  {
+   "text": "Detect configuration drift",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  },
+  {
+   "title": "Microsoft: Foundry chat in a landing zone",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-landing-zone"
+  },
+  {
+   "title": "Microsoft: AKS best practices",
+   "url": "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service"
+  }
+ ],
+ "steps": [
+  {
+   "short": "By hand",
+   "chapter": "problem",
+   "title": "The portal cluster nobody can repeat",
+   "body": [
+    "Someone clicked a cluster together in the portal. It works. Six months later production is needed, and nobody remembers the 60 settings.",
+    "The first deployment decision is not a pod. It is: **nothing by hand**."
+   ],
+   "metrics": {
+    "env": {
+     "value": "1",
+     "tone": "bad"
+    },
+    "hand": {
+     "value": "60 settings",
+     "tone": "bad"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "clicks"
+     },
+     "b": {
+      "type": "screen",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "grey",
+      "size": 0.95,
+      "label": "portal"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "red",
+      "size": 0.95,
+      "label": "one of a kind"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Who owns",
+   "chapter": "technique",
+   "title": "Platform and app team",
+   "body": [
+    "The **landing zone** is the prepared ground: subscription, network spoke, policies, logging, identity. The platform team gives it. The app team builds its services inside.",
+    "Ask early what is already there. Often firewall, DNS and registry exist, and you must not build them again."
+   ],
+   "metrics": {
+    "env": "1",
+    "hand": "0"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "Platform team",
+      "lines": [
+       "hub, firewall, DNS",
+       "policies",
+       "AKS base, registry"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "App team",
+      "lines": [
+       "services, charts",
+       "search, Cosmos, models",
+       "dashboards, on call"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Three",
+   "chapter": "technique",
+   "title": "Three environments",
+   "body": [
+    "**dev**: small, public documents only, may break. **test**: same shape as production, small sizes, golden set and load test run here. **prod**: private, zones, approvals.",
+    "Own subscription for prod. A mistake in dev can then never delete production."
+   ],
+   "metrics": {
+    "env": {
+     "value": "3",
+     "tone": "good"
+    },
+    "hand": "0"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "zone",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "sand",
+      "label": "dev",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "b": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "label": "test",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "c": {
+      "type": "zone",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "label": "prod",
+      "w": 4.0,
+      "d": 4.0
+     },
+     "ap0": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "ap1": {
+      "type": "hex",
+      "x": -4.83,
+      "y": 3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "bp0": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "bp1": {
+      "type": "hex",
+      "x": -1.5,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "bp2": {
+      "type": "hex",
+      "x": 0.0,
+      "y": -1.5,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "bp3": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 1.5,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "orange"
+     },
+     "cp0": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp1": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp2": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp3": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp4": {
+      "type": "hex",
+      "x": 4.83,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp5": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp6": {
+      "type": "hex",
+      "x": 4.83,
+      "y": -1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp7": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     },
+     "cp8": {
+      "type": "hex",
+      "x": 4.83,
+      "y": -4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "green"
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Bicep",
+   "chapter": "technique",
+   "title": "Modules, one file per environment",
+   "body": [
+    "One **module** for each part: network, aks, search, data, models, gateway. One parameter file for each environment: size, replicas, zones.",
+    "The pipeline shows the difference before it changes something. In Bicep this is `what-if`, in Terraform `plan`. A person reads it for production."
+   ],
+   "metrics": {
+    "env": {
+     "value": "3, same code",
+     "tone": "good"
+    },
+    "hand": "0"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "modules"
+     },
+     "b": {
+      "type": "papers",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "sand",
+      "size": 0.8,
+      "label": "prod.bicepparam"
+     },
+     "c": {
+      "type": "gear",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "what-if"
+     },
+     "d": {
+      "type": "server",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "Azure"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "// main.bicep : the same for all environments\nparam env string\nparam search object        // { sku, partitions, replicas }\nparam zones array\n\nmodule net   'modules/network.bicep' = { params: { env: env } }\nmodule aks   'modules/aks.bicep'     = { params: {\n  env: env, zones: zones, subnetId: net.outputs.nodesSubnet } }\nmodule find  'modules/search.bicep'  = { params: {\n  env: env, sku: search.sku\n  partitions: search.partitions, replicas: search.replicas\n  endpointSubnetId: net.outputs.endpointsSubnet } }\n\n// prod.bicepparam\nusing 'main.bicep'\nparam env    = 'prod'\nparam zones  = ['1', '2', '3']\nparam search = { sku: 'standard', partitions: 2, replicas: 3 }",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Order",
+   "chapter": "technique",
+   "title": "The order of the first day",
+   "body": [
+    "1. Network and DNS zones. 2. Registry, Key Vault, logs. 3. Identities and roles. 4. AKS. 5. Data and AI services with private endpoints. 6. Gateway and Front Door. 7. GitOps connects, and services arrive.",
+    "Each needs the one before. The first run takes some hours, later runs some minutes."
+   ],
+   "metrics": {
+    "env": "prod",
+    "hand": "0"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "network"
+     },
+     "b": {
+      "type": "cylinder",
+      "x": -2.886,
+      "y": 2.886,
+      "color": "orange",
+      "size": 0.8,
+      "label": "registry"
+     },
+     "c": {
+      "type": "shield",
+      "x": -0.962,
+      "y": 0.962,
+      "color": "green",
+      "size": 0.8,
+      "label": "identities"
+     },
+     "d": {
+      "type": "server",
+      "x": 0.962,
+      "y": -0.962,
+      "color": "teal",
+      "size": 0.8,
+      "label": "AKS"
+     },
+     "e": {
+      "type": "cylinder",
+      "x": 2.886,
+      "y": -2.886,
+      "color": "violet",
+      "size": 0.8,
+      "label": "data + AI"
+     },
+     "f": {
+      "type": "cloud",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "edge"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     },
+     "d>e": {
+      "from": "d",
+      "to": "e"
+     },
+     "e>f": {
+      "from": "e",
+      "to": "f"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d",
+       "d>e",
+       "e>f"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    1
+   ]
+  },
+  {
+   "short": "Drift",
+   "chapter": "problem",
+   "title": "Someone changed it in the portal",
+   "body": [
+    "At 3 in the night an engineer raised a limit by hand. Good for the night. Next pipeline run puts the old value back, and the problem returns at noon.",
+    "Rules: change by hand only in an emergency, and write it in code on the same day. A nightly `what-if` shows every difference."
+   ],
+   "metrics": {
+    "env": "prod",
+    "hand": {
+     "value": "found each night",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "papers",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "code says 10"
+     },
+     "b": {
+      "type": "server",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "red",
+      "size": 0.8,
+      "label": "Azure has 20"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "nightly what-if"
+     },
+     "d": {
+      "type": "person",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "fix the code"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Ground first, then houses",
+   "body": [
+    "Landing zone, three environments, modules with parameters, right order, no drift.",
+    "The ground is ready. Now build the cluster on it."
+   ],
+   "metrics": {
+    "env": {
+     "value": "3",
+     "tone": "good"
+    },
+    "hand": {
+     "value": "0",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "shield",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "landing zone"
+     },
+     "b": {
+      "type": "papers",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.95,
+      "label": "Bicep"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "3 environments"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2,
+    3
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How do you set up environments for an enterprise AI app?",
+   "a": "Dev, test and prod from the same Bicep or Terraform modules with different parameters, prod in its own subscription. Test has the same shape with smaller sizes, and runs golden set and load test. What-if output is reviewed before production."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

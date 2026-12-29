@@ -1,0 +1,551 @@
+{
+ "title": "Identity From Phone to Database",
+ "summary": "One user token, exchanged step by step, and services without passwords.",
+ "minutes": 7,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "pw",
+   "label": "Passwords stored"
+  },
+  {
+   "id": "who",
+   "label": "Service knows user"
+  }
+ ],
+ "legend": [
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Two identities per call",
+   "step": 1
+  },
+  {
+   "text": "Validate a token right",
+   "step": 2
+  },
+  {
+   "text": "On-behalf-of flow",
+   "step": 3
+  },
+  {
+   "text": "Workload identity",
+   "step": 4
+  },
+  {
+   "text": "Handle remaining secrets",
+   "step": 5
+  },
+  {
+   "text": "Control human access",
+   "step": 6
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Workload identity on AKS",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview"
+  },
+  {
+   "title": "Microsoft: App types and authentication flows",
+   "url": "https://learn.microsoft.com/en-us/entra/identity-platform/authentication-flows-app-scenarios"
+  },
+  {
+   "title": "OWASP: MCP security cheat sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"
+  },
+  {
+   "title": "Microsoft: Baseline Foundry chat architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/architecture/baseline-microsoft-foundry-chat"
+  }
+ ],
+ "steps": [
+  {
+   "short": "Two kinds",
+   "chapter": "technique",
+   "title": "People and services",
+   "body": [
+    "Two different questions. **Who is the user?** Sara, group claims. **Which service is calling?** The retrieval pod. Both answers must be there on each call.",
+    "If only the service is known, everything runs with big rights. If only the user is known, anybody can call an inner service."
+   ],
+   "metrics": {
+    "pw": "?",
+    "who": "?"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "panel",
+      "x": -2.59,
+      "y": 2.59,
+      "title": "User identity",
+      "lines": [
+       "Sara",
+       "groups: claims",
+       "from Entra token"
+      ]
+     },
+     "b": {
+      "type": "panel",
+      "x": 2.59,
+      "y": -2.59,
+      "title": "Service identity",
+      "lines": [
+       "retrieval pod",
+       "role: index reader",
+       "from managed identity"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    1,
+    2
+   ]
+  },
+  {
+   "short": "Token",
+   "chapter": "technique",
+   "title": "What the API checks",
+   "body": [
+    "Signature with Entra's public keys, **issuer**, **audience** (is this token for me?), expiry, and **scope** like `chat.ask`. Only then read user id and groups.",
+    "Too many groups? Over about 200, the token has only a link and no list. Then ask Microsoft Graph, and cache it."
+   ],
+   "metrics": {
+    "pw": "?",
+    "who": {
+     "value": "yes",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Check → value",
+      "lines": [
+       "signature  Entra keys",
+       "issuer     our tenant",
+       "audience   api://cedar-assist",
+       "scope      chat.ask",
+       "expiry     about 1 hour"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "warn",
+    "text": "A very common hole: the API checks the signature but not the audience. Then a token for another app also works."
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "Pass on",
+   "chapter": "technique",
+   "title": "On-behalf-of: carry the user deeper",
+   "body": [
+    "The tools service must call the claims system **as Sara**. It exchanges her token at Entra for a new token, valid for the claims API. This is the **on-behalf-of** flow.",
+    "So the claims system applies Sara's own rights, and its audit log says Sara, not \"bot\"."
+   ],
+   "metrics": {
+    "pw": "?",
+    "who": {
+     "value": "until the end",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Sara"
+     },
+     "b": {
+      "type": "server",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "teal",
+      "size": 0.8,
+      "label": "tools service"
+     },
+     "c": {
+      "type": "shield",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "Entra: exchange"
+     },
+     "d": {
+      "type": "cylinder",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "green",
+      "size": 0.8,
+      "label": "claims system"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "from azure.identity.aio import OnBehalfOfCredential\n\nasync def claims_client(user_token: str):\n    cred = OnBehalfOfCredential(\n        tenant_id=TENANT, client_id=APP_ID,\n        client_assertion_func=workload_token,  # no client secret\n        user_assertion=user_token)\n    token = await cred.get_token(\"api://claims/.default\")\n    return ClaimsClient(bearer=token.token)    # acts as Sara",
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "Pods",
+   "chapter": "technique",
+   "title": "Workload identity for pods",
+   "body": [
+    "A Kubernetes **service account** is connected to a **managed identity**. The pod gets a signed token from the cluster, Entra trusts it and gives an Azure token.",
+    "One identity per service. `retrieval` can read the index. `indexer` can write it. A stolen chat pod can not delete anything."
+   ],
+   "metrics": {
+    "pw": {
+     "value": "0",
+     "tone": "good"
+    },
+    "who": "until the end"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "retrieval pod"
+     },
+     "b": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "size": 0.95,
+      "label": "Entra trusts"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "violet",
+      "size": 0.95,
+      "label": "index reader"
+     },
+     "p": {
+      "type": "panel",
+      "x": 3.44,
+      "y": 3.44,
+      "title": "One identity per service",
+      "lines": [
+       "retrieval  read index",
+       "indexer    write index",
+       "chat       chats only"
+      ]
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: retrieval\n  namespace: chat\n  annotations:\n    azure.workload.identity/client-id: <managed-identity-id>\n---\n# in the Deployment\ntemplate:\n  metadata:\n    labels: { azure.workload.identity/use: \"true\" }\n  spec:\n    serviceAccountName: retrieval",
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "Key Vault",
+   "chapter": "technique",
+   "title": "The few secrets that stay",
+   "body": [
+    "Some outside services know only API keys. These live in **Key Vault**. Pods get them as files by the CSI driver, or by the SDK. Rotation: two keys, change one, then the other.",
+    "Never in Git, never in a container image, never in a Helm values file."
+   ],
+   "metrics": {
+    "pw": {
+     "value": "2, rotated",
+     "tone": "good"
+    },
+    "who": "until the end"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "cylinder",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "orange",
+      "size": 0.95,
+      "label": "Key Vault"
+     },
+     "b": {
+      "type": "gear",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "sand",
+      "size": 0.95,
+      "label": "CSI driver"
+     },
+     "c": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "teal",
+      "size": 0.95,
+      "label": "pod: file"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Humans",
+   "chapter": "technique",
+   "title": "Developers are users too",
+   "body": [
+    "Nobody has permanent admin on production. **PIM** gives the role for 2 hours, with a reason and approval. Break-glass account in a safe place, with an alarm when used.",
+    "Reading user chats needs a special role and a log entry. Employees will ask who can read their questions."
+   ],
+   "metrics": {
+    "pw": "2",
+    "who": {
+     "value": "also admins",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "engineer"
+     },
+     "b": {
+      "type": "shield",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "PIM: 2 hours"
+     },
+     "c": {
+      "type": "server",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "green",
+      "size": 0.8,
+      "label": "production"
+     },
+     "d": {
+      "type": "papers",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "sand",
+      "size": 0.8,
+      "label": "audit log"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    4
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Two identities on every arrow",
+   "body": [
+    "User token checked with audience, exchanged on behalf of the user, workload identity per service, few secrets in Key Vault, humans by time.",
+    "Identity decides **who**. The network decides **from where**."
+   ],
+   "metrics": {
+    "pw": {
+     "value": "almost 0",
+     "tone": "good"
+    },
+    "who": {
+     "value": "always",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "blue",
+      "size": 0.95,
+      "label": "user token"
+     },
+     "b": {
+      "type": "server",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "teal",
+      "size": 0.95,
+      "label": "service identity"
+     },
+     "c": {
+      "type": "cylinder",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "data checks both"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    1,
+    2
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "How does the user's identity reach the backend system behind an agent tool?",
+   "a": "The API validates the user token, the tools service uses the on-behalf-of flow to get a token for the target API, and the target enforces the user's own rights. The model never sees or fills the user id."
+  },
+  {
+   "q": "What do you check in a JWT?",
+   "a": "Signature, issuer, audience, expiry, scope or role. Then I take user id and groups from it. For more than about 200 groups I resolve them through Microsoft Graph with a cache."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users on web and mobile. Its traffic, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}

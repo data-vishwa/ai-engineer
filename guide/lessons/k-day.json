@@ -1,0 +1,934 @@
+{
+ "title": "When the Users Come",
+ "summary": "One Monday, hour by hour: from 100 users to 12,000, and what scales at each moment.",
+ "minutes": 9,
+ "level": "advanced",
+ "metrics": [
+  {
+   "id": "u",
+   "label": "Questions per min"
+  },
+  {
+   "id": "pod",
+   "label": "Chat pods"
+  },
+  {
+   "id": "node",
+   "label": "API nodes"
+  }
+ ],
+ "legend": [
+  {
+   "id": "u",
+   "label": "request",
+   "color": "blue"
+  },
+  {
+   "id": "m",
+   "label": "control signal",
+   "color": "orange"
+  },
+  {
+   "id": "t",
+   "label": "token",
+   "color": "teal"
+  },
+  {
+   "id": "d",
+   "label": "documents",
+   "color": "sand"
+  }
+ ],
+ "goals": [
+  {
+   "text": "The minimum and its reason",
+   "step": 1
+  },
+  {
+   "text": "Scheduled scaling",
+   "step": 2
+  },
+  {
+   "text": "Reactive pod scaling",
+   "step": 3
+  },
+  {
+   "text": "The node gap and placeholder pods",
+   "step": 4
+  },
+  {
+   "text": "The bottleneck moves",
+   "step": 5
+  },
+  {
+   "text": "Load shedding levels",
+   "step": 6
+  },
+  {
+   "text": "Scale down behaviour",
+   "step": 7
+  },
+  {
+   "text": "Use the night for loading",
+   "step": 8
+  }
+ ],
+ "sources": [
+  {
+   "title": "Microsoft: Baseline AKS architecture",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks"
+  },
+  {
+   "title": "KEDA: Scaling Deployments",
+   "url": "https://keda.sh/docs/latest/concepts/scaling-deployments/"
+  },
+  {
+   "title": "Microsoft: Autoscaling guidance",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+  },
+  {
+   "title": "Microsoft: Cluster autoscaler",
+   "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler-overview"
+  },
+  {
+   "title": "Microsoft: Provisioned throughput",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput"
+  },
+  {
+   "title": "Microsoft: Gateway in front of multiple model deployments",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/azure-openai-gateway-multi-backend"
+  },
+  {
+   "title": "Kubernetes: Horizontal Pod Autoscaling",
+   "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+  },
+  {
+   "title": "Microsoft: Search capacity planning",
+   "url": "https://learn.microsoft.com/en-us/azure/search/search-capacity-planning"
+  }
+ ],
+ "steps": [
+  {
+   "short": "7:00",
+   "chapter": "setup",
+   "title": "7:00, a quiet morning",
+   "body": [
+    "20 questions a minute. 3 chat-api pods, 4 answer workers, 3 API nodes. This is the minimum, for three zones, not for load.",
+    "Workers for loading are at zero. The night load finished at 5. We pay little now."
+   ],
+   "metrics": {
+    "u": "20",
+    "pod": "3",
+    "node": "3"
+   },
+   "scene": {
+    "entities": {
+     "z": {
+      "type": "zone",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "blue",
+      "label": "API pool: 3 nodes",
+      "w": 8.0,
+      "d": 6.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": 0.0,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": -1.5,
+      "y": 0.0,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": 0.0,
+      "y": -1.5,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "u": {
+      "type": "person",
+      "x": -4.44,
+      "y": 4.44,
+      "color": "blue",
+      "label": "20 / min"
+     }
+    },
+    "links": {
+     "u>z": {
+      "from": "u",
+      "to": "z"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "u>z"
+      ],
+      "kind": "u",
+      "rate": 0.3
+     }
+    ]
+   },
+   "sources": [
+    1
+   ]
+  },
+  {
+   "short": "7:45",
+   "chapter": "technique",
+   "title": "7:45, before the wave",
+   "body": [
+    "We know Monday. A **scheduled** scaler raises the minimum: 12 chat pods, 20 workers, 5 nodes, one more search replica. Nobody is waiting yet.",
+    "A scaler that only reacts is always late. Pods need seconds, nodes 2 to 5 minutes, search replicas longer."
+   ],
+   "metrics": {
+    "u": "40",
+    "pod": "12",
+    "node": {
+     "value": "5",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "c": {
+      "type": "gear",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "orange",
+      "label": "cron: Monday 7:45"
+     },
+     "z": {
+      "type": "zone",
+      "x": 1.85,
+      "y": -1.85,
+      "color": "blue",
+      "label": "API pool: 5 nodes",
+      "w": 9.0,
+      "d": 6.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": 1.85,
+      "y": -1.85,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": 0.35,
+      "y": -1.85,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": 1.85,
+      "y": -3.35,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp3": {
+      "type": "hex",
+      "x": 1.85,
+      "y": -0.35,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp4": {
+      "type": "hex",
+      "x": 3.35,
+      "y": -1.85,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp5": {
+      "type": "hex",
+      "x": 0.35,
+      "y": -3.35,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp6": {
+      "type": "hex",
+      "x": 3.35,
+      "y": -0.35,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     },
+     "zp7": {
+      "type": "hex",
+      "x": 0.35,
+      "y": -0.35,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "blue"
+     }
+    },
+    "links": {
+     "c>z": {
+      "from": "c",
+      "to": "z"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "c>z"
+      ],
+      "kind": "m",
+      "rate": 1.0
+     }
+    ]
+   },
+   "callout": {
+    "kind": "say",
+    "text": "For a known peak I scale by schedule before it, and let reactive scaling handle the surprise on top."
+   },
+   "code": "# KEDA takes the highest answer of all triggers\ntriggers:\n  - type: cron\n    metadata:\n      timezone: Asia/Dubai\n      start: 45 7 * * 1-5\n      end:   0 12 * * 1-5\n      desiredReplicas: \"12\"\n  - type: prometheus\n    metadata:\n      serverAddress: http://prometheus.monitoring:9090\n      query: sum(open_streams{app=\"chat-api\"})\n      threshold: \"100\"",
+   "sources": [
+    2,
+    3
+   ]
+  },
+  {
+   "short": "8:30",
+   "chapter": "technique",
+   "title": "8:30, the wave",
+   "body": [
+    "280 questions a minute. Open streams grow, KEDA adds chat pods, waiting jobs grow, KEDA adds workers. Pods find place on the warm nodes: ready in 8 seconds.",
+    "All three signals are different: streams, jobs, requests. CPU is at 20% and would have told us nothing."
+   ],
+   "metrics": {
+    "u": "280",
+    "pod": "18",
+    "node": "5"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "person",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "280 / min"
+     },
+     "b": {
+      "type": "gear",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "orange",
+      "size": 0.8,
+      "label": "KEDA"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "18 chat pods"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "teal",
+      "size": 0.8,
+      "label": "36 workers"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "u",
+      "rate": 0.6
+     }
+    ]
+   },
+   "sources": [
+    2
+   ]
+  },
+  {
+   "short": "9:05",
+   "chapter": "problem",
+   "title": "9:05, no place for pods",
+   "body": [
+    "600 a minute. 9 pods are **pending**: no node has space. The cluster autoscaler orders 3 nodes. They need 3 minutes. For 3 minutes some people wait.",
+    "Trick: **placeholder pods** with low priority hold free space. Real pods push them out at once, and the placeholders order the new nodes."
+   ],
+   "metrics": {
+    "u": "600",
+    "pod": {
+     "value": "27 of 36",
+     "tone": "bad"
+    },
+    "node": "5, +3"
+   },
+   "scene": {
+    "entities": {
+     "z": {
+      "type": "zone",
+      "x": -2.96,
+      "y": 2.96,
+      "color": "red",
+      "label": "5 nodes, full",
+      "w": 6.0,
+      "d": 5.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": -2.96,
+      "y": 2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": -4.46,
+      "y": 2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": -2.96,
+      "y": 1.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp3": {
+      "type": "hex",
+      "x": -2.96,
+      "y": 4.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp4": {
+      "type": "hex",
+      "x": -1.46,
+      "y": 2.96,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp5": {
+      "type": "hex",
+      "x": -4.46,
+      "y": 1.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp6": {
+      "type": "hex",
+      "x": -1.46,
+      "y": 4.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp7": {
+      "type": "hex",
+      "x": -4.46,
+      "y": 4.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "zp8": {
+      "type": "hex",
+      "x": -1.46,
+      "y": 1.46,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "red"
+     },
+     "p": {
+      "type": "hex",
+      "x": 1.11,
+      "y": -1.11,
+      "color": "orange",
+      "label": "9 pending"
+     },
+     "n": {
+      "type": "server",
+      "x": 4.07,
+      "y": -4.07,
+      "color": "green",
+      "label": "3 new nodes",
+      "tags": [
+       "3 minutes"
+      ]
+     }
+    },
+    "links": {
+     "p>n": {
+      "from": "p",
+      "to": "n"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "p>n"
+      ],
+      "kind": "m",
+      "rate": 0.5
+     }
+    ]
+   },
+   "code": "# keeps about one node of space free\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: placeholder, namespace: platform }\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: placeholder } }\n  template:\n    metadata: { labels: { app: placeholder } }\n    spec:\n      priorityClassName: placeholder      # value -10\n      nodeSelector: { pool: api }\n      containers:\n        - name: pause\n          image: registry.k8s.io/pause:3.10\n          resources: { requests: { cpu: \"3\", memory: 8Gi } }",
+   "sources": [
+    4,
+    3
+   ]
+  },
+  {
+   "short": "9:10",
+   "chapter": "problem",
+   "title": "9:10, pods are fine, models are full",
+   "body": [
+    "36 pods, 8 nodes, all green. But the answers get slow: 2.1 million tokens a minute, provisioned capacity is at 100%. The gateway sends the overflow to standard deployments.",
+    "More pods would only make it worse now. **The limit has moved** from the cluster to the model. It always moves."
+   ],
+   "metrics": {
+    "u": "600",
+    "pod": "36",
+    "node": {
+     "value": "8",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -3.33,
+      "y": 3.33,
+      "color": "green",
+      "size": 0.95,
+      "label": "36 pods"
+     },
+     "b": {
+      "type": "shield",
+      "x": 0.0,
+      "y": 0.0,
+      "color": "orange",
+      "size": 0.95,
+      "label": "gateway"
+     },
+     "c": {
+      "type": "server",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "red",
+      "size": 0.95,
+      "label": "PTU 100%"
+     },
+     "d": {
+      "type": "server",
+      "x": 7.2,
+      "y": 0.54,
+      "color": "teal",
+      "label": "standard"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "b>d": {
+      "from": "b",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c"
+      ],
+      "kind": "t",
+      "rate": 0.6
+     },
+     {
+      "route": [
+       "b>d"
+      ],
+      "kind": "t",
+      "rate": 0.7
+     }
+    ]
+   },
+   "sources": [
+    5,
+    6
+   ]
+  },
+  {
+   "short": "9:20",
+   "chapter": "technique",
+   "title": "9:20, slow down with manners",
+   "body": [
+    "Still too much? Shed load by **priority**, with a plan made before: 1. night jobs and quality checks stop. 2. easy questions go to the small model. 3. rerank and 3 chunks only. 4. new questions wait with a clear message.",
+    "Each level is a flag in App Configuration. A system without this plan fails in random places."
+   ],
+   "metrics": {
+    "u": "600",
+    "pod": "36",
+    "node": "8"
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Level → what we give up",
+      "lines": [
+       "1  background jobs",
+       "2  big model for easy ones",
+       "3  some quality",
+       "4  new questions wait 20 s"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "callout": {
+    "kind": "tip",
+    "text": "Agree on these levels with the business on a calm day. During the storm nobody can decide well."
+   },
+   "sources": [
+    6,
+    3
+   ]
+  },
+  {
+   "short": "12:30",
+   "chapter": "technique",
+   "title": "12:30, going down is slower",
+   "body": [
+    "Load falls. Scale down **slowly**: wait 5 minutes, take away 20% at a time, streams must finish. Then nodes with little use are emptied and removed.",
+    "If it goes down too fast, the 13:30 wave hits an empty house. Up fast, down slow."
+   ],
+   "metrics": {
+    "u": "120",
+    "pod": "12",
+    "node": "5"
+   },
+   "scene": {
+    "entities": {
+     "a": {
+      "type": "hex",
+      "x": -4.81,
+      "y": 4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "36 pods"
+     },
+     "b": {
+      "type": "hex",
+      "x": -1.603,
+      "y": 1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "20"
+     },
+     "c": {
+      "type": "hex",
+      "x": 1.603,
+      "y": -1.603,
+      "color": "blue",
+      "size": 0.8,
+      "label": "12"
+     },
+     "d": {
+      "type": "hex",
+      "x": 4.81,
+      "y": -4.81,
+      "color": "blue",
+      "size": 0.8,
+      "label": "6"
+     }
+    },
+    "links": {
+     "a>b": {
+      "from": "a",
+      "to": "b"
+     },
+     "b>c": {
+      "from": "b",
+      "to": "c"
+     },
+     "c>d": {
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "a>b",
+       "b>c",
+       "c>d"
+      ],
+      "kind": "m",
+      "rate": 0.6
+     }
+    ]
+   },
+   "code": "advanced:\n  horizontalPodAutoscalerConfig:\n    behavior:\n      scaleUp:\n        stabilizationWindowSeconds: 0\n        policies: [ { type: Percent, value: 100, periodSeconds: 15 } ]\n      scaleDown:\n        stabilizationWindowSeconds: 300\n        policies: [ { type: Percent, value: 20, periodSeconds: 60 } ]",
+   "sources": [
+    7
+   ]
+  },
+  {
+   "short": "20:00",
+   "chapter": "technique",
+   "title": "20:00, the other shift",
+   "body": [
+    "People go home. 2,000 new files wait. KEDA wakes the workers from 0 to 30, on cheap spot nodes. They use the model quota that chat does not need at night.",
+    "Same cluster, two shifts. That is one of the best reasons for AKS."
+   ],
+   "metrics": {
+    "u": "5",
+    "pod": "3",
+    "node": {
+     "value": "3 + 5 spot",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "q": {
+      "type": "cylinder",
+      "x": -3.7,
+      "y": 3.7,
+      "color": "orange",
+      "label": "2,000 files"
+     },
+     "k": {
+      "type": "gear",
+      "x": -0.74,
+      "y": 0.74,
+      "color": "orange",
+      "label": "KEDA"
+     },
+     "z": {
+      "type": "zone",
+      "x": 3.33,
+      "y": -3.33,
+      "color": "sand",
+      "label": "spot pool: 5 nodes",
+      "w": 7.0,
+      "d": 5.0
+     },
+     "zp0": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp1": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp2": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp3": {
+      "type": "hex",
+      "x": 3.33,
+      "y": -1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp4": {
+      "type": "hex",
+      "x": 4.83,
+      "y": -3.33,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp5": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp6": {
+      "type": "hex",
+      "x": 4.83,
+      "y": -1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp7": {
+      "type": "hex",
+      "x": 1.83,
+      "y": -1.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     },
+     "zp8": {
+      "type": "hex",
+      "x": 4.83,
+      "y": -4.83,
+      "size": 0.5,
+      "height": 0.4,
+      "color": "sand"
+     }
+    },
+    "links": {
+     "q>k": {
+      "from": "q",
+      "to": "k"
+     },
+     "k>z": {
+      "from": "k",
+      "to": "z"
+     }
+    },
+    "flows": [
+     {
+      "route": [
+       "q>k",
+       "k>z"
+      ],
+      "kind": "d",
+      "rate": 1.2
+     }
+    ]
+   },
+   "sources": [
+    2,
+    4
+   ]
+  },
+  {
+   "short": "Recap",
+   "chapter": "recap",
+   "title": "Four clocks",
+   "body": [
+    "Pods: seconds. Nodes: minutes. Search and database: many minutes. Model capacity: days or weeks. Plan each with its own clock.",
+    "Tell this Monday in an interview, hour by hour. Nobody forgets it."
+   ],
+   "metrics": {
+    "u": "5 to 600",
+    "pod": {
+     "value": "3 to 36",
+     "tone": "good"
+    },
+    "node": {
+     "value": "3 to 8",
+     "tone": "good"
+    }
+   },
+   "scene": {
+    "entities": {
+     "p": {
+      "type": "panel",
+      "x": 0.0,
+      "y": 0.0,
+      "title": "Scales in → plan",
+      "lines": [
+       "pods, seconds     KEDA",
+       "nodes, 3 minutes  spare space",
+       "search, longer    schedule",
+       "models, weeks     contract"
+      ]
+     }
+    },
+    "links": {},
+    "flows": []
+   },
+   "sources": [
+    2,
+    4,
+    8
+   ]
+  }
+ ],
+ "ask": [
+  {
+   "q": "What happens in your system when 10,000 users arrive at 9:00?",
+   "a": "Scheduled scaling prepared pods, nodes and a search replica at 7:45. KEDA adds chat pods on open streams and workers on waiting jobs. If nodes are full, placeholder pods give space while the autoscaler adds nodes. Then model tokens become the limit, so the gateway spills from provisioned to standard, and after that we shed load in agreed levels."
+  },
+  {
+   "q": "Why not scale on CPU?",
+   "a": "The chat pods and workers mostly wait for the network. CPU stays at 20 percent while they are full with streams. So I scale on open streams and waiting jobs."
+  },
+  {
+   "q": "Pods are pending. What do you do?",
+   "a": "See why: no CPU, taint, zone or quota. For the peak I keep warm space with low priority placeholder pods, scale earlier by schedule, and check the subscription's core quota, since the autoscaler can not go over it."
+  }
+ ],
+ "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"
+}
