@@ -17,6 +17,8 @@ Interactive guide for a senior AI engineer interview: RAG, agents, LLM gateways,
 | 4. Models and Azure | Gateway, fallback, quotas, fine-tuning, Foundry, microservices, AKS, security, cost |
 | 5. System design interview | HLD, LLD, sequence diagrams, two cases, mock interview, 4 week plan |
 
+**Read it online:** https://ai-engineer-interview-orpin.vercel.app
+
 Full list: [PLAN.md](PLAN.md)
 
 ## Open it

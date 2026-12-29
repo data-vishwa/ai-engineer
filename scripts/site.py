@@ -44,7 +44,7 @@ open('index.html','w',encoding='utf8').write(head('Senior AI Engineer Interview 
 <a class="go" href="guide/index.html">Start reading</a><a class="go w" href="practice/index.html">{len(Q)} practice questions</a></div>
 <img src="docs/light.png" width="1440" height="860" alt="A lesson with a system diagram, the explanation and code beside it"></div>{parts}
 <footer><p>Companies, sizes and timings in the examples are invented for teaching. Cloud limits and prices change, so check the official docs before a real decision.</p>
-<p><a href="https://github.com/data-vishwa/learn-aks/tree/main/ai-engineer-interview">Source code on GitHub</a></p></footer></main></body></html>''')
+<p><a href="https://github.com/data-vishwa/ai-engineer">Source code on GitHub</a></p></footer></main></body></html>''')
 pcss='''main{max-width:760px}.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}select{font:inherit;padding:9px 12px;border:2px solid #1b2559;border-radius:10px;background:var(--card);color:var(--ink);max-width:100%;min-height:46px}
 #c{background:var(--card);border:2px solid #1b2559;border-radius:14px;box-shadow:5px 5px 0 #1b2559;padding:24px;margin-bottom:24px}#c h2{margin:6px 0 16px;font-size:26px;line-height:1.3}#c small{color:var(--muted)}#a{border-top:2px solid var(--line);padding-top:14px;margin-bottom:16px;font-size:19px}#a a{color:inherit}.back{color:inherit;display:inline-block;padding:8px 0}'''
 js='''const Q=__Q__,$=i=>document.getElementById(i);let known={};try{known=JSON.parse(localStorage.getItem('aiig-known')||'{}')}catch{}
