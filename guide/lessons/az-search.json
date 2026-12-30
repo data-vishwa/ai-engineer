@@ -1,6 +1,6 @@
 {
  "title": "Azure AI Search in Depth",
- "summary": "Index, indexers or push, tiers, replicas and partitions, with numbers.",
+ "summary": "Index, tiers, replicas and partitions, sized with real limits.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -333,7 +333,7 @@
   {
    "short": "Ranker",
    "chapter": "problem",
-   "title": "The ranker has a small door",
+   "title": "The ranker has a small limit",
    "body": [
     "The semantic ranker takes 3 requests at once per search unit on S1, and 4 on S2, with a short queue. 6 units × 3 = 18 at once.",
     "We need 10 per second × 0.2 s = 2. Good. But an agent doing 8 searches for one question makes 16. So limit parallel searches, and have the RRF order as plan B."
@@ -369,7 +369,7 @@
    "chapter": "technique",
    "title": "Make vectors cheaper",
    "body": [
-    "**Scalar quantization**: int8, 4 times smaller. **Binary**: 32 times smaller. Take 3 to 4 times more candidates and **rescore** with full vectors. Also do not store vectors twice: set the field as not retrievable and not stored if you never read it back.",
+    "**Scalar quantization**: int8, 4 times smaller. **Binary**: 32 times smaller. Take 3 to 4 times more candidates and **rescore** with full vectors. Also don't store vectors twice: set the field as not retrievable and not stored if you never read it back.",
     "Test recall before and after. Always."
    ],
    "metrics": {
@@ -405,9 +405,9 @@
   {
    "short": "Scale it",
    "chapter": "tradeoff",
-   "title": "It does not autoscale like pods",
+   "title": "It doesn't autoscale like pods",
    "body": [
-    "Adding replicas takes minutes, partitions longer. So plan for the peak, or scale by a schedule: 3 replicas in the day, and never under the SLA number. There is also a serverless option now, look at its limits and price.",
+    "Adding replicas takes minutes, partitions longer. So plan for the peak, or scale by a schedule: 3 replicas in the day, and never under the SLA number. There's also a serverless option now, look at its limits and price.",
     "Upgrades of tier keep the data only in some cases. Choose well at the start."
    ],
    "metrics": {
@@ -485,8 +485,9 @@
    "chapter": "recap",
    "title": "Partitions for data, replicas for users",
    "body": [
-    "Alias in front, push for control, 2 × 3 = 6 units, watch the ranker door, compress with rescoring, scale by plan.",
-    "Next: the services with intelligence inside."
+    "Alias in front, push for control, 2 × 3 = 6 units, watch the ranker limit, compress with rescoring, scale by plan.",
+    "Next: the services with intelligence inside.",
+    "Recall under heavy filters is what I'd measure first on your data."
    ],
    "metrics": {
     "su": {
@@ -522,7 +523,7 @@
  "ask": [
   {
    "q": "Size Azure AI Search for 1 million PDFs.",
-   "a": "10 million pages, 30 million chunks. With 1,024 dimensions in int8 it is 31 GB plus graph, and S1 gives 35 GB per partition, so 2 partitions. 3 replicas for the read and write SLA. 6 search units, then I verify with a load test."
+   "a": "10 million pages, 30 million chunks. With 1,024 dimensions in int8 it's 31 GB plus graph, and S1 gives 35 GB per partition, so 2 partitions. 3 replicas for the read and write SLA. 6 search units, then I verify with a load test."
   },
   {
    "q": "How do you scale Azure AI Search in the morning peak?",

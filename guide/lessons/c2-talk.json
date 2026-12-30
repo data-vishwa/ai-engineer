@@ -1,6 +1,6 @@
 {
  "title": "The Whole Answer, Spoken",
- "summary": "Case 2 as you would say it in 45 minutes, with draw and do-not-draw at each moment.",
+ "summary": "Case 2 as I'd say it in 45 minutes, with draw and do-not-draw at each moment.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -120,8 +120,8 @@
    "chapter": "technique",
    "title": "Minutes 0 to 9",
    "body": [
-    "\"The backend is a RAG system. New are the phone and the size, so I spend more time there. Who are the users, how is their network, which phones? ... That is 10 questions a second, 30 million chunks, 8 pages a second for the first load.\"",
-    "**Do not draw** anything but numbers now."
+    "\"The backend is a RAG system. New are the phone and the size, so I spend more time there. Who are the users, how is their network, which phones? ... That's 10 questions a second, 30 million chunks, 8 pages a second for the first load.\"",
+    "**Don't draw** anything but numbers now."
    ],
    "metrics": {
     "min": "0 to 9",
@@ -163,7 +163,7 @@
    "title": "Minutes 9 to 12",
    "body": [
     "\"Five groups: phone, edge, chat, knowledge, loading. I draw one box for each, and then open them.\"",
-    "**Draw** five boxes in a line. **Do not draw** Azure names. Ask: \"Fine to start with the phone? There is the highest risk.\""
+    "**Draw** five boxes in a line. **Don't draw** Azure names. Ask: \"Fine to start with the phone? There's the highest risk.\""
    ],
    "metrics": {
     "min": "12",
@@ -495,8 +495,8 @@
    "chapter": "technique",
    "title": "Minutes 19 to 28",
    "body": [
-    "\"One million manuals are very similar. So the machine model is a filter and not a search word. If I do not know it, I ask for a photo. Then hybrid search, rerank, and the answer with page and drawing. For safety steps I show the original page.\"",
-    "**Do not explain** HNSW, only if they ask."
+    "\"One million manuals are very similar. So the machine model is a filter. If I don't know it, I ask for a photo. Then hybrid search, rerank, and the answer with page and drawing. For safety steps I show the original page.\"",
+    "**Don't explain** HNSW, only if they ask."
    ],
    "metrics": {
     "min": "28",
@@ -573,7 +573,7 @@
    "chapter": "technique",
    "title": "Minutes 28 to 34",
    "body": [
-    "\"I load 80,000 important manuals first, so users start in week one. Files in parts of 20 pages, one queue per stage, OCR only for a third of the pages. This saves most of the bill. The limit is the OCR quota, not our pods.\"",
+    "\"I load 80,000 important manuals first, so users start in week one. Files in parts of 20 pages, one queue per stage, OCR only for a third of the pages. This saves most of the bill. The limit is the OCR quota.\"",
     "**Draw** three gears with queues and the state table."
    ],
    "metrics": {
@@ -742,8 +742,8 @@
    "chapter": "technique",
    "title": "Minutes 41 to 45",
    "body": [
-    "\"In short: thin app, answers that survive a lost connection, filter by machine, load by priority. I would pilot with 200 technicians and measure repair time. My biggest doubt is OCR on old scans, so I would test 100 pages in week one.\"",
-    "Then ask: \"What is the biggest problem you have in this area today?\""
+    "\"In short: thin app, answers that survive a lost connection, filter by machine, load by priority. I'd pilot with 200 technicians and measure repair time. My biggest doubt is OCR on old scans, so I'd test 100 pages in week one.\"",
+    "Then ask: \"What's the biggest problem you have in this area today?\""
    ],
    "metrics": {
     "min": "45",
@@ -772,7 +772,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "My biggest doubt is OCR quality on old scans. I would test one hundred pages in the first week, before we commit to dates."
+    "text": "My biggest doubt is OCR quality on old scans. I'd test one hundred pages in the first week, before we commit to dates."
    },
    "sources": [
     1
@@ -784,7 +784,8 @@
    "title": "Draw late, ask early, show the hard part",
    "body": [
     "Numbers before boxes, groups before details, names at the end. One sequence diagram for the hardest moment.",
-    "The pattern works for any AI case: support bot, contract review, search for a hospital."
+    "The pattern works for any AI case: support bot, contract review, search for a hospital.",
+    "End with your doubt. It sounds risky and it works in your favour."
    ],
    "metrics": {
     "min": "45",

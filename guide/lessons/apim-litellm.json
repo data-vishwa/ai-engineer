@@ -1,6 +1,6 @@
 {
  "title": "APIM, LiteLLM and Others",
- "summary": "The main gateway products, honestly compared.",
+ "summary": "APIM, LiteLLM and the others, compared as honestly as I can.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -223,7 +223,7 @@
    "chapter": "technique",
    "title": "Model router is another thing",
    "body": [
-    "A gateway decides by **rules**: limits, health, priority. A **model router** looks at the prompt and decides which model is good enough and cheap. Foundry has one as a deployment you call like a model.",
+    "A gateway decides by **rules**: limits, health, priority. A **model router** looks at the prompt and decides which model is good enough and cheap. Foundry has one as a deployment, and you call it with the same API.",
     "They work together: gateway outside, router behind it."
    ],
    "metrics": {
@@ -412,7 +412,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would use what the company already operates, unless it can not count tokens or stream."
+    "text": "I'd use what the company already operates, unless it can't count tokens or stream."
    },
    "sources": [
     1,
@@ -425,7 +425,8 @@
    "title": "Product after need",
    "body": [
     "APIM for Azure companies, LiteLLM for many providers, model router for choosing by prompt, retries in one layer.",
-    "The model side is safe now. Next: should we change the model itself?"
+    "The model side is safe now. Next: should we change the model itself?",
+    "If I had to bet, I'd bet on what your platform team already runs."
    ],
    "metrics": {
     "fit": "by need",
@@ -505,8 +506,8 @@
    "a": "In an Azure enterprise with private network and a platform team, APIM. If we need many providers fast and can run a service ourselves, LiteLLM. I check three things: token limits, streaming without buffering, and who runs it at night."
   },
   {
-   "q": "What is the difference between a gateway and a model router?",
-   "a": "The gateway applies rules on any request: identity, quota, health, fallback. The router reads the prompt and picks a suitable model for cost and quality. They are complementary."
+   "q": "What's the difference between a gateway and a model router?",
+   "a": "The gateway applies rules on any request: identity, quota, health, fallback. The router reads the prompt and picks a suitable model for cost and quality. They're complementary."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its traffic, scores, prices and timings are made up for teaching"

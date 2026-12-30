@@ -1,6 +1,6 @@
 {
  "title": "Parsing Documents",
- "summary": "Garbage in, garbage out: getting clean text from PDF, Word, scans and slides.",
+ "summary": "Bad text in, bad answers out. How I'd get clean text from PDF, Word, scans and slides.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -88,9 +88,9 @@
   {
    "short": "PDF is ink",
    "chapter": "problem",
-   "title": "A PDF is a drawing, not a text file",
+   "title": "A PDF is closer to a drawing",
    "body": [
-    "A PDF says: put letter F at this position. It does not say \"this is a heading\" or \"this is column two\".",
+    "A PDF says: put letter F at this position. It doesn't say \"this is a heading\" or \"this is column two\".",
     "So a simple reader can mix two columns, lose table lines, and put the page footer inside a sentence. Every later step suffers."
    ],
    "metrics": {
@@ -185,7 +185,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Before choosing a parser I would look at a sample of real files, because the mix decides the design."
+    "text": "Before choosing a parser I'd look at a sample of real files, because the mix decides the design."
    },
    "sources": [
     1
@@ -230,8 +230,8 @@
    "chapter": "technique",
    "title": "Send each page to the cheapest one that works",
    "body": [
-    "Try level 1. Check quality: enough characters? Strange symbols? Table found? If bad, send this **page**, not the whole file, to level 2. Only charts go to level 3.",
-    "Cedar pays for the expensive way on 25% of pages, not on 100%."
+    "Try level 1. Check quality: enough characters? Strange symbols? Table found? If bad, send only this **page** to level 2. Only charts go to level 3.",
+    "Cedar pays for the expensive way on 25% of pages."
    ],
    "metrics": {
     "ok": {
@@ -346,7 +346,7 @@
   {
    "short": "Keep structure",
    "chapter": "technique",
-   "title": "Save Markdown, not flat text",
+   "title": "Save it as Markdown",
    "body": [
     "Keep headings, lists and tables. Markdown is a simple way. The heading path \"Home Plus > Water damage > Limits\" will help chunking, search and citations.",
     "Also keep page number and position of each part. Later you can show the user the exact place."
@@ -499,10 +499,10 @@
   {
    "short": "Failures",
    "chapter": "problem",
-   "title": "Files that do not read",
+   "title": "Files that don't read",
    "body": [
-    "Password protected, broken, empty, 2,000 pages, wrong extension. In 100,000 files you will have all of them.",
-    "Do not stop the pipeline. Put the file in a **dead-letter** list with a reason, and show the count on a dashboard. \"98.7% indexed, 1,300 waiting\" is an honest system."
+    "Password protected, broken, empty, 2,000 pages, wrong extension. In 100,000 files you'll have all of them.",
+    "Don't stop the pipeline. Put the file in a **dead-letter** list with a reason, and show the count on a dashboard. \"98.7% indexed, 1,300 waiting\" is an honest system."
    ],
    "metrics": {
     "ok": "98.7% indexed",
@@ -589,7 +589,8 @@
    "title": "The parser sets the ceiling",
    "body": [
     "Look at real files, route pages by quality, keep structure and position, keep raw output, count failures.",
-    "If text is broken here, no reranker and no big model will repair it."
+    "If text is broken here, no reranker and no big model will repair it.",
+    "I would spend more time here than feels comfortable. It pays back."
    ],
    "metrics": {
     "ok": "98.7%",
@@ -665,7 +666,7 @@
  "ask": [
   {
    "q": "How do you parse 100,000 mixed PDFs?",
-   "a": "Sample first. Then a router per page: text layer when it is clean, layout OCR for scans and tables, vision model only for figures. I store raw results, keep headings and page numbers, and send failures to a dead-letter list with a reason."
+   "a": "Sample first. Then a router per page: text layer when it's clean, layout OCR for scans and tables, vision model only for figures. I store raw results, keep headings and page numbers, and send failures to a dead-letter list with a reason."
   },
   {
    "q": "How do you know the parsing is good?",
@@ -673,7 +674,7 @@
   },
   {
    "q": "Why not send every page to a vision LLM?",
-   "a": "It works, but it is slow and costly at one million pages, and it can invent text. I use it for pages where cheaper readers fail, and I check numbers against OCR."
+   "a": "It works, but it's slow and costly at one million pages, and it can invent text. I use it for pages where cheaper readers fail, and I check numbers against OCR."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its documents, scores and timings are made up for teaching"

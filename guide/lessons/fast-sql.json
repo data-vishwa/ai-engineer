@@ -1,6 +1,6 @@
 {
  "title": "Making Text to SQL Fast",
- "summary": "From 14 seconds to 3, step by step.",
+ "summary": "From 14 seconds to 3. Half of the win has nothing to do with AI.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -116,7 +116,7 @@
   {
    "short": "Templates",
    "chapter": "technique",
-   "title": "1. Do not generate common questions",
+   "title": "1. Don't generate common questions",
    "body": [
     "Half of the questions are the same 30 shapes: \"claims by type in month X\". Save checked **query templates** with parameters. The model only picks a template and fills values, a tiny job for a small model.",
     "Faster and also always right."
@@ -263,8 +263,8 @@
    "chapter": "technique",
    "title": "3. Make the query itself fast",
    "body": [
-    "5.5 s in the database is not an AI problem. Use old friends: **indexes** on date and type, **materialized views** with daily totals, a **column store** for large scans, partitions by month.",
-    "Many candidates forget this and speak only about the model."
+    "5.5 s in the database is plain database work. Use the old methods: **indexes** on date and type, **materialized views** with daily totals, a **column store** for large scans, partitions by month.",
+    "Mention this in the interview. It's easy to forget."
    ],
    "metrics": {
     "t": {
@@ -529,7 +529,8 @@
    "title": "Four parts, four fixes",
    "body": [
     "Templates for common questions, small cached schema, a faster database, result before words, cache with rights.",
-    "Part 2 is done. The system is fast, correct and safe, but it only answers. Next it will act: agents."
+    "Part 2 is done. The system is fast, correct and safe, but it only answers. Next it will act: agents.",
+    "Templates feel like cheating. I'd use them anyway."
    ],
    "metrics": {
     "t": {
@@ -570,7 +571,7 @@
   },
   {
    "q": "The model writes SQL in 1 second but the total is 9. What now?",
-   "a": "Then it is a database problem: query plan, indexes, materialized views, column store. I also limit the date range by default, since most people want recent data."
+   "a": "Then it's a database problem: query plan, indexes, materialized views, column store. I also limit the date range by default, since most people want recent data."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its questions, scores, timings and costs are made up for teaching"

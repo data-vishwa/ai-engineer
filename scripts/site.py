@@ -24,8 +24,8 @@ h1{{font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 12px}}
 .go{{display:inline-block;background:var(--hi);color:var(--on);font:inherit;font-weight:700;padding:11px 20px;border:2px solid #1b2559;border-radius:12px;box-shadow:3px 3px 0 #1b2559;text-decoration:none;cursor:pointer;margin:0 10px 12px 0}}
 .go.w{{background:var(--card);color:var(--ink)}}.go:active{{transform:translate(2px,2px);box-shadow:none}}:focus-visible{{outline:3px solid #2f6bff;outline-offset:3px}}
 footer{{margin-top:44px;color:var(--muted);max-width:70ch}}footer a{{color:inherit;display:inline-block;padding:10px 0}}{css}</style></head><body><main>'''
-P={'1':('Foundations','How a model works, and a RAG system from empty page to cited answer.'),'2':('Production RAG','Tables, images, duplicates, permissions, latency, evaluation and SQL.'),
-'3':('Agents','Tools, MCP, runtime against framework, multi-agent, safety.'),'4':('Models and Azure','Gateways, fallback, fine-tuning, Foundry, microservices, AKS.'),'5':('Architecture in depth','Every Azure service, the LLD of nine microservices, and AKS from first cluster to 50,000 users.'),'6':('System design interview','Two full cases drawn box by box, with the words to say.')}
+P={'1':('Foundations','How a model writes, and a RAG system from an empty page to a cited answer.'),'2':('Production RAG','The part demos skip: tables, duplicates, permissions, latency, evaluation, SQL.'),
+'3':('Agents','Tools, MCP, runtime and framework, multi-agent, and how to keep it safe.'),'4':('Models and Azure','Gateways, fallback, fine-tuning, Foundry, microservices, AKS.'),'5':('Architecture in depth','Every Azure service, the LLD of nine microservices, and AKS from first cluster to 50,000 users.'),'6':('System design interview','Two full cases drawn box by box, with the words to say.')}
 parts=''
 for k,(t1,d) in P.items():
     ms=[m for m in C['modules'] if m['part']==k]
@@ -40,10 +40,10 @@ css='''.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr);gap:24px}.top img{max-width:290px;margin:0 auto}main{padding-top:calc(26px + env(safe-area-inset-top))}}'''
 desc=f'{NL} interactive lessons on RAG, agents, Azure and system design, with {len(Q)} interview questions and answers.'
 open('index.html','w',encoding='utf8').write(head('Senior AI Engineer Interview Guide',desc,'',css)+f'''<div class="top"><div><h1>Senior AI Engineer Interview Guide</h1>
-<p>Press Next, the diagram changes, one new idea appears. At the end you can draw a full system on the board and explain it.</p>
+<p>I built this for the interview where they say "let's design a chatbot" and then go quiet. Press Next, the diagram changes, and you get one new idea at a time.</p>
 <a class="go" href="guide/index.html">Start reading</a><a class="go w" href="practice/index.html">{len(Q)} practice questions</a></div>
 <picture><source media="(max-width:760px)" srcset="docs/phone.png" width="786" height="1200"><img src="docs/light.png" width="1440" height="860" alt="A lesson with a system diagram and the explanation"></picture></div>{parts}
-<footer><p>Companies, sizes and timings in the examples are invented for teaching. Cloud limits and prices change, so check the official docs before a real decision.</p>
+<footer><p>The companies, sizes and timings in the examples are invented for teaching. Cloud limits and prices change, so check the official docs before a real decision. I can't promise you'll pass. I'm fairly sure you'll be calmer at the whiteboard.</p>
 <p><a href="https://github.com/data-vishwa/ai-engineer">Source code on GitHub</a></p></footer></main></body></html>''')
 pcss='''main{max-width:760px}.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}select{font:inherit;padding:9px 12px;border:2px solid #1b2559;border-radius:10px;background:var(--card);color:var(--ink);max-width:100%;min-height:46px}
 #c{background:var(--card);border:2px solid #1b2559;border-radius:14px;box-shadow:5px 5px 0 #1b2559;padding:24px;margin-bottom:24px}#c h2{margin:6px 0 16px;font-size:26px;line-height:1.3}#c small{color:var(--muted)}#a{border-top:2px solid var(--line);padding-top:14px;margin-bottom:16px;font-size:19px}#a a{color:inherit}.back{color:inherit;display:inline-block;padding:8px 0}'''
@@ -57,7 +57,7 @@ if(!open){btn('Show answer',()=>{open=true;draw()}).focus({preventScroll:true});
 const a=el('div');a.id='a';el('p',q.a,a);const l=el('a','Read the lesson: '+q.t,a);l.href='../guide/index.html#/'+q.l+'/1';btn('I knew it',()=>{known[q.q]=1;save();next()});btn('Ask me again',()=>{delete known[q.q];save();next()},1)}
 function next(){i=(i+1)%Math.max(1,list.length);open=false;draw()}$('m').onchange=$('o').onchange=load;load();'''
 data=json.dumps(Q,ensure_ascii=False).replace('<','\\u003c')
-open('practice/index.html','w',encoding='utf8').write(head('Practice questions',f'{len(Q)} senior AI engineer interview questions with short model answers.','../',pcss)+f'''<a class="back" href="../index.html">← Home</a><h1>Practice questions</h1><p>Say your answer aloud first. Then open ours and compare.</p>
+open('practice/index.html','w',encoding='utf8').write(head('Practice questions',f'{len(Q)} senior AI engineer interview questions with short answers to compare with yours.','../',pcss)+f'''<a class="back" href="../index.html">← Home</a><h1>Practice questions</h1><p>Say your answer aloud first, then open mine and compare. Yours can be better. Mine are short on purpose.</p>
 <div class="bar"><select id="m" aria-label="Topic"></select><select id="o" aria-label="Order"><option value="mix">Mixed</option><option value="new">Only not known</option><option value="order">In guide order</option></select></div>
 <div id="c" aria-live="polite"></div><p id="n"></p></main><script>{js.replace('__Q__',data)}</script></body></html>''')
 o=['# Plan and contents','',f'{NL} lessons in {len(P)} parts. Each lesson lists what the reader can explain after it.','']

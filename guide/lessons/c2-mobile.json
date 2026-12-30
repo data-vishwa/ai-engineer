@@ -177,7 +177,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "The app is thin: no keys and no prompts inside. Anything in the app can be read by anyone, and I can not update it fast."
+    "text": "The app is thin: no keys and no prompts inside. Anything in the app can be read by anyone, and I can't update it fast."
    },
    "sources": [
     1
@@ -230,8 +230,8 @@
    "chapter": "technique",
    "title": "Login without a secret",
    "body": [
-    "A phone app can not hide a password. So: OAuth **authorization code with PKCE**, using the system browser and Entra ID. Short access token, refresh token in Keychain or Android Keystore.",
-    "Private phones: add app protection, so company files can not be copied out."
+    "A phone app can't hide a password. So: OAuth **authorization code with PKCE**, using the system browser and Entra ID. Short access token, refresh token in Keychain or Android Keystore.",
+    "Private phones: add app protection, so company files can't be copied out."
    ],
    "metrics": {
     "min": "12",
@@ -420,10 +420,10 @@
   {
    "short": "Tunnel",
    "chapter": "problem",
-   "title": "He walks in the basement",
+   "title": "He walks into the basement",
    "body": [
     "The stream stops at word 40. With a simple design the answer is lost, he asks again, and you pay two times.",
-    "This happens many times a day for field people. It is the main mobile problem in this case."
+    "This happens many times a day for field people. It's the main mobile problem in this case."
    ],
    "metrics": {
     "min": "13",
@@ -489,8 +489,8 @@
    "chapter": "technique",
    "title": "The answer lives on the server",
    "body": [
-    "Split **making** the answer from **showing** it. A worker writes tokens in Redis under the message id. The phone reads from there. Connection lost? The phone comes back with \"message 9, I have until token 40\" and gets the rest.",
-    "The question has a client id, so sending again does not create a second answer."
+    "Split **making** the answer from **showing** it. A worker writes tokens in Redis under the message id. The phone reads from there. Connection lost? The phone comes back with \"message 9, I've until token 40\" and gets the rest.",
+    "The question has a client id, so sending again doesn't create a second answer."
    ],
    "metrics": {
     "min": "15",
@@ -730,7 +730,7 @@
    "title": "The photo goes around the API",
    "body": [
     "A 5 MB photo through the chat API blocks it. So the app asks for a short-life **upload link**, makes the photo smaller, sends it directly to Blob Storage in the background, then sends only its id.",
-    "The model reads the plate: \"P-200B\". That is a perfect search filter!"
+    "The model reads the plate: \"P-200B\". That's a perfect search filter!"
    ],
    "metrics": {
     "min": "16",
@@ -976,7 +976,8 @@
    "title": "Thin, safe, resumable",
    "body": [
     "Thin app, PKCE login, answer lives on the server and can continue, photo by direct upload, push with id only, API that only adds.",
-    "You used 8 minutes for the phone. Now the big pile: one million PDFs."
+    "You used 8 minutes for the phone. Now the big pile: one million PDFs.",
+    "Resume is my favourite detail in this case. Give it the time."
    ],
    "metrics": {
     "min": "18",
@@ -1063,7 +1064,7 @@
   },
   {
    "q": "SSE, WebSocket or push for mobile?",
-   "a": "SSE while the app is open, since it is one way and simple. Push when the app is in background. WebSocket only if I need voice or both directions live."
+   "a": "SSE while the app is open, since it's one way and simple. Push when the app is in background. WebSocket only if I need voice or both directions live."
   }
  ],
  "illustrative": "A practice interview. The company, the answers and all numbers are invented. Service limits come from the linked docs"

@@ -1,6 +1,6 @@
 {
  "title": "LLD: Chat API and Answer Worker",
- "summary": "Classes, states, tables and events of the two services in the middle.",
+ "summary": "Classes, states, tables and events of the two services in the middle. The LLD I'd practise most.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -209,7 +209,7 @@
    "title": "chat-api: accept a question",
    "body": [
     "Check owner of the chat, check the user's daily budget, save the question with id 9, put a job, answer 202. All under 50 ms.",
-    "If id 9 exists already, return the same 202. This is the idempotency, and it is only a **unique key** in Cosmos."
+    "If id 9 exists already, return the same 202. That's all idempotency needs here: a **unique key** in Cosmos."
    ],
    "metrics": {
     "st": "queued",
@@ -248,8 +248,8 @@
    "chapter": "technique",
    "title": "States of one answer",
    "body": [
-    "queued, searching, writing, done. Or failed, stopped, expired. Only the worker changes the state, and each change checks the old one, so two workers can not fight.",
-    "**Expired** is important: a job which waited 60 seconds is not needed any more. The user has gone."
+    "queued, searching, writing, done. Or failed, stopped, expired. Only the worker changes the state, and each change checks the old one, so two workers can't fight.",
+    "**Expired** is important: a job which waited 60 seconds isn't needed any more. The user has gone."
    ],
    "metrics": {
     "st": {
@@ -794,9 +794,9 @@
   {
    "short": "Data",
    "chapter": "technique",
-   "title": "What is stored",
+   "title": "What's stored",
    "body": [
-    "One container `chats`, key `/chatId`. Items: `chat`, `message`. A second container `userChats`, key `/userId`, only for the list. Written by the **change feed**, so the API does not write two times.",
+    "One container `chats`, key `/chatId`. Items: `chat`, `message`. A second container `userChats`, key `/userId`, only for the list. Written by the **change feed**, so the API doesn't write two times.",
     "Each answer saves sources with document version, versions of prompt, model and index, tokens and trace."
    ],
    "metrics": {
@@ -864,7 +864,7 @@
    "chapter": "problem",
    "title": "The worker dies at word 60",
    "body": [
-    "The job lock ends after 30 seconds, another worker takes it. State is \"writing\". It can not continue the same text, so it writes a `restart` mark in Redis and begins again. The phone clears the text and shows the new one.",
+    "The job lock ends after 30 seconds, another worker takes it. State is \"writing\". It can't continue the same text, so it writes a `restart` mark in Redis and begins again. The phone clears the text and shows the new one.",
     "At a normal deploy this never happens: old workers take no new jobs and finish the open ones."
    ],
    "metrics": {
@@ -988,7 +988,8 @@
    "title": "Accept fast, think in the background",
    "body": [
     "202 in 27 ms, seven states, interfaces inside, tokens in Redis, chats in Cosmos, change feed for the list, restart mark, two signals.",
-    "This is the LLD most interviewers ask for. Learn it well. Next: the box called retrieval."
+    "This is the LLD most interviewers ask for. Learn it well. Next: the box called retrieval.",
+    "The restart in the middle of an answer still isn't pretty. I haven't seen a clean way."
    ],
    "metrics": {
     "st": {

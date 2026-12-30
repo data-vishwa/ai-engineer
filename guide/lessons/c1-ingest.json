@@ -301,7 +301,7 @@
    "title": "Duplicates and versions",
    "body": [
     "First step of the worker: hash of bytes, hash of clean text. Known? Only add the new place and its rights. Near same, by MinHash? Probably a new version: same family, old one gets status \"old\".",
-    "You expect that 20 to 30% disappears here. Say that it is a guess, the sample will tell."
+    "You expect that 20 to 30% disappears here. Say that it's a guess, the sample will tell."
    ],
    "metrics": {
     "min": "13",
@@ -698,7 +698,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Queue for live changes, DAG for backfill and reconciliation. I would not run a million small tasks inside Airflow."
+    "text": "Queue for live changes, DAG for backfill and reconciliation. I wouldn't run a million small tasks inside Airflow."
    },
    "sources": [
     1
@@ -710,7 +710,8 @@
    "title": "The offline side is done",
    "body": [
     "SharePoint, events, queue, workers with dedupe, parse router, chunk with rights, embed, index. Raw files and document table beside. Nightly check.",
-    "You used 8 minutes. Now the online line above it."
+    "You used 8 minutes. Now the online line above it.",
+    "If they stop you on duplicates, good. It means they've had the problem."
    ],
    "metrics": {
     "min": "18",

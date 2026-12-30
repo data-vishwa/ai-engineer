@@ -1,6 +1,6 @@
 {
  "title": "Tracing and Testing Agents",
- "summary": "See each step, score the path, and find the failing one.",
+ "summary": "See each step, score the path, find the one that fails.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -171,7 +171,7 @@
    "chapter": "technique",
    "title": "Test at three levels",
    "body": [
-    "**Task**: is the claim created, with right data? Check the database, not the text. **Path**: right tools, no useless steps? **Step**: for this state, is the next tool right?",
+    "**Task**: is the claim created, with right data? Look in the database. **Path**: right tools, no useless steps? **Step**: for this state, is the next tool right?",
     "Task tells you *that* it fails. Step tells you *where*."
    ],
    "metrics": {
@@ -224,7 +224,7 @@
    "title": "Group the failures",
    "body": [
     "Read 26 failed traces. Yes, by hand. 15: policy id without POL-. 7: customer not found, then it invented one. 4: timeout.",
-    "Three fixes, not a new model. Reading traces is the most useful hour of the week."
+    "Three small fixes, same model. Reading traces is the most useful hour of the week."
    ],
    "metrics": {
     "task": "74%, reasons known",
@@ -366,7 +366,8 @@
    "title": "Part 3 is complete",
    "body": [
     "Spans with cost, tests on task, path and step, read failures, repeat runs, mask data.",
-    "You can now explain agents from loop to safety. Next: put all of this on a real platform with gateways, fallback, fine-tuning and Azure."
+    "You can now explain agents from loop to safety. Next: put all of this on a real platform with gateways, fallback, fine-tuning and Azure.",
+    "One hour with failed traces teaches more than a week of prompt changes. That's my view, try it."
    ],
    "metrics": {
     "task": "93%",

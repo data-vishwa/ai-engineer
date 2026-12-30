@@ -1,6 +1,6 @@
 {
  "title": "Stores and Their Limits",
- "summary": "Cosmos DB, PostgreSQL, Redis and Blob: what goes where, and the math for 50,000 users.",
+ "summary": "Cosmos DB, PostgreSQL, Redis and Blob: what goes where, with the math for 50,000 users.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -146,7 +146,7 @@
    "title": "Cosmos DB: count request units",
    "body": [
     "A **request unit** is the price of an operation. Reading 1 KB by id is 1 RU. Writing 1 KB is around 5 to 7.",
-    "One question: read the last messages about 6 RU, write two messages about 15. So about 21 RU. At 10 questions a second: 210 RU per second. Tiny! Cosmos is not our problem."
+    "One question: read the last messages about 6 RU, write two messages about 15. So about 21 RU. At 10 questions a second: 210 RU per second. Tiny! Cosmos isn't our problem."
    ],
    "metrics": {
     "ru": {
@@ -290,7 +290,7 @@
    "title": "PostgreSQL: the source of truth",
    "body": [
     "Documents, versions, owners, permissions, states, jobs. You need relations, transactions and free questions. Flexible Server with zone-redundant standby and read replicas.",
-    "The trap on AKS: 200 pods × 10 connections = 2,000. Postgres does not like it. Use the built-in **PgBouncer** pool."
+    "The trap on AKS: 200 pods × 10 connections = 2,000. Postgres doesn't like it. Use the built-in **PgBouncer** pool."
    ],
    "metrics": {
     "ru": "limit per key",
@@ -542,7 +542,8 @@
    "title": "Question decides, math confirms",
    "body": [
     "Cosmos for chats with a good key, Postgres for truth with pooling, Redis for short things, Blob for files with lifecycle.",
-    "The fifth store is special, it is the heart of RAG: the search index."
+    "The fifth store is special, the search index.",
+    "With a small team I might start with PostgreSQL alone. The numbers allow it."
    ],
    "metrics": {
     "ru": "210",

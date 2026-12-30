@@ -4,14 +4,14 @@
 
 ## Part 1. How Models Work
 
-- **Tokens and Sampling** (beginner, 8 steps). How a model really writes: one token at a time, picked from a list of chances. Most odd behaviour starts here.
+- **Tokens and Sampling** (beginner, 8 steps). A model writes one token at a time and picks each one from a list of chances. In my view, most of its odd behaviour starts right there.
   - What a token is, and why it matters for cost
   - How an answer is written
   - What temperature and top-p do
   - Why the same prompt can give different answers
   - How to get machine-readable answers
   - The real reason for hallucination
-- **What Happens During Inference** (intermediate, 8 steps). Prefill, decode, KV cache and batching. This is the base for every latency question.
+- **What Happens During Inference** (intermediate, 8 steps). Two waits, two sets of fixes. I'd learn this before any latency question.
   - TTFT and TPOT
   - What prefill does
   - What decode does
@@ -19,14 +19,14 @@
   - What limits users per GPU
   - Why batching raises throughput
   - Which trick fixes which number
-- **Context Engineering** (intermediate, 7 steps). Decide what goes in the window, in which order, and what stays out.
+- **Context Engineering** (intermediate, 7 steps). What goes in the window, in which order, and what stays out. I'd treat it as a budget.
   - What fills the window
   - Why more context can be worse
   - A prompt layout you can defend
   - Why order changes cost and speed
   - How to handle long conversations
   - The risk of summaries
-- **Embeddings and Vector Search** (intermediate, 9 steps). Turn meaning into numbers, then find near neighbours fast.
+- **Embeddings and Vector Search** (intermediate, 9 steps). Meaning as numbers, and finding near neighbours fast. The math is simple. The memory bill is the surprise.
   - What an embedding is
   - How similarity is measured
   - Why approximate search exists
@@ -34,7 +34,7 @@
   - The HNSW knobs
   - How to calculate vector memory
   - How to change the embedding model
-- **Choosing a Model** (intermediate, 8 steps). A method for picking a model that you can defend, with no brand fight.
+- **Choosing a Model** (intermediate, 8 steps). How I'd pick a model and defend the choice, without a fight about brands.
   - Filter by hard needs first
   - Why you need your own test set
   - How to make the decision
@@ -44,20 +44,20 @@
 
 ## Part 1. RAG Core
 
-- **Why RAG?** (beginner, 7 steps). What problem RAG solves, and when you should not use it.
+- **Why RAG?** (beginner, 7 steps). What RAG solves, and the cases where I wouldn't use it.
   - What the three letters do
   - Why companies choose RAG
   - When not to use RAG
   - The two failure places
   - The real work behind RAG
-- **The Two Pipelines** (beginner, 7 steps). Offline ingestion and online answering: the first picture to draw in any RAG interview.
+- **The Two Pipelines** (beginner, 7 steps). Two paths that meet at the index. This is the first picture I'd draw in any RAG interview.
   - The first line of your diagram
   - The six ingestion boxes
   - The six query boxes
   - Why the split is useful
   - What a DAG is and when to use it
   - Queue versus DAG
-- **Parsing Documents** (intermediate, 8 steps). Garbage in, garbage out: getting clean text from PDF, Word, scans and slides.
+- **Parsing Documents** (intermediate, 8 steps). Bad text in, bad answers out. How I'd get clean text from PDF, Word, scans and slides.
   - Why PDFs are hard
   - Start with a sample
   - Three parser levels
@@ -65,7 +65,7 @@
   - Why structure matters
   - Clean without losing
   - How to treat bad files
-- **Chunking Strategies** (intermediate, 8 steps). How to cut documents: seven ways, their price, and how to choose with a test.
+- **Chunking Strategies** (intermediate, 8 steps). Seven ways to cut a document, what each costs, and a test to choose between them.
   - Why chunking is needed
   - Fixed size and its weakness
   - Structure-aware chunking
@@ -73,27 +73,27 @@
   - Parent and child chunks
   - Chunk by document type
   - How to choose with numbers
-- **Giving Chunks Context** (intermediate, 7 steps). A chunk that says "the limit is 5,000" is useless. Add title, metadata and context.
+- **Giving Chunks Context** (intermediate, 7 steps). A chunk that says "the limit is 5,000" is useless alone. Start with the free fixes.
   - Why chunks lose meaning
   - The free improvement
   - Metadata you should keep
   - How contextual retrieval works
   - Where to spend the money
   - Hypothetical questions
-- **Keyword Search and BM25** (intermediate, 7 steps). The old method that still wins on codes, names and exact words.
+- **Keyword Search and BM25** (intermediate, 7 steps). The old method that still wins on codes, names and exact words. I'd build it first.
   - Where vectors fail
   - How keyword search is fast
   - The three ideas in BM25
   - Why analyzers matter
   - Strengths side by side
   - Why keyword search is your baseline
-- **Hybrid Search and RRF** (intermediate, 7 steps). Run both searches at the same time and join the two lists fairly.
+- **Hybrid Search and RRF** (intermediate, 7 steps). Run both searches together and join the two lists by position. Simple, and hard to beat as a first version.
   - Why scores do not add
   - How RRF works, with numbers
   - Hybrid in Azure AI Search
   - Pre-filter and post-filter
   - When to weight
-- **Reranking and Top-k** (intermediate, 8 steps). Search wide, then let a stronger model choose the best few.
+- **Reranking and Top-k** (intermediate, 8 steps). Search wide, then let a stronger model pick the best few. One of the best returns for the effort, I think.
   - The problem reranking solves
   - Why a reranker is more exact
   - Where the reranker sits
@@ -101,7 +101,7 @@
   - Use a minimum score
   - What MMR is for
   - The cost, and the plan B
-- **Grounded Answers** (intermediate, 7 steps). Prompt, citations and the right to say "I don't know".
+- **Grounded Answers** (intermediate, 7 steps). A strict prompt, checked citations, and the right to say "I don't know".
   - Four rules for the prompt
   - Verify citations in code
   - Test the refusals
@@ -110,14 +110,14 @@
 
 ## Part 2. Hard Documents
 
-- **Tables in RAG** (intermediate, 7 steps). Why tables break, and four ways to make their numbers findable and right.
+- **Tables in RAG** (intermediate, 7 steps). Why tables break, and four ways to keep the right number in the right column.
   - Why tables fail in RAG
   - Detect and join tables
   - Summary for search, table for the model
   - Rows as facts
   - When a table belongs in SQL
   - How to test tables
-- **Images in RAG** (intermediate, 8 steps). Charts, drawings and photos: make them findable, and keep the bill small.
+- **Images in RAG** (intermediate, 8 steps). Charts, drawings and photos: make them findable without a painful bill.
   - Why images are lost
   - Filter before you pay
   - Describe images as text
@@ -125,7 +125,7 @@
   - Page image retrieval
   - How to choose
   - Return images safely
-- **Duplicate Documents** (intermediate, 8 steps). Same file, almost same file, old version. Three different problems with three fixes.
+- **Duplicate Documents** (intermediate, 8 steps). Same file, almost the same file, old version. Three problems, three fixes.
   - Why duplicates hurt answers
   - Hash for exact copies
   - Hash on normalised text
@@ -133,7 +133,7 @@
   - Copy versus version
   - Deduplicate results
   - The winner rule
-- **Updates, Deletes and Refresh** (advanced, 8 steps). Keep the index true while documents change every day.
+- **Updates, Deletes and Refresh** (advanced, 8 steps). Documents change every day. How I'd keep the index true, deletes included.
   - Why freshness is hard
   - Three ways to detect change
   - What idempotent ingestion means
@@ -141,7 +141,7 @@
   - Deleting everywhere
   - Zero downtime re-index
   - Agree on freshness per type
-- **Permissions** (advanced, 8 steps). A user must never get an answer from a document they cannot open.
+- **Permissions** (advanced, 8 steps). Nobody should get an answer from a document they can't open. I'd design this before the first demo.
   - How RAG leaks data
   - Where security belongs
   - Store rights on chunks
@@ -149,7 +149,7 @@
   - Built-in ACL versus own filter
   - Stale permissions
   - Leaks through cache and logs
-- **Millions of Documents** (advanced, 9 steps). What breaks when 1,000 files become 1 million, and how to load them.
+- **Millions of Documents** (advanced, 9 steps). What breaks when 1,000 files become 1 million, and how to load them without losing a night's sleep.
   - Why scripts do not scale
   - Throughput calculation
   - Decouple the steps
@@ -161,7 +161,7 @@
 
 ## Part 2. Fast and Correct
 
-- **Understanding the Question** (intermediate, 8 steps). Rewrite, split, expand or route the question before you search.
+- **Understanding the Question** (intermediate, 8 steps). Rewrite, split, filter or route the question before you search. And know when to do nothing.
   - Why raw questions fail
   - Rewrite with chat history
   - Decompose complex questions
@@ -169,7 +169,7 @@
   - Self-query filters
   - Route by intent
   - Keep only what helps
-- **The Latency Budget** (advanced, 9 steps). Where 8 seconds go, and how to bring the first word under 1.5 seconds.
+- **The Latency Budget** (advanced, 9 steps). Where 8 seconds go, and how I'd bring the first word under 1.5.
   - Start from measurement
   - Read a RAG trace
   - What streaming changes
@@ -178,7 +178,7 @@
   - Shorter input and output
   - Timeouts with a plan B
   - Speed against quality
-- **Four Kinds of Cache** (advanced, 8 steps). Exact, semantic, retrieval and prompt cache: what each saves, and how each can hurt.
+- **Four Kinds of Cache** (advanced, 8 steps). Four caches: what each saves, and the way each one can hurt you.
   - Exact cache and its key
   - How semantic cache works
   - When semantic cache is wrong
@@ -194,14 +194,14 @@
   - Evaluation as a release gate
   - The feedback loop
   - Read scores honestly
-- **Debugging a Wrong Answer** (advanced, 8 steps). A fixed path from complaint to cause, in ten minutes.
+- **Debugging a Wrong Answer** (advanced, 8 steps). A fixed path from complaint to cause. Ten minutes, if the trace is there.
   - What a trace must have
   - The first split
   - Ranking or finding?
   - Index, filter or text?
   - From one bug to a class of bugs
   - Causes on the model side
-- **Text to SQL** (advanced, 9 steps). Questions about numbers: from words to a safe query.
+- **Text to SQL** (advanced, 9 steps). Questions about numbers: from words to a query you'd dare to run.
   - Schema linking
   - Why a semantic layer wins
   - Few-shot with real pairs
@@ -209,7 +209,7 @@
   - The self-repair loop
   - Row-level security
   - Explain the result
-- **Making Text to SQL Fast** (advanced, 8 steps). From 14 seconds to 3, step by step.
+- **Making Text to SQL Fast** (advanced, 8 steps). From 14 seconds to 3. Half of the win has nothing to do with AI.
   - Where the time goes
   - Verified query templates
   - Smaller schema prompt
@@ -220,13 +220,13 @@
 
 ## Part 3. Agents
 
-- **What Is an Agent?** (beginner, 7 steps). Model plus tools plus a loop, and when you should not build one.
+- **What Is an Agent?** (beginner, 7 steps). Model, tools and a loop. Also the cases where I'd refuse to build one.
   - A clear definition of agent
   - How a run looks
   - The complexity scale
   - Why long agents fail
   - When a workflow is better
-- **Tools** (intermediate, 8 steps). How a model calls your code, and how to design tools it will not misuse.
+- **Tools** (intermediate, 8 steps). How a model calls your code, and how to write tools it won't misuse.
   - What a tool call really is
   - Write a good tool definition
   - What to do with many tools
@@ -234,14 +234,14 @@
   - Identity in tool calls
   - Idempotent write tools
   - Approval by risk
-- **The Loop, in Code** (intermediate, 8 steps). Build an agent without any framework, then add the limits it needs.
+- **The Loop, in Code** (intermediate, 8 steps). Build an agent without a framework once. Then add the brakes.
   - The basic loop
   - Why loops need limits
   - The four limits
   - Checkpoints
   - Trim old results
   - By hand or framework
-- **MCP** (intermediate, 8 steps). One plug for tools, so you do not write the same connector ten times.
+- **MCP** (intermediate, 8 steps). One protocol, so you stop writing the same connector again and again.
   - The problem MCP solves
   - Host, client and server
   - The three server features
@@ -249,20 +249,20 @@
   - MCP security risks
   - Run MCP in a company
   - When MCP is not needed
-- **Memory and State** (intermediate, 7 steps). What an agent remembers, where it is stored, and when it must forget.
+- **Memory and State** (intermediate, 7 steps). What an agent remembers, where it's stored, and when it must forget.
   - Models have no memory
   - Kinds of memory
   - Stateless API with a session store
   - How to build long-term memory
   - Memory poisoning
   - Retention and deletion
-- **Runtime, Framework, Harness** (intermediate, 7 steps). Clear words for confusing jargon, with real product names.
+- **Runtime, Framework, Harness** (intermediate, 7 steps). Four words that get mixed in every meeting. Here is how I keep them apart.
   - What an agent framework is
   - What an agent runtime is
   - What a harness is
   - What hosted agents give you
   - Managed runtime versus AKS
-- **Multi-Agent Architecture** (advanced, 8 steps). Five patterns, when each fits, and why one agent is often better.
+- **Multi-Agent Architecture** (advanced, 8 steps). Five patterns, when each fits, and why I start with one agent.
   - Signs that one agent is too much
   - When to split
   - Router versus handoff
@@ -270,14 +270,14 @@
   - Orchestrator and workers
   - Maker and checker
   - The price of many agents
-- **Agentic RAG** (advanced, 7 steps). Let the agent check its own search, and search again.
+- **Agentic RAG** (advanced, 7 steps). Let the agent check its own search and try again. For hard questions only.
   - Where plain RAG stops
   - Retrieval as a tool
   - Grade, rewrite, search again
   - Agent over several sources
   - Agentic retrieval in Azure
   - Route by difficulty
-- **Agent Safety** (advanced, 8 steps). Prompt injection, dangerous actions and the walls that really hold.
+- **Agent Safety** (advanced, 8 steps). Prompt injection, dangerous actions, and the controls that still hold when the model is fooled.
   - What indirect injection is
   - Design for failure
   - Break the dangerous mix
@@ -285,7 +285,7 @@
   - Good approval screens
   - Check the output
   - Red team in the pipeline
-- **Tracing and Testing Agents** (advanced, 7 steps). See each step, score the path, and find the failing one.
+- **Tracing and Testing Agents** (advanced, 7 steps). See each step, score the path, find the one that fails.
   - Trace, span and what to save
   - Task, path and step tests
   - Error analysis
@@ -301,7 +301,7 @@
   - Token limits in a policy
   - A common API and its limit
   - Gateway risks
-- **Fallback, Retry, Circuit Breaker** (advanced, 9 steps). Keep answering when a model is slow, full or down.
+- **Fallback, Retry, Circuit Breaker** (advanced, 9 steps). How to keep answering when a model is slow, full or down.
   - How retries make it worse
   - Which errors to retry
   - Backoff, jitter, deadline
@@ -310,7 +310,7 @@
   - Test the fallback
   - Failures during streaming
   - Graceful degradation
-- **Quotas, Tokens and PTU** (advanced, 8 steps). Calculate capacity, and choose between pay-per-token and reserved.
+- **Quotas, Tokens and PTU** (advanced, 8 steps). Do the capacity math in tokens, then choose pay-per-token, reserved, or a mix.
   - From users to TPM
   - Standard versus PTU
   - Base on PTU, peak on standard
@@ -318,20 +318,20 @@
   - Reduce tokens first
   - Protect live traffic
   - PTU traps and the right order
-- **APIM, LiteLLM and Others** (intermediate, 7 steps). The main gateway products, honestly compared.
+- **APIM, LiteLLM and Others** (intermediate, 7 steps). APIM, LiteLLM and the others, compared as honestly as I can.
   - What APIM gives
   - What LiteLLM gives
   - Gateway versus model router
   - Two layers and the retry trap
   - Choose with reasons
-- **Should You Fine-Tune?** (intermediate, 7 steps). Most teams ask too early. A clear decision path.
+- **Should You Fine-Tune?** (intermediate, 7 steps). Fine-tuning is asked for early and needed late. The path I'd follow before saying yes.
   - What fine-tuning does not do
   - Fine-tuning versus RAG
   - The order of attempts
   - The four green signs
   - The real cost
   - The five questions
-- **Types of Fine-Tuning** (advanced, 8 steps). SFT, DPO, RFT, distillation, LoRA, QLoRA: what is what.
+- **Types of Fine-Tuning** (advanced, 8 steps). SFT, DPO, RFT, distillation, LoRA, QLoRA. Two simple questions sort them all.
   - The two axes
   - SFT
   - DPO
@@ -339,7 +339,7 @@
   - Distillation
   - How LoRA saves memory
   - QLoRA and memory math
-- **A Fine-Tuning Project** (advanced, 9 steps). From mailbox to production: data, training, test, release, repeat.
+- **A Fine-Tuning Project** (advanced, 9 steps). From mailbox to production: mostly data work, a little training, then years of care.
   - Prepare the data
   - Avoid data leakage
   - Handle rare classes
@@ -347,7 +347,7 @@
   - A fair comparison
   - Shadow and gradual release
   - Drift and retraining
-- **Serving Your Own Model** (advanced, 7 steps). vLLM on GPUs: size it, scale it, and know when it is worth it.
+- **Serving Your Own Model** (advanced, 7 steps). Your own model on GPUs: does it fit, how many users, and is it worth it?
   - GPU memory math
   - Why use a serving engine
   - GPU cold start
@@ -356,7 +356,7 @@
 
 ## Part 4. Azure Platform
 
-- **Microsoft Foundry** (intermediate, 8 steps). What is inside Foundry, and which part you use for what.
+- **Microsoft Foundry** (intermediate, 8 steps). What's inside Foundry, and which part I'd use for what.
   - The rooms in Foundry
   - Resource versus project
   - Deployment types
@@ -364,7 +364,7 @@
   - Search and Foundry IQ
   - Quality tools and their limit
   - How much platform to take
-- **The Azure Component Map** (intermediate, 8 steps). For each box in your drawing: which Azure service, and why this one.
+- **The Azure Component Map** (intermediate, 8 steps). For each box on the board: the Azure service, one alternative, and the reason.
   - Logical first, product second
   - Front Door, App Gateway, APIM
   - Choose the compute
@@ -372,7 +372,7 @@
   - Which store for what
   - Document services
   - Cross-cutting services
-- **Microservices for AI Apps** (advanced, 8 steps). Where to cut, how services talk, and the code of one service.
+- **Microservices for AI Apps** (advanced, 8 steps). Where to cut, how services talk, and what one of them looks like inside.
   - Start small, cut with reason
   - Good service boundaries
   - Data ownership
@@ -380,14 +380,14 @@
   - Clean code for an AI service
   - The outbox pattern
   - What each service must have
-- **AKS for an AI App** (advanced, 8 steps). Node pools, scaling and safety for chat, workers and GPUs.
+- **AKS for an AI App** (advanced, 8 steps). Node pools, scaling and safe restarts for chat, workers and GPUs.
   - Node pools for an AI app
   - Scale chat on concurrency
   - KEDA for ingestion
   - Graceful shutdown for streaming
   - Reliability settings
   - The operating cost of AKS
-- **Shipping Safely** (advanced, 8 steps). A pipeline for code, prompts, models and indexes, with a way back.
+- **Shipping Safely** (advanced, 8 steps). A pipeline for code, prompts, models and indexes. With a way back for each.
   - What must be versioned
   - Prompt versioning
   - CI/CD for an LLM app
@@ -395,7 +395,7 @@
   - Canary release
   - Rollback with data changes
   - Match tests to risk
-- **Network, Identity, Secrets** (advanced, 8 steps). Close the doors: private network, no passwords, small rights.
+- **Network, Identity, Secrets** (advanced, 8 steps). Private network, no passwords, small rights. Start early, because it's slow to add later.
   - Why security comes early
   - Private network design
   - Passwordless access
@@ -403,7 +403,7 @@
   - Egress control
   - Privacy questions
   - Match security to stage
-- **Monitoring and Cost** (advanced, 8 steps). The numbers on the wall, the alerts, and the bill per answer.
+- **Monitoring and Cost** (advanced, 8 steps). The numbers on the wall, the few alerts that matter, and the bill per answer.
   - Why normal monitoring is not enough
   - The four groups
   - SLO and error budget
@@ -414,14 +414,14 @@
 
 ## Part 5. Azure Services in Detail
 
-- **The Front Door Layer** (intermediate, 7 steps). Front Door, WAF, DNS and Application Gateway: what stands between a phone and your code.
+- **The Front Door Layer** (intermediate, 7 steps). Front Door, WAF, DNS and Application Gateway: everything between a phone and your code.
   - What the edge layer solves
   - What Front Door does
   - WAF for an AI chat
   - Edge timeouts and AI answers
   - Protect the origin
   - Choose the entry service
-- **API Management in Depth** (advanced, 8 steps). Products, policies, backends and tiers, for normal APIs and for models.
+- **API Management in Depth** (advanced, 8 steps). Policies, backends and tiers, for normal APIs and for models.
   - APIM at two places
   - The vocabulary
   - Where policies run
@@ -429,13 +429,13 @@
   - Backend pools and breakers
   - Pick an APIM tier
   - APIM as code
-- **Where Code Runs** (intermediate, 7 steps). AKS, Container Apps, Functions, jobs and GPUs: pick with reasons, per part of the app.
+- **Where Code Runs** (intermediate, 7 steps). AKS, Container Apps, Functions, GPUs. I pick by the team first, then by the tech.
   - AKS Automatic and Standard
   - When Container Apps wins
   - Good and bad use of Functions
   - Choose the GPU way
   - Reason a final choice
-- **Queues and Events** (advanced, 8 steps). Event Grid, Service Bus and Event Hubs, with the settings that matter.
+- **Queues and Events** (advanced, 8 steps). Event Grid, Service Bus and Event Hubs, with the settings I'd check first.
   - Three messaging services
   - Lock, complete, dead letter
   - Publish and subscribe
@@ -443,7 +443,7 @@
   - The claim check pattern
   - Service Bus tiers
   - Queue monitoring
-- **Stores and Their Limits** (advanced, 8 steps). Cosmos DB, PostgreSQL, Redis and Blob: what goes where, and the math for 50,000 users.
+- **Stores and Their Limits** (advanced, 8 steps). Cosmos DB, PostgreSQL, Redis and Blob: what goes where, with the math for 50,000 users.
   - Which data goes where
   - RU estimation
   - Autoscale and retention
@@ -451,7 +451,7 @@
   - Connections from many pods
   - Use Redis safely
   - Blob lifecycle
-- **Azure AI Search in Depth** (advanced, 8 steps). Index, indexers or push, tiers, replicas and partitions, with numbers.
+- **Azure AI Search in Depth** (advanced, 8 steps). Index, tiers, replicas and partitions, sized with real limits.
   - Service, index, alias
   - Pull versus push
   - Size partitions
@@ -459,14 +459,14 @@
   - Semantic ranker capacity
   - Vector compression
   - Scale search by plan
-- **The AI Services** (intermediate, 7 steps). Foundry models, Document Intelligence, Content Safety, Speech and more: which one for which job.
+- **The AI Services** (intermediate, 7 steps). Models, document reading, safety, speech: which service for which job.
   - The AI services family
   - Separate model deployments
   - Pick a Document Intelligence model
   - Content Safety in the flow
   - Add voice the safe way
   - Track quotas early
-- **Services for a Mobile App** (advanced, 8 steps). Everything a native AI app needs in Azure that a web app does not.
+- **Services for a Mobile App** (advanced, 8 steps). What a native AI app needs in Azure that a web app doesn't.
   - The mobile ring
   - Workforce or customer identity
   - Stop fake clients
@@ -474,7 +474,7 @@
   - Secure direct upload
   - Feature flags for mobile
   - End to end tracing
-- **Identity From Phone to Database** (advanced, 7 steps). One user token, exchanged step by step, and services without passwords.
+- **Identity From Phone to Database** (advanced, 7 steps). One user token, exchanged step by step, and services that hold no passwords.
   - Two identities per call
   - Validate a token right
   - On-behalf-of flow
@@ -488,7 +488,7 @@
   - Private DNS, the usual suspect
   - Egress control
   - Private cluster trade-off
-- **Watch, Protect, Pay** (intermediate, 7 steps). Monitor, Application Insights, Defender, Policy and cost, set up from day one.
+- **Watch, Protect, Pay** (intermediate, 7 steps). Monitor, Application Insights, Defender, Policy and cost, from day one.
   - The three signals on Azure
   - What a trace contains
   - Control log cost
@@ -498,7 +498,7 @@
 
 ## Part 5. HLD and LLD by Microservice
 
-- **Enterprise HLD, Layer by Layer** (advanced, 8 steps). The complete high level design in six layers, with 22 boxes that you can still explain.
+- **Enterprise HLD, Layer by Layer** (advanced, 8 steps). The full high level design in six layers. 22 boxes, and you can still explain each one.
   - The six layers
   - Draw clients and edge
   - Draw the app services
@@ -506,7 +506,7 @@
   - Draw the knowledge layer
   - Draw the platform strip
   - Present the full HLD
-- **The Service Map** (advanced, 8 steps). Nine microservices: what each owns, its data, its Azure parts and its scaling signal.
+- **The Service Map** (advanced, 8 steps). Nine microservices: what each one owns, its data, its Azure parts, its scaling signal.
   - The service card
   - Cards for online services
   - Cards for knowledge services
@@ -514,14 +514,14 @@
   - Draw the call map
   - Match services to teams
   - A common service template
-- **LLD: Mobile BFF** (advanced, 7 steps). The small service made only for phones: endpoints, limits, and what it must not do.
+- **LLD: Mobile BFF** (advanced, 7 steps). A small service made for phones: endpoints, limits, and what it must not do.
   - Why a BFF exists
   - What the BFF does
   - BFF endpoints
   - The send and stream sequence
   - Keep the BFF thin
   - Deploy settings for the BFF
-- **LLD: Chat API and Answer Worker** (advanced, 9 steps). Classes, states, tables and events of the two services in the middle.
+- **LLD: Chat API and Answer Worker** (advanced, 9 steps). Classes, states, tables and events of the two services in the middle. The LLD I'd practise most.
   - Why two services
   - The accept path
   - The answer state machine
@@ -530,7 +530,7 @@
   - Cosmos containers
   - Recovery of a broken answer
   - Scaling both services
-- **LLD: Retrieval Service** (advanced, 8 steps). The API contract, the steps, the index schema and the settings of search.
+- **LLD: Retrieval Service** (advanced, 8 steps). The contract, the steps, the index schema and the settings of search.
   - The retrieval contract
   - The step pipeline
   - Index schema decisions
@@ -538,7 +538,7 @@
   - Degraded modes
   - Caches inside retrieval
   - Quality gate of retrieval
-- **LLD: Document Service** (advanced, 8 steps). The boss of truth: metadata, versions, rights, deletes and the outbox.
+- **LLD: Document Service** (advanced, 8 steps). One owner for metadata, versions, rights and deletes, with the outbox in detail.
   - What the document service owns
   - Document API
   - Outbox in detail
@@ -546,7 +546,7 @@
   - Verified deletion
   - Reconciliation job
   - Deploy settings for documents
-- **LLD: Ingestion Workers** (advanced, 8 steps). Four small workers, their messages, their limits, and their scaling.
+- **LLD: Ingestion Workers** (advanced, 8 steps). Four small workers, their messages, their limits and their scaling.
   - Four workers, one image
   - Design the message
   - Fan-out and fan-in
@@ -554,14 +554,14 @@
   - Inside the embed worker
   - Switch versions cleanly
   - Separate live and bulk lanes
-- **LLD: Tools Service** (advanced, 7 steps). How the agent acts in other systems: registry, checks, approval, audit.
+- **LLD: Tools Service** (advanced, 7 steps). How an agent acts in other systems: registry, checks, approval, audit.
   - Why a tools service
   - Tool registry record
   - The checks in order
   - Durable approval flow
   - Protect legacy systems
   - Audit for agent actions
-- **LLD: Notify and Feedback** (intermediate, 7 steps). The two quiet services: push messages, and the loop that makes answers better.
+- **LLD: Notify and Feedback** (intermediate, 7 steps). Two quiet services: push messages, and the loop that makes answers better each week.
   - Event driven notifications
   - Notification rules
   - Collect useful signals
@@ -579,14 +579,14 @@
 
 ## Part 5. Deploy and Scale on AKS
 
-- **Environments and Landing Zone** (intermediate, 7 steps). Before the first pod: subscriptions, environments, and everything as code.
+- **Environments and Landing Zone** (intermediate, 7 steps). What comes before the first pod: subscriptions, environments, everything as code.
   - Why infrastructure as code comes first
   - Split of ownership
   - Dev, test, prod
   - Structure of the infrastructure code
   - Order of building
   - Detect configuration drift
-- **Build the Cluster** (advanced, 7 steps). From an empty subnet to a production AKS cluster: every important setting with its reason.
+- **Build the Cluster** (advanced, 7 steps). From an empty subnet to a production cluster, with the reason behind each setting.
   - Decisions you can not undo
   - Design node pools
   - Node math with zone loss
@@ -609,7 +609,7 @@
   - Streaming through all hops
   - Rebalance long connections
   - Graceful termination in detail
-- **When the Users Come** (advanced, 9 steps). One Monday, hour by hour: from 100 users to 12,000, and what scales at each moment.
+- **When the Users Come** (advanced, 9 steps). One Monday, hour by hour. Users go from almost none to 600 questions a minute, and you see what scales when.
   - The minimum and its reason
   - Scheduled scaling
   - Reactive pod scaling
@@ -618,7 +618,7 @@
   - Load shedding levels
   - Scale down behaviour
   - Use the night for loading
-- **How Each Azure Service Scales** (advanced, 9 steps). Edge, gateway, pods, search, databases, models: the knob, the speed and the limit of each.
+- **How Each Azure Service Scales** (advanced, 9 steps). Edge, gateway, pods, search, databases, models: what to turn, how fast it reacts, where it ends.
   - Four questions per layer
   - Scale the edge
   - Scale compute and its quota
@@ -627,14 +627,14 @@
   - Scale search
   - Scale model capacity
   - Build a capacity sheet
-- **Prove It With a Load Test** (advanced, 7 steps). A test that feels like real users, how to read it, and what to fix first.
+- **Prove It With a Load Test** (advanced, 7 steps). A load test that behaves like real users, how to read it, and what to fix first.
   - Why test above the peak
   - Realistic load
   - Control the cost of tests
   - Four kinds of load test
   - Find bottlenecks one by one
   - Automated performance gates
-- **When a Zone or Region Fails** (advanced, 8 steps). Zones, second region, backups: what each protects from, and its price.
+- **When a Zone or Region Fails** (advanced, 8 steps). Zones, a second region, backups: what each one protects from, and what it costs.
   - RTO and RPO with a price
   - Survive a zone failure
   - Active-passive design
@@ -645,14 +645,14 @@
 
 ## Part 6. Interview Skills
 
-- **The 45 Minute Plan** (intermediate, 8 steps). What to do in each part of the interview, so you never get lost.
+- **The 45 Minute Plan** (intermediate, 8 steps). What to do in each part of the 45 minutes, so you don't get lost.
   - What interviewers look for
   - The five blocks
   - How to use the board
   - Talk about every box
   - How to say I don't know
   - Handle push-back
-- **Questions You Must Ask** (intermediate, 8 steps). Twelve questions in four groups, and what each answer changes.
+- **Questions You Must Ask** (intermediate, 8 steps). Twelve questions in four groups, and what each answer changes in the design.
   - Good questions move boxes
   - User questions
   - Data questions
@@ -668,7 +668,7 @@
   - From documents to storage
   - Size the ingestion
   - Give ranges
-- **High Level Design** (intermediate, 8 steps). The one picture which everybody understands: 8 to 10 boxes, in the right order.
+- **High Level Design** (intermediate, 8 steps). One picture everybody understands: 8 to 10 boxes, in the right order.
   - What belongs in an HLD
   - Start with the happy path
   - Add retrieval
@@ -684,14 +684,14 @@
   - Draw a state machine
   - Useful patterns in AI systems
   - Know when to stop
-- **Sequence Diagrams** (intermediate, 7 steps). Who calls whom, in which order: draw it in two minutes.
+- **Sequence Diagrams** (intermediate, 7 steps). Who calls whom, in which order. Two minutes, no more.
   - What a sequence diagram shows
   - Draw the chat sequence
   - Draw the failure path
   - Draw an async flow
   - Draw human approval
   - Limits for a good diagram
-- **API and Data Model** (advanced, 7 steps). Endpoints, tables and keys for an AI chat, the part many people forget.
+- **API and Data Model** (advanced, 7 steps). Endpoints, tables and keys for an AI chat. The part that's easy to forget.
   - Design the chat API
   - SSE versus WebSocket
   - The four data sets
@@ -714,14 +714,14 @@
   - What each chunk carries
   - Refresh and rebuild
   - Answer the DAG question
-- **Draw the Question Side** (advanced, 7 steps). Minutes 18 to 27: from the question to the cited answer in under two seconds.
+- **Draw the Question Side** (advanced, 7 steps). Minutes 18 to 27: from the question to a cited answer in under two seconds.
   - First online drawing
   - Rights in the online path
   - Retrieval steps with times
   - Generation and streaming
   - Sessions and feedback
   - Handle the SQL question
-- **Open the Boxes: LLD** (advanced, 8 steps). The interviewer says: go deeper. Case 1 as microservices, with APIs, data and Azure parts.
+- **Open the Boxes: LLD** (advanced, 8 steps). "Go deeper." Case 1 as microservices, with APIs, data and Azure parts.
   - Move from HLD to LLD
   - A service table in 90 seconds
   - Show the key endpoints
@@ -744,7 +744,7 @@
   - Security in 30 seconds
   - Delivery and operations
   - Close with cost and rollout
-- **The Whole Answer, Spoken** (advanced, 8 steps). The complete case 1 as you would say it, with what to draw at each sentence.
+- **The Whole Answer, Spoken** (advanced, 8 steps). Case 1 as I'd say it aloud, with what to draw at each sentence.
   - Speak the opening
   - Speak the skeleton
   - Speak the ingestion
@@ -755,7 +755,7 @@
 
 ## Part 6. Case 2: Mobile App, 1M PDFs
 
-- **What Mobile Changes** (advanced, 6 steps). Case 2: a native mobile app with an AI chatbot, 50,000 users and 1 million PDFs. Minutes 0 to 9.
+- **What Mobile Changes** (advanced, 6 steps). Case 2: a native mobile app with an AI chatbot, 50,000 users, 1 million PDFs. Minutes 0 to 9.
   - See what is really new
   - Mobile questions
   - Load for case 2
@@ -786,7 +786,7 @@
   - LLD of the answer job
   - Failure list for mobile
   - Prove quality and cut scope
-- **Open the Boxes: LLD** (advanced, 8 steps). Case 2 in depth: BFF, answer job, photo flow and the million PDF pipeline as services.
+- **Open the Boxes: LLD** (advanced, 8 steps). Case 2 in depth: BFF, answer job, photo flow and the million PDF pipeline.
   - Open only what is new
   - Service table for the mobile case
   - Resume in three cases
@@ -794,7 +794,7 @@
   - Tables for bulk loading
   - Azure settings for the mobile case
   - Four classic mobile questions
-- **The Whole Answer, Spoken** (advanced, 8 steps). Case 2 as you would say it in 45 minutes, with draw and do-not-draw at each moment.
+- **The Whole Answer, Spoken** (advanced, 8 steps). Case 2 as I'd say it in 45 minutes, with draw and do-not-draw at each moment.
   - Speak the opening of case 2
   - Speak the skeleton of case 2
   - Speak the phone part
@@ -805,14 +805,14 @@
 
 ## Part 6. Final Round
 
-- **Trade-off Questions** (advanced, 7 steps). Sixteen "why not" questions, and a way to answer any of them.
+- **Trade-off Questions** (advanced, 7 steps). Sixteen "why not" questions, and one way to answer any of them.
   - The answer form
   - Search trade-offs
   - Model trade-offs
   - Agent trade-offs
   - Platform trade-offs
   - Avoid weak answers
-- **Senior Level Stories** (intermediate, 8 steps). What 10 years must sound like: decisions, failures, people.
+- **Senior Level Stories** (intermediate, 8 steps). What 10 years of experience should sound like: decisions, failures, people.
   - Why stories matter
   - Structure of a good story
   - The six stories to prepare
@@ -827,7 +827,7 @@
   - Recognise the aggregation trap
   - Test your failure answer
   - Test your evaluation answer
-- **A Four Week Plan** (beginner, 7 steps). One hour a day, what to read, what to build and what to say aloud.
+- **A Four Week Plan** (beginner, 7 steps). One hour a day for four weeks: what to read, what to build, what to say aloud.
   - How to use one hour
   - Week 1
   - Week 2

@@ -1,6 +1,6 @@
 {
  "title": "LLD: Notify and Feedback",
- "summary": "The two quiet services: push messages, and the loop that makes answers better.",
+ "summary": "Two quiet services: push messages, and the loop that makes answers better each week.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -163,7 +163,7 @@
   {
    "short": "Rules",
    "chapter": "technique",
-   "title": "Do not disturb people",
+   "title": "Don't disturb people",
    "body": [
     "App is open and showing this chat: no push. Same event two times: send once, by event id. Night: wait until morning, except approvals. More than 5 in an hour: join them to one.",
     "People switch off push after three useless messages. Then you lost them for ever."
@@ -486,7 +486,8 @@
    "title": "Quiet, but they decide success",
    "body": [
     "Notify: listen, filter, send only an id. Feedback: signals with trace, nightly judge, weekly review, names removed.",
-    "Both 1 to 5 pods, and may stop for one hour without anybody suffering. Now, the language all services speak."
+    "Both 1 to 5 pods, and may stop for one hour without anybody suffering. Now, the language all services speak.",
+    "If you can protect only one meeting a week, protect the review."
    ],
    "metrics": {
     "ev": "by topic",

@@ -1,6 +1,6 @@
 {
  "title": "Millions of Documents",
- "summary": "What breaks when 1,000 files become 1 million, and how to load them.",
+ "summary": "What breaks when 1,000 files become 1 million, and how to load them without losing a night's sleep.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -112,7 +112,7 @@
    "chapter": "problem",
    "title": "The demo took one hour",
    "body": [
-    "1,000 files, one Python script, one hour. The boss says: now 1 million. Same script would need 1,000 hours, that is 42 days.",
+    "1,000 files, one Python script, one hour. The boss says: now 1 million. Same script would need 1,000 hours, that's 42 days.",
     "And on day 12 it stops at a broken file and starts from zero."
    ],
    "metrics": {
@@ -312,7 +312,7 @@
    "chapter": "problem",
    "title": "50 workers, same speed",
    "body": [
-    "You start 50 embed workers. Speed does not change, but errors 429 come. The limit is not your computers, it is the **quota** of the model service.",
+    "You start 50 embed workers. Speed doesn't change, but errors 429 come. The limit isn't your computers, it's the **quota** of the model service.",
     "Scaling workers above the quota only creates retries. Match workers to quota."
    ],
    "metrics": {
@@ -518,7 +518,7 @@
    "chapter": "technique",
    "title": "Remember every file's state",
    "body": [
-    "One row per file: received, parsed, embedded, indexed, failed, and why. After a crash, continue with rows which are not done.",
+    "One row per file: received, parsed, embedded, indexed, failed, and why. After a crash, continue with rows which aren't done.",
     "This table also answers the boss's daily question: \"how much is finished?\""
    ],
    "metrics": {
@@ -679,7 +679,8 @@
    "title": "Math, queues, quota, state",
    "body": [
     "Count the speed, separate steps with queues, respect the quota, batch calls, keep state per file, load important documents first.",
-    "Data side is ready. Now we make the answer side fast and correct."
+    "Data side is ready. Now we make the answer side fast and correct.",
+    "The math is easy. The quota request takes the time."
    ],
    "metrics": {
     "docs": "1,000,000",
@@ -759,12 +760,12 @@
    "a": "First math: pages per second needed. Then stateless workers per step with queues between, autoscaled on queue length, a state table for resume, dead letters, batch embedding with separate quota, and priority order so active documents come first."
   },
   {
-   "q": "You add workers but it does not get faster. Why?",
+   "q": "You add workers but it doesn't get faster. Why?",
    "a": "The bottleneck is somewhere else, mostly the model quota or the search service write limit. I look at queue length before each step: the one that grows shows the slow step."
   },
   {
    "q": "Partitions or replicas?",
-   "a": "Partitions when data does not fit or indexing is slow. Replicas when there are many queries or I need the SLA. On Azure AI Search two replicas for query SLA, three for query and indexing."
+   "a": "Partitions when data doesn't fit or indexing is slow. Replicas when there are many queries or I need the SLA. On Azure AI Search two replicas for query SLA, three for query and indexing."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its documents, sizes, scores and timings are made up for teaching"

@@ -1,6 +1,6 @@
 {
  "title": "The 45 Minute Plan",
- "summary": "What to do in each part of the interview, so you never get lost.",
+ "summary": "What to do in each part of the 45 minutes, so you don't get lost.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -62,8 +62,8 @@
    "chapter": "setup",
    "title": "\"Design a chatbot for our company data\"",
    "body": [
-    "One sentence, then silence. The interviewer looks at you. Most people start to draw a vector database in the first 20 seconds.",
-    "This is the trap. The question is short **on purpose**. They want to see how you think when things are not clear."
+    "One sentence, then silence. The interviewer looks at you. It's tempting to draw a vector database in the first 20 seconds.",
+    "Wait. The question is short **on purpose**. They want to see how you think when things aren't clear."
    ],
    "metrics": {
     "min": "0",
@@ -106,7 +106,7 @@
   {
    "short": "The score",
    "chapter": "insight",
-   "title": "They do not score the drawing",
+   "title": "They don't score the drawing",
    "body": [
     "They look at five things: do you **ask**, do you **structure**, do you know **depth**, do you see **trade-offs**, and can you **lead** the talk. A perfect picture without words is a weak result.",
     "For 10 years experience, trade-offs and leading count most."
@@ -241,7 +241,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would like to take five minutes for questions, then rough numbers, then a high level design, and after that go deep where you want. Is that fine?"
+    "text": "I'd like to take five minutes for questions, then rough numbers, then a high level design, and after that go deep where you want. Is that fine?"
    },
    "sources": [
     1
@@ -253,7 +253,7 @@
    "title": "Split the whiteboard first",
    "body": [
     "Left column: requirements and numbers, stay there all the time. Middle: the drawing. Right column: open points and risks.",
-    "When a new topic comes, write it on the right: \"I note it, and come back\". You look organised and you do not lose the line."
+    "When a new topic comes, write it on the right: \"I note it, and come back\". You look organised and you don't lose the line."
    ],
    "metrics": {
     "min": "1",
@@ -303,7 +303,7 @@
    "chapter": "technique",
    "title": "Say it while you draw",
    "body": [
-    "For each box: **what** it is, **why** it is here, **what else** you could take. One or two sentences. Then stop, and ask \"should I go deeper here?\"",
+    "For each box: **what** it's, **why** it's here, **what else** you could take. One or two sentences. Then stop, and ask \"should I go deeper here?\"",
     "Silence for one minute while drawing is bad. Talking for ten minutes without stop is also bad."
    ],
    "metrics": {
@@ -373,7 +373,7 @@
    },
    "callout": {
     "kind": "tip",
-    "text": "Practise with a phone recording. You will hear at once where you talk too long."
+    "text": "Practise with a phone recording. You'll hear at once where you talk too long."
    },
    "sources": [
     1
@@ -382,10 +382,10 @@
   {
    "short": "Stuck",
    "chapter": "problem",
-   "title": "You do not know something",
+   "title": "You don't know something",
    "body": [
-    "\"How does HNSW handle deletes?\" You are not sure. Do not invent. Say what you know, what you guess, and how you would find out.",
-    "A senior person says \"I don't know\" calmly. A junior builds a tower of guesses."
+    "\"How does HNSW handle deletes?\" You aren't sure. Don't invent. Say what you know, what you guess, and how you would find out.",
+    "Senior people say \"I don't know\" calmly, and then say how they'd find out."
    ],
    "metrics": {
     "min": "10 to 38",
@@ -413,7 +413,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I have not measured this myself. My guess is this, and I would check it with a small load test before deciding."
+    "text": "I haven't measured this myself. My guess is this, and I'd check it with a small load test before deciding."
    },
    "sources": [
     1
@@ -424,7 +424,7 @@
    "chapter": "technique",
    "title": "The interviewer pushes back",
    "body": [
-    "\"Why not just use a bigger context window?\" It is not an attack. They want to see if you can think again. Three steps: repeat the idea fairly, say where it is **better**, say why you still choose yours here, or change your mind.",
+    "\"Why not just use a bigger context window?\" They want to see if you can think again. Three steps: repeat the idea fairly, say where it's **better**, say why you still choose yours here, or change your mind.",
     "Changing your mind for a good reason gives points."
    ],
    "metrics": {
@@ -492,7 +492,8 @@
    "title": "Ask, count, draw, go deep, close",
    "body": [
     "Five blocks, three columns, what-why-else for each box, honest gaps, calm with push-back.",
-    "The first block decides everything after. So let us practise the questions."
+    "The first block decides everything after. So let's practise the questions.",
+    "Interviewers differ. If yours wants to jump, follow, and come back to the plan."
    ],
    "metrics": {
     "min": "45",

@@ -1,6 +1,6 @@
 {
  "title": "Choosing a Model",
- "summary": "A method for picking a model that you can defend, with no brand fight.",
+ "summary": "How I'd pick a model and defend the choice, without a fight about brands.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -160,9 +160,9 @@
   {
    "short": "Own test set",
    "chapter": "technique",
-   "title": "Public scores do not know your work",
+   "title": "Public scores don't know your work",
    "body": [
-    "Public benchmarks help to drop bad models. They cannot find the best one for you, and test questions may already be in the training data.",
+    "Public benchmarks help to drop bad models. They can't find the best one for you, and test questions may already be in the training data.",
     "Take 100 to 200 real questions with good answers. Run each candidate with the same prompt. This is your private leaderboard."
    ],
    "metrics": {
@@ -195,7 +195,7 @@
   {
    "short": "Pick B",
    "chapter": "insight",
-   "title": "Two points are not worth three times the money",
+   "title": "Two points aren't worth three times the money",
    "body": [
     "A is better by 2 points, but breaks the time limit and costs 3 times more. With 150 questions, 2 points is 3 questions. That can be luck.",
     "Cedar picks B. The decision is written down with the numbers, so nobody fights again next month."
@@ -464,10 +464,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "A method, not a name",
+   "title": "Answer with a method",
    "body": [
     "Hard needs, own test set, cheapest that passes, written decision. Keep model name in config and calls behind a gateway, so a change next year is a small job.",
-    "Base is ready. Now we build RAG on it."
+    "Base is ready. Now we build RAG on it.",
+    "A better model may come next month. The method still works."
    ],
    "metrics": {
     "q": "measured",
@@ -544,7 +545,7 @@
  "ask": [
   {
    "q": "Which LLM would you choose for our company?",
-   "a": "I would list hard needs first: region, languages, images, latency, budget. Then test three or four candidates on 100 to 200 of your real questions and take the cheapest one which passes. The name goes in config, so we can repeat the test every quarter."
+   "a": "I'd list hard needs first: region, languages, images, latency, budget. Then test three or four candidates on 100 to 200 of your real questions and take the cheapest one which passes. The name goes in config, so we can repeat the test every quarter."
   },
   {
    "q": "A new model comes and everybody wants it. What do you do?",
@@ -552,7 +553,7 @@
   },
   {
    "q": "When would you host an open model yourself?",
-   "a": "When data cannot go to an API, when volume is high and steady so GPUs stay busy, or when a small fine-tuned model beats a big general one for a narrow task. Otherwise the people cost usually kills the saving."
+   "a": "When data can't go to an API, when volume is high and steady so GPUs stay busy, or when a small fine-tuned model beats a big general one for a narrow task. Otherwise the people cost usually kills the saving."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its questions, sizes and timings are made up for teaching"

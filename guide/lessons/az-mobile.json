@@ -1,6 +1,6 @@
 {
  "title": "Services for a Mobile App",
- "summary": "Everything a native AI app needs in Azure that a web app does not.",
+ "summary": "What a native AI app needs in Azure that a web app doesn't.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -135,7 +135,7 @@
    "title": "Employees or customers?",
    "body": [
     "Employees: **Entra ID**, with company rules like \"only managed phones\". Customers: **Entra External ID**, with sign-up, email code, Google or Apple login.",
-    "Both use the MSAL library and authorization code with PKCE. Your API accepts tokens and does not care much which one it was."
+    "Both use the MSAL library and authorization code with PKCE. Your API accepts tokens and doesn't care much which one it was."
    ],
    "metrics": {
     "need": "login",
@@ -179,7 +179,7 @@
    "chapter": "problem",
    "title": "A script pretends to be your app",
    "body": [
-    "Someone copies your API calls in a Python script and asks 100,000 questions. Your token bill explodes. A key inside the app does not help, it can be read.",
+    "Someone copies your API calls in a Python script and asks 100,000 questions. Your token bill explodes. A key inside the app doesn't help, it can be read.",
     "**App Attest** (Apple) and **Play Integrity** (Google) prove that a real, unchanged app is calling. Plus limits per user, always."
    ],
    "metrics": {
@@ -267,7 +267,7 @@
    },
    "callout": {
     "kind": "warn",
-    "text": "Attestation lowers abuse, it is not a wall. Limits per user and a daily token budget are the real protection."
+    "text": "Attestation lowers abuse. It doesn't stop it. Limits per user and a daily token budget are the real protection."
    },
    "sources": [
     4
@@ -363,7 +363,7 @@
    "chapter": "technique",
    "title": "Photos: user delegation SAS",
    "body": [
-    "The app asks the BFF: \"I want to upload 3 MB jpg\". The BFF checks size and type, and gives a link for **one** file, **write only**, 10 minutes. Signed with Entra, not with the storage key.",
+    "The app asks the BFF: \"I want to upload 3 MB jpg\". The BFF checks size and type, and gives a link for **one** file, **write only**, 10 minutes. Signed with Entra.",
     "After upload: virus scan by Defender for Storage, then use it."
    ],
    "metrics": {
@@ -460,7 +460,7 @@
    "title": "Change the app without a release",
    "body": [
     "**App Configuration** holds feature flags and limits: \"photo questions: on for 10%\", \"minimum version 2.1\". The BFF gives them at app start. A bad feature is off in one minute, without waiting for the store.",
-    "This one service saves your night more than any other."
+    "If I could add only one service from this list, I'd add this one."
    ],
    "metrics": {
     "need": {
@@ -565,7 +565,8 @@
    "title": "A ring around the same backend",
    "body": [
     "Entra or External ID, attestation, push by id, SAS upload with scan, flags, one trace from the tap.",
-    "Login came up many times. Let us follow one identity through the full system."
+    "Login came up many times. Let's follow one identity through the full system.",
+    "Attestation is the part I'm least settled on. It helps, and it adds work."
    ],
    "metrics": {
     "need": "7",

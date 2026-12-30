@@ -1,6 +1,6 @@
 {
  "title": "Hybrid Search and RRF",
- "summary": "Run both searches at the same time and join the two lists fairly.",
+ "summary": "Run both searches together and join the two lists by position. Simple, and hard to beat as a first version.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -64,7 +64,7 @@
    "title": "Two searches, two orders",
    "body": [
     "Question: \"flood limit in form CD-7741\". Keyword puts the form first. Vector puts the flood rule first. We need both on top.",
-    "Both searches run in parallel, so time is the slower one, not the sum."
+    "Both searches run in parallel, so you wait only for the slower one."
    ],
    "metrics": {
     "hit": "81 and 83%",
@@ -145,10 +145,10 @@
   {
    "short": "Scores",
    "chapter": "problem",
-   "title": "You cannot add the scores",
+   "title": "You can't add the scores",
    "body": [
     "BM25 gives 11.2. Cosine gives 0.83. If you add them, keyword wins always. Scaling both to 0..1 looks OK, but one strange high score moves everything.",
-    "These are two different rulers."
+    "The two scales have nothing in common."
    ],
    "metrics": {
     "hit": {
@@ -190,9 +190,9 @@
   {
    "short": "RRF",
    "chapter": "technique",
-   "title": "Use the position, not the score",
+   "title": "Use the position in each list",
    "body": [
-    "**Reciprocal Rank Fusion**: every list gives a chunk 1 / (60 + position). Add them up. A chunk that is good in both lists goes up.",
+    "**Reciprocal Rank Fusion**: every list gives a chunk 1 / (60 + position). Add them up. A chunk that's good in both lists goes up.",
     "No training and no scaling. 60 is the common constant. It stops the first place from winning everything."
    ],
    "metrics": {
@@ -227,7 +227,7 @@
   {
    "short": "Azure",
    "chapter": "technique",
-   "title": "In Azure AI Search it is one call",
+   "title": "In Azure AI Search it's one call",
    "body": [
     "Send text and vector in the same request. The service runs both and joins with RRF. Microsoft says to set k to 50 for vectors if you use the semantic ranker after it, because that ranker takes up to 50 results.",
     "OpenSearch, Elastic and Qdrant have similar features."
@@ -357,7 +357,7 @@
    "title": "Should one side count more?",
    "body": [
     "You can weight lists. More keyword for a code-heavy helpdesk, more vector for long natural questions. But each weight is one more knob to test.",
-    "Start equal. Look at the failed questions. Then change, if there is a pattern."
+    "Start equal. Look at the failed questions. Then change, if there's a pattern."
    ],
    "metrics": {
     "hit": "89%",
@@ -424,7 +424,8 @@
    "title": "Join by position",
    "body": [
     "Run keyword and vector together, join with RRF, filter before the search for anything about access.",
-    "We have 50 good candidates now. The model should get only the best five. Who picks them?"
+    "We have 50 good candidates now. The model should get only the best five. Who picks them?",
+    "I'd be slow to add weights here. Every knob needs a test."
    ],
    "metrics": {
     "hit": "89%",

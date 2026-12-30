@@ -313,7 +313,7 @@
   {
    "short": "GitOps",
    "chapter": "technique",
-   "title": "GitOps: Git is the truth",
+   "title": "GitOps: the cluster follows Git",
    "body": [
     "Flux, as an AKS extension, or Argo CD looks at the config repo each minute. Different from the cluster? It changes the cluster. Someone changed by hand? It changes it back.",
     "Who deployed what and when? `git log`. Rollback? `git revert`. The auditor loves it too."
@@ -590,10 +590,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Push to Git, the rest walks alone",
+   "title": "Push to Git, the rest is automatic",
    "body": [
     "Small image, one chart, cluster pulls, canary decides by numbers, data changes in three steps, four versions in Git.",
-    "15 minutes from merge to 5%. Next: how a request finds the pod."
+    "15 minutes from merge to 5%. Next: how a request finds the pod.",
+    "Keep the prompt in the same pipeline. It breaks things as easily as code does."
    ],
    "metrics": {
     "step": {

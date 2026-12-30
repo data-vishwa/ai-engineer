@@ -93,7 +93,7 @@
    "title": "Hub and spoke",
    "body": [
     "The **hub** belongs to the platform team: firewall, VPN, DNS. Each app has its own **spoke** network, connected to the hub. Cedar Assist is one spoke.",
-    "So apps can not see each other, and all of them use one guarded way out."
+    "So apps can't see each other, and all of them use one guarded way out."
    ],
    "metrics": {
     "pub": "1",
@@ -173,7 +173,7 @@
    "title": "Subnets in the spoke",
    "body": [
     "One for AKS nodes, one for private endpoints, one for the ingress, one for API Management, one for agents' way out. Each with its own **network security group**.",
-    "Pods get addresses from a separate overlay range, so they do not eat your company's addresses. With classic CNI you run out of them quickly."
+    "Pods get addresses from a separate overlay range, so they don't eat your company's addresses. With classic CNI you run out of them quickly."
    ],
    "metrics": {
     "pub": "1",
@@ -338,7 +338,7 @@
    "chapter": "problem",
    "title": "\"It worked yesterday\": always DNS",
    "body": [
-    "The pod calls `cedar.search.windows.net` and gets the **public** address, which is closed. Error 403. Reason: the **private DNS zone** is not connected to this network.",
+    "The pod calls `cedar.search.windows.net` and gets the **public** address, which is closed. Error 403. Reason: the **private DNS zone** isn't connected to this network.",
     "Each service type has its own zone. The platform team usually owns them in the hub. Test with `nslookup` from inside a pod."
    ],
    "metrics": {
@@ -500,8 +500,8 @@
    "chapter": "tradeoff",
    "title": "Private cluster: safer, and less comfortable",
    "body": [
-    "In a **private** AKS cluster also the Kubernetes API has no public address. Your build server and your laptop can not reach it. You need a runner inside the network, Bastion, or GitOps that pulls from inside.",
-    "With GitOps nobody needs to push into the cluster. That is why these two fit together."
+    "In a **private** AKS cluster also the Kubernetes API has no public address. Your build server and your laptop can't reach it. You need a runner inside the network, Bastion, or GitOps that pulls from inside.",
+    "With GitOps nobody needs to push into the cluster. That's why these two fit together."
    ],
    "metrics": {
     "pub": {
@@ -548,7 +548,8 @@
    "title": "Inside by default",
    "body": [
     "Own spoke, subnets with rules, private endpoints for all data, DNS zones linked, list for the way out, private cluster with GitOps.",
-    "Last group of services: the ones that watch."
+    "Last group of services: the ones that watch.",
+    "When it breaks, check DNS first. Then check DNS again."
    ],
    "metrics": {
     "pub": {

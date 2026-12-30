@@ -1,6 +1,6 @@
 {
  "title": "The Azure Component Map",
- "summary": "For each box in your drawing: which Azure service, and why this one.",
+ "summary": "For each box on the board: the Azure service, one alternative, and the reason.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -100,7 +100,7 @@
    "chapter": "technique",
    "title": "Draw the box, then the brand",
    "body": [
-    "First write \"queue\", then below it \"Service Bus\". If you start with product names, you look like a catalog, and if you forget one name you are stuck.",
+    "First write \"queue\", then below it \"Service Bus\". If you start with product names, you're stuck when you forget one name.",
     "This lesson gives the second line for each box."
    ],
    "metrics": {
@@ -185,7 +185,7 @@
    "title": "Entry: Front Door, App Gateway, APIM",
    "body": [
     "**Front Door**: global entrance, CDN, firewall, near the user. **Application Gateway**: entrance in one region, with firewall, into your private network. **API Management**: API rules, login, limits, tokens.",
-    "They are not the same. Often: Front Door, then APIM, then your services."
+    "They aren't the same. Often: Front Door, then APIM, then your services."
    ],
    "metrics": {
     "box": "entry",
@@ -263,7 +263,7 @@
    "title": "Run code: four choices",
    "body": [
     "**Container Apps**: containers without cluster work, scales to zero. **AKS**: full Kubernetes, own GPUs, complex network. **Functions**: small event code. **App Service**: simple web app.",
-    "Default for a small team: Container Apps. AKS when there is a reason."
+    "Default for a small team: Container Apps. AKS when there's a reason."
    ],
    "metrics": {
     "box": "compute",
@@ -375,7 +375,7 @@
    "title": "Keep data: match the question",
    "body": [
     "**Blob Storage**: files. **AI Search**: chunks and vectors. **Cosmos DB**: chats, big scale by key. **PostgreSQL**: business data with relations, and small vectors by pgvector. **Managed Redis**: cache, limits.",
-    "Choose by the question you ask the data, not by fashion."
+    "Choose by the question you ask the data."
    ],
    "metrics": {
     "box": "data",
@@ -525,7 +525,8 @@
    "title": "The map in one view",
    "body": [
     "Door, compute, queue, stores, reading, models, side column. For each one know the first choice, one other choice and the reason.",
-    "That is what \"I know Azure\" means in a senior interview."
+    "That's what \"I know Azure\" means in a senior interview.",
+    "You don't need all of them. Three with good reasons beat ten names."
    ],
    "metrics": {
     "box": "7",
@@ -563,7 +564,7 @@
  "ask": [
   {
    "q": "AI Search or pgvector?",
-   "a": "Small set, already on PostgreSQL, simple search: pgvector, one system less. Hybrid with semantic ranker, millions of chunks, document permissions: AI Search. I would start from what the team can run."
+   "a": "Small set, already on PostgreSQL, simple search: pgvector, one system less. Hybrid with semantic ranker, millions of chunks, document permissions: AI Search. I'd start from what the team can run."
   },
   {
    "q": "Container Apps or AKS?",

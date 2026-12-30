@@ -1,6 +1,6 @@
 {
  "title": "When the Users Come",
- "summary": "One Monday, hour by hour: from 100 users to 12,000, and what scales at each moment.",
+ "summary": "One Monday, hour by hour. Users go from almost none to 600 questions a minute, and you see what scales when.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -113,7 +113,7 @@
    "chapter": "setup",
    "title": "7:00, a quiet morning",
    "body": [
-    "20 questions a minute. 3 chat-api pods, 4 answer workers, 3 API nodes. This is the minimum, for three zones, not for load.",
+    "20 questions a minute. 3 chat-api pods, 4 answer workers, 3 API nodes. This is the minimum for three zones.",
     "Workers for loading are at zero. The night load finished at 5. We pay little now."
    ],
    "metrics": {
@@ -616,7 +616,7 @@
   {
    "short": "9:20",
    "chapter": "technique",
-   "title": "9:20, slow down with manners",
+   "title": "9:20, shed load by plan",
    "body": [
     "Still too much? Shed load by **priority**, with a plan made before: 1. night jobs and quality checks stop. 2. easy questions go to the small model. 3. rerank and 3 chunks only. 4. new questions wait with a clear message.",
     "Each level is a flag in App Configuration. A system without this plan fails in random places."
@@ -646,7 +646,7 @@
    },
    "callout": {
     "kind": "tip",
-    "text": "Agree on these levels with the business on a calm day. During the storm nobody can decide well."
+    "text": "Agree on these levels with the business on a calm day. During the incident nobody can decide well."
    },
    "sources": [
     6,
@@ -659,7 +659,7 @@
    "title": "12:30, going down is slower",
    "body": [
     "Load falls. Scale down **slowly**: wait 5 minutes, take away 20% at a time, streams must finish. Then nodes with little use are emptied and removed.",
-    "If it goes down too fast, the 13:30 wave hits an empty house. Up fast, down slow."
+    "If it goes down too fast, the 13:30 wave finds too few pods. Up fast, down slow."
    ],
    "metrics": {
     "u": "120",
@@ -737,8 +737,8 @@
    "chapter": "technique",
    "title": "20:00, the other shift",
    "body": [
-    "People go home. 2,000 new files wait. KEDA wakes the workers from 0 to 30, on cheap spot nodes. They use the model quota that chat does not need at night.",
-    "Same cluster, two shifts. That is one of the best reasons for AKS."
+    "People go home. 2,000 new files wait. KEDA wakes the workers from 0 to 30, on cheap spot nodes. They use the model quota that chat doesn't need at night.",
+    "Same cluster, two shifts. That's one of the best reasons for AKS."
    ],
    "metrics": {
     "u": "5",
@@ -875,10 +875,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Four clocks",
+   "title": "Four scaling speeds",
    "body": [
-    "Pods: seconds. Nodes: minutes. Search and database: many minutes. Model capacity: days or weeks. Plan each with its own clock.",
-    "Tell this Monday in an interview, hour by hour. Nobody forgets it."
+    "Pods: seconds. Nodes: minutes. Search and database: many minutes. Model capacity: days or weeks. Plan each one with its own lead time.",
+    "Tell this Monday in an interview, hour by hour. Nobody forgets it.",
+    "Your Monday will look different. The order of the bottlenecks probably won't."
    ],
    "metrics": {
     "u": "5 to 600",
@@ -923,11 +924,11 @@
   },
   {
    "q": "Why not scale on CPU?",
-   "a": "The chat pods and workers mostly wait for the network. CPU stays at 20 percent while they are full with streams. So I scale on open streams and waiting jobs."
+   "a": "The chat pods and workers mostly wait for the network. CPU stays at 20 percent while they're full with streams. So I scale on open streams and waiting jobs."
   },
   {
    "q": "Pods are pending. What do you do?",
-   "a": "See why: no CPU, taint, zone or quota. For the peak I keep warm space with low priority placeholder pods, scale earlier by schedule, and check the subscription's core quota, since the autoscaler can not go over it."
+   "a": "See why: no CPU, taint, zone or quota. For the peak I keep warm space with low priority placeholder pods, scale earlier by schedule, and check the subscription's core quota, since the autoscaler can't go over it."
   }
  ],
  "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"

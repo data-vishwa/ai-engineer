@@ -1,6 +1,6 @@
 {
  "title": "Questions You Must Ask",
- "summary": "Twelve questions in four groups, and what each answer changes.",
+ "summary": "Twelve questions in four groups, and what each answer changes in the design.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -151,7 +151,7 @@
    "title": "Group 2: data",
    "body": [
     "4. Which types: PDF, scans, tables, images, languages? 5. Where are they, and how often do they change? 6. Are there duplicates and old versions?",
-    "Ask for 50 sample files. In the interview you say: \"I would ask for samples\". It is a real-world sign."
+    "Ask for 50 sample files. In the interview you say: \"I'd ask for samples\". It's a real-world sign."
    ],
    "metrics": {
     "asked": "6",
@@ -217,7 +217,7 @@
    "chapter": "technique",
    "title": "Group 4: rules and money",
    "body": [
-    "10. Do all users see all documents? 11. Where may data be stored and processed? 12. What is the budget and the team, and what do we already have in cloud?",
+    "10. Do all users see all documents? 11. Where may data be stored and processed? 12. What's the budget and the team, and what do we already have in cloud?",
     "\"We already have AKS and Entra ID\" saves you ten minutes of discussion."
    ],
    "metrics": {
@@ -309,7 +309,7 @@
   {
    "short": "Too long",
    "chapter": "tradeoff",
-   "title": "Do not ask for 20 minutes",
+   "title": "Don't ask for 20 minutes",
    "body": [
     "Seven minutes, no more. If they say \"you decide\", then decide and go on. Asking for ever looks like fear.",
     "One trick: ask the most important three at once: \"access rights, freshness, cost of a wrong answer?\""
@@ -345,7 +345,8 @@
    "title": "Twelve questions, four groups",
    "body": [
     "Users, data, quality, rules. Each answer moves a box. Write agreed, assumed, out.",
-    "Now change the answers to numbers."
+    "Now change the answers to numbers.",
+    "If you're nervous, ask the three big ones and move on."
    ],
    "metrics": {
     "asked": "12",

@@ -1,6 +1,6 @@
 {
  "title": "Enterprise HLD, Layer by Layer",
- "summary": "The complete high level design in six layers, with 22 boxes that you can still explain.",
+ "summary": "The full high level design in six layers. 22 boxes, and you can still explain each one.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -107,7 +107,7 @@
   {
    "short": "Layers",
    "chapter": "technique",
-   "title": "Six layers, not twenty two boxes",
+   "title": "Start with six layers",
    "body": [
     "Nobody can read 22 boxes at once. But six layers are easy: **clients, edge, app services, AI, knowledge, platform**.",
     "Draw the layers first as empty strips. Then fill one strip at a time. The interviewer always knows where you are."
@@ -138,7 +138,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I will draw six layers from the user down to the platform, and fill them one by one."
+    "text": "I'll draw six layers from the user down to the platform, and fill them one by one."
    },
    "sources": [
     1,
@@ -244,7 +244,7 @@
    "title": "Layer 3: app services on AKS",
    "body": [
     "**Mobile BFF** shapes answers for phones. **Chat API** takes questions. **Answer worker** does the long thinking. **Tools** acts in other systems. **Notify** sends push. **Documents** owns files and rights.",
-    "Chat API and answer worker are separate, so a lost phone connection does not stop the answer."
+    "Chat API and answer worker are separate, so a lost phone connection doesn't stop the answer."
    ],
    "metrics": {
     "box": "12",
@@ -529,7 +529,7 @@
    "title": "Layer 6: the strip below all",
    "body": [
     "Virtual network with private endpoints, managed identities, Key Vault, Container Registry, Monitor, Policy, pipeline.",
-    "Draw it as **one** long strip at the bottom, not as ten boxes. Say: \"this holds for each box above\"."
+    "Draw it as **one** long strip at the bottom. Say: \"this holds for each box above\"."
    ],
    "metrics": {
     "box": "22",
@@ -762,8 +762,9 @@
    "chapter": "recap",
    "title": "Big, but easy to follow",
    "body": [
-    "Six layers, one strip at a time, one question walked through. The size does not matter when the order is clear.",
-    "Now the question: why exactly **these** services?"
+    "Six layers, one strip at a time, one question walked through. The size doesn't matter when the order is clear.",
+    "Now the question: why exactly **these** services?",
+    "You may group the boxes in another way. Keep the order."
    ],
    "metrics": {
     "box": "22",

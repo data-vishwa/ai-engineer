@@ -1,6 +1,6 @@
 {
  "title": "Images in RAG",
- "summary": "Charts, drawings and photos: make them findable, and keep the bill small.",
+ "summary": "Charts, drawings and photos: make them findable without a painful bill.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -310,7 +310,7 @@
    "title": "Way 2: multimodal embeddings",
    "body": [
     "Some models put pictures and text in the **same** vector space. \"broken roof\" lands near a photo of a broken roof, without any description.",
-    "Good for photos and products. Weak for charts, because it sees \"a chart\", not the numbers inside."
+    "Good for photos and products. Weak for charts, because it sees \"a chart\" and misses the numbers inside."
    ],
    "metrics": {
     "find": "photos good, charts weak",
@@ -393,7 +393,7 @@
    "chapter": "technique",
    "title": "Way 3: the full page as a picture",
    "body": [
-    "Do not parse at all. Keep each page as an image, find pages with a visual retrieval model, and give the page picture to a vision LLM.",
+    "Don't parse at all. Keep each page as an image, find pages with a visual retrieval model, and give the page picture to a vision LLM.",
     "Very strong for messy layouts and slides. But storage grows and each answer costs more tokens and time."
    ],
    "metrics": {
@@ -593,7 +593,8 @@
    "title": "Three ways, one filter",
    "body": [
     "Filter first. Describe charts, embed photos, use page images for messy pages. Cache by hash so the same picture is paid one time.",
-    "The same picture again and again. Documents do this too. Next: duplicates."
+    "The same picture again and again. Documents do this too. Next: duplicates.",
+    "This area moves fast. Page image search may make half of this lesson old in a year."
    ],
    "metrics": {
     "find": "84%",
@@ -672,7 +673,7 @@
   },
   {
    "q": "How do you control cost for one million PDFs with images?",
-   "a": "Hash each image and cache the result, because logos and templates repeat. Cheap filter first. Batch mode for the first load. And only describe images in document types where users really ask about them."
+   "a": "Hash each image and cache the result, because logos and templates repeat. Cheap filter first. Batch mode for the first load. And only describe images in document types where users ask about them."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its documents, sizes, scores and timings are made up for teaching"

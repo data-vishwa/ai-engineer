@@ -1,6 +1,6 @@
 {
  "title": "Where Code Runs",
- "summary": "AKS, Container Apps, Functions, jobs and GPUs: pick with reasons, per part of the app.",
+ "summary": "AKS, Container Apps, Functions, GPUs. I pick by the team first, then by the tech.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -79,8 +79,8 @@
    "chapter": "setup",
    "title": "Different work, different home",
    "body": [
-    "Cedar Assist has: chat API, answer worker, retrieval, parse workers, nightly check, own small model on GPU. They do not need the same home.",
-    "But each new kind of home is one more thing to learn. So use two kinds, not five."
+    "Cedar Assist has: chat API, answer worker, retrieval, parse workers, nightly check, own small model on GPU. They don't need the same home.",
+    "But each new kind of home is one more thing to learn. So use two kinds at most."
    ],
    "metrics": {
     "parts": "6",
@@ -159,7 +159,7 @@
    "chapter": "technique",
    "title": "Container Apps: containers without the cluster",
    "body": [
-    "Runs your containers with HTTP or queue scaling, down to **zero**, traffic split for canary, and jobs. It is built on Kubernetes and KEDA, but you do not see the Kubernetes API.",
+    "Runs your containers with HTTP or queue scaling, down to **zero**, traffic split for canary, and jobs. It's built on Kubernetes and KEDA, but you don't see the Kubernetes API.",
     "Team of 5, no platform team? This is the better answer, also in an interview."
    ],
    "metrics": {
@@ -219,7 +219,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "If nobody runs Kubernetes today, I would start with Container Apps and move to AKS only for a clear need."
+    "text": "If nobody runs Kubernetes today, I'd start with Container Apps and move to AKS only for a clear need."
    },
    "sources": [
     4,
@@ -416,7 +416,8 @@
    "title": "As few homes as possible",
    "body": [
     "AKS with a team, Container Apps without one, Functions for small events, hosted models before GPUs.",
-    "The parts must talk without waiting for each other. Next: messages."
+    "The parts must talk without waiting for each other. Next: messages.",
+    "Reasonable people choose differently here. Have a reason ready."
    ],
    "metrics": {
     "parts": {

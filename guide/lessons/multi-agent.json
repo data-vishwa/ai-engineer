@@ -1,6 +1,6 @@
 {
  "title": "Multi-Agent Architecture",
- "summary": "Five patterns, when each fits, and why one agent is often better.",
+ "summary": "Five patterns, when each fits, and why I start with one agent.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -86,7 +86,7 @@
    "title": "One agent with 45 tools",
    "body": [
     "Cedar's agent does claims, HR and IT. The prompt is 6 pages, 45 tools. It mixes HR rules in claims answers.",
-    "The common reaction: \"let us make ten agents\". Slow down. First try fewer tools and routing."
+    "The common reaction: \"let's make ten agents\". Slow down. First try fewer tools and routing."
    ],
    "metrics": {
     "ag": "1",
@@ -125,7 +125,7 @@
    "title": "Three good reasons to split",
    "body": [
     "**Security**: HR agent has HR rights, the claims agent never. **Context**: each one has a clean small window. **Parallel**: four searches at one time. Also separate teams can own separate agents.",
-    "\"It looks modern\" is not a reason."
+    "\"It looks modern\" isn't a reason."
    ],
    "metrics": {
     "ag": "3",
@@ -403,7 +403,7 @@
    "title": "Pattern 4: manager and workers",
    "body": [
     "An **orchestrator** makes a plan, gives small tasks to workers, reads results, and changes the plan. In Microsoft's words, **magentic**. Good for open research tasks.",
-    "Anthropic reported their research system uses about 15 times more tokens than a chat. So use it only for valuable work."
+    "Anthropic reported their research system uses about 15 times more tokens than a chat. So use it only where the answer is worth that money."
    ],
    "metrics": {
     "ag": "4",
@@ -492,7 +492,7 @@
    "title": "Pattern 5: group chat",
    "body": [
     "Agents talk in one shared thread, and a chat manager says who is next. Useful form: **maker and checker**. One writes, one criticises, until rules are met.",
-    "Microsoft advises three or fewer agents here, a maximum number of rounds, and a plan when they do not agree."
+    "Microsoft advises three or fewer agents here, a maximum number of rounds, and a plan when they don't agree."
    ],
    "metrics": {
     "ag": "2 to 3",
@@ -556,10 +556,10 @@
   {
    "short": "The bill",
    "chapter": "tradeoff",
-   "title": "What multi-agent really costs",
+   "title": "What multi-agent costs",
    "body": [
-    "More calls, more waiting, harder debugging, and information gets lost at each handover, like in a company with many departments.",
-    "Pass structured data, not long text. Give each run one trace id across all agents. And compare with one good agent on the same test set."
+    "More calls, more waiting, harder debugging, and information gets lost at each handover.",
+    "Pass structured data. Give each run one trace id across all agents. And compare with one good agent on the same test set."
    ],
    "metrics": {
     "ag": "1 or 4",
@@ -608,7 +608,8 @@
    "title": "Five patterns, one default",
    "body": [
     "Router or handoff, sequential, concurrent, manager, group chat. Default is one agent with good tools.",
-    "For a document assistant, one agent which can search again when needed is usually the right step. That is agentic RAG."
+    "For a document assistant, one agent which can search again when needed is usually the right step. That's agentic RAG.",
+    "I may be too conservative here. The cost numbers keep me that way."
    ],
    "metrics": {
     "ag": "1 by default",
@@ -646,7 +647,7 @@
   },
   {
    "q": "How do agents share information?",
-   "a": "A shared state object with a schema, saved in a store, not long free text. Each agent reads what it needs and writes its part. One trace id connects all of them."
+   "a": "A shared state object with a schema, saved in a store. Each agent reads what it needs and writes its part. One trace id connects all of them."
   },
   {
    "q": "Two agents disagree. Who wins?",

@@ -1,6 +1,6 @@
 {
  "title": "Microservices for AI Apps",
- "summary": "Where to cut, how services talk, and the code of one service.",
+ "summary": "Where to cut, how services talk, and what one of them looks like inside.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -509,7 +509,8 @@
    "title": "Cut with a reason",
    "body": [
     "Two parts first. Cut by reason to change, own data, now or later, clean layers, outbox for events, same base for all.",
-    "They run in containers. On Azure, often on AKS."
+    "They run in containers. On Azure, often on AKS.",
+    "I'd rather merge two services than explain why they're separate."
    ],
    "metrics": {
     "svc": "2 to 5",
@@ -587,7 +588,7 @@
    "a": "First online and offline. Then retrieval, tools and feedback, if they need own scaling or own team. Each owns its data. Chat calls retrieval synchronously, uploads go by queue."
   },
   {
-   "q": "What is the outbox pattern?",
+   "q": "What's the outbox pattern?",
    "a": "Save the data and the event in one transaction, and a separate sender publishes the event. So data and event never disagree. It can send twice, so consumers are idempotent."
   },
   {

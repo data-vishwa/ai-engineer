@@ -1,6 +1,6 @@
 {
  "title": "Fallback, Retry, Circuit Breaker",
- "summary": "Keep answering when a model is slow, full or down.",
+ "summary": "How to keep answering when a model is slow, full or down.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -80,7 +80,7 @@
    "chapter": "problem",
    "title": "The model says: too many",
    "body": [
-    "Monday 9:00. The model returns 429, then 503. Every app retries at once, three times. Now there is 4 times more traffic on a tired service.",
+    "Monday 9:00. The model returns 429, then 503. Every app retries at once, three times. Now there's 4 times more traffic on a tired service.",
     "Bad retry makes a small problem to a big one."
    ],
    "metrics": {
@@ -139,7 +139,7 @@
    "chapter": "technique",
    "title": "First: which error is it?",
    "body": [
-    "**429**: too much, wait as `Retry-After` says. **500, 503, timeout**: service trouble, try another place. **400**: your prompt is wrong or too long, never retry the same. **Content filter**: do not try another model to get around it.",
+    "**429**: too much, wait as `Retry-After` says. **500, 503, timeout**: service trouble, try another place. **400**: your prompt is wrong or too long, never retry the same. **Content filter**: don't try another model to get around it.",
     "Each error has its own way."
    ],
    "metrics": {
@@ -214,7 +214,7 @@
    "title": "Circuit breaker: stop asking",
    "body": [
     "After 5 failures in a short time, **open** the circuit: send nothing there for 30 seconds. Then let one test request go. Good? Close it. Bad? Wait again.",
-    "Like the fuse at home. It protects the sick service and saves your users' time."
+    "It protects the sick service and saves your users' time."
    ],
    "metrics": {
     "up": "88%",
@@ -379,7 +379,7 @@
    "title": "Another model is another behaviour",
    "body": [
     "The same prompt on model B: other format, other tone, other tool calls. If you never tested it, your fallback is a second accident.",
-    "Keep a prompt version for each model, run the golden set weekly on the fallback, and send it 1% of real traffic so it is always warm."
+    "Keep a prompt version for each model, run the golden set weekly on the fallback, and send it 1% of real traffic so it's always warm."
    ],
    "metrics": {
     "up": "99.6%",
@@ -420,7 +420,7 @@
    "chapter": "tradeoff",
    "title": "It dies in the middle of the answer",
    "body": [
-    "The user already read 60 words, and the stream stops. You can not switch silently, a new model starts new text.",
+    "The user already read 60 words, and the stream stops. You can't switch silently, a new model starts new text.",
     "Choices: show \"connection lost, writing again\" and restart, or continue from saved text with a note. So: fallback is easy **before** the first word, ugly after."
    ],
    "metrics": {
@@ -480,8 +480,8 @@
    "chapter": "technique",
    "title": "Smaller service is better than no service",
    "body": [
-    "All models down? Show the search results with links: \"I can not write an answer now, but these documents fit.\" Users can work.",
-    "Decide this with the business before the bad day, not during it."
+    "All models down? Show the search results with links: \"I can't write an answer now, but these documents fit.\" Users can work.",
+    "Decide this with the business on a calm day."
    ],
    "metrics": {
     "up": {
@@ -548,7 +548,8 @@
    "title": "Read, wait, open, switch, degrade",
    "body": [
     "Know the error, few random retries, circuit breaker, tested fallback chain, honest last step.",
-    "Most 429 are not accidents. They are bad quota planning. Next lesson."
+    "Most 429 errors come from bad quota planning. Next lesson.",
+    "The step people skip is testing the fallback. Put it in the calendar."
    ],
    "metrics": {
     "up": "99.9%",
@@ -622,7 +623,7 @@
  ],
  "ask": [
   {
-   "q": "What is model fallback and how do you design it?",
+   "q": "What's model fallback and how do you design it?",
    "a": "An ordered list of places to send the request. Same model on reserved capacity, same model pay per use, other region, then a tested other model, last a degraded answer. With timeouts on first token, circuit breakers, and weekly tests of the fallback."
   },
   {
@@ -631,7 +632,7 @@
   },
   {
    "q": "What do you do when the content filter blocks a request?",
-   "a": "I do not send it to another model. I show a clear message, log it and look at the false positives. Going around the filter would break our own safety."
+   "a": "I don't send it to another model. I show a clear message, log it and look at the false positives. Going around the filter would break our own safety."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its traffic, scores, prices and timings are made up for teaching"

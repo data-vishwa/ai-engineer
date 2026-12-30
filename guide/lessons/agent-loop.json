@@ -1,6 +1,6 @@
 {
  "title": "The Loop, in Code",
- "summary": "Build an agent without any framework, then add the limits it needs.",
+ "summary": "Build an agent without a framework once. Then add the brakes.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -83,8 +83,8 @@
    "chapter": "setup",
    "title": "Write it once yourself",
    "body": [
-    "Interviewers like this question: \"how would you build an agent without a framework?\" If you can not, they think you only know a library.",
-    "The good news: the heart is a small while loop."
+    "Interviewers like this question: \"how would you build an agent without a framework?\" If you can't, they think you only know a library.",
+    "The good news: the core is a small while loop."
    ],
    "metrics": {
     "step": "0",
@@ -294,7 +294,7 @@
    "title": "Four limits, always",
    "body": [
     "Maximum **steps**, maximum **tokens or money**, maximum **time**, and **no progress**: the same tool with the same arguments twice means stop.",
-    "When a limit is reached, do not crash. Give what you have, and say what is missing."
+    "When a limit is reached, don't crash. Give what you have, and say what is missing."
    ],
    "metrics": {
     "step": {
@@ -443,7 +443,7 @@
    "title": "So why use a framework?",
    "body": [
     "Because around these 40 lines you need checkpoints, streaming, retries, tracing, human approval, many model providers. LangGraph, Microsoft Agent Framework and others give this.",
-    "Cost: one more layer to learn and debug. If you know the loop, you will understand every framework."
+    "Cost: one more layer to learn and debug. If you know the loop, you'll understand every framework."
    ],
    "metrics": {
     "step": "-",
@@ -486,7 +486,8 @@
    "title": "A loop with brakes",
    "body": [
     "Ask, run, add, repeat. Limits on steps, money, time and repeats. Save after each step. Cut old results.",
-    "Tools were written inside our code. How to share them between many agents? With a protocol."
+    "Tools were written inside our code. How to share them between many agents? With a protocol.",
+    "Write it by hand one time. After that, use whatever framework your team likes."
    ],
    "metrics": {
     "step": "max 12",

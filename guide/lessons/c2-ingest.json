@@ -97,9 +97,9 @@
   {
    "short": "Order",
    "chapter": "insight",
-   "title": "Do not start with all of them",
+   "title": "Don't start with all of them",
    "body": [
-    "Which manuals are really used? Repair history says: 80,000 cover 85% of the jobs. Load these first, technicians start in week one.",
+    "Which manuals are used? Repair history says: 80,000 cover 85% of the jobs. Load these first, technicians start in week one.",
     "The rest runs behind, by priority. A wrong decision on chunking now costs 80,000 files and not 1 million."
    ],
    "metrics": {
@@ -454,7 +454,7 @@
    "title": "30 million chunks",
    "body": [
     "Vectors in int8: 31 GB. S1 has 35 GB per partition, too tight with graph overhead, so 2 partitions, 3 replicas: 6 search units. Text is about 90 GB and fits.",
-    "Nearly every search has a filter on the machine model, so it is fast. Measure recall with filters, it is a known weak point."
+    "Nearly every search has a filter on the machine model, so it's fast. Measure recall with filters, it's a known weak point."
    ],
    "metrics": {
     "min": "25",
@@ -522,7 +522,8 @@
    "title": "Priority, parts, router, metadata",
    "body": [
     "Important first, big files in parts, own queue per stage, OCR only where needed, exact metadata for similar manuals, 2 × 3 search units.",
-    "Afterwards 2,000 new files a day are a small stream in the same pipeline. Now join all in one picture."
+    "Afterwards 2,000 new files a day are a small stream in the same pipeline. Now join all in one picture.",
+    "Two weeks is possible on paper. OCR quota decides if it's true."
    ],
    "metrics": {
     "min": "26",
@@ -618,7 +619,7 @@
   },
   {
    "q": "How do you make sure the answer is from the right manual?",
-   "a": "Machine model and version are filters, not search words. They come from the photo of the plate, the user's job or a question back. If the model is unknown, the bot asks before it answers."
+   "a": "Machine model and version are filters. They come from the photo of the plate, the user's job or a question back. If the model is unknown, the bot asks before it answers."
   }
  ],
  "illustrative": "A practice interview. The company, the answers and all numbers are invented. Service limits come from the linked docs"

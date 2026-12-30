@@ -1,6 +1,6 @@
 {
  "title": "Prove It With a Load Test",
- "summary": "A test that feels like real users, how to read it, and what to fix first.",
+ "summary": "A load test that behaves like real users, how to read it, and what to fix first.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -66,7 +66,7 @@
    "chapter": "problem",
    "title": "\"It should handle it\"",
    "body": [
-    "On paper 600 a minute works. Paper does not know that one library keeps only 10 connections, or that the pod memory grows with each stream.",
+    "On paper 600 a minute works. Paper doesn't know that one library keeps only 10 connections, or that the pod memory grows with each stream.",
     "No go-live without a test at **1.5 times** the expected peak."
    ],
    "metrics": {
@@ -167,7 +167,7 @@
   {
    "short": "Money",
    "chapter": "tradeoff",
-   "title": "Do not pay for a million tokens",
+   "title": "Don't pay for a million tokens",
    "body": [
     "900 questions a minute for one hour with real models is 54,000 answers, about 500 dollars. So most tests use a **fake model** behind the gateway: same speed, same tokens, no cost.",
     "Then one short test with the real models, 15 minutes, with permission. Because only this one shows real 429s."
@@ -323,7 +323,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I increase load until the curve bends, find the one resource that is full, fix it, and repeat. I never fix three things at once."
+    "text": "I increase load until the curve bends, find the one resource that's full, fix it, and repeat. I never fix three things at once."
    },
    "sources": [
     1,
@@ -336,7 +336,7 @@
    "title": "Limits that stop a release",
    "body": [
     "Write pass and fail in the test file: first word p95 under 2 s, errors under 0.5%, no cut streams. The pipeline runs a small version each night in the test environment.",
-    "Azure Load Testing stops by itself if errors go very high, so a wrong address does not burn money."
+    "Azure Load Testing stops by itself if errors go very high, so a wrong address doesn't burn money."
    ],
    "metrics": {
     "rps": "300 nightly",
@@ -371,10 +371,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Numbers, not hope",
+   "title": "Test with real load",
    "body": [
     "1.5 times the peak, real behaviour, fake model for daily tests, four kinds, one fix at a time, limits in the pipeline.",
-    "We know it holds on a good day. What about a very bad day?"
+    "We know it holds on a good day. What about a very bad day?",
+    "A test with one repeated question tells you almost nothing."
    ],
    "metrics": {
     "rps": {

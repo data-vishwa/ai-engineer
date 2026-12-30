@@ -1,6 +1,6 @@
 {
  "title": "The Service Map",
- "summary": "Nine microservices: what each owns, its data, its Azure parts and its scaling signal.",
+ "summary": "Nine microservices: what each one owns, its data, its Azure parts, its scaling signal.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -144,7 +144,7 @@
    "title": "Knowledge services",
    "body": [
     "**documents**: metadata, versions, rights, delete. **ingestion**: four workers for split, parse, embed, index.",
-    "The document service is the **boss of truth**. Ingestion never decides rights. It asks the document service and copies them to the chunks."
+    "The document service **owns the facts**. Ingestion never decides rights. It asks the document service and copies them to the chunks."
    ],
    "metrics": {
     "svc": "6",
@@ -180,7 +180,7 @@
    "title": "Side services",
    "body": [
     "**tools**: actions in claims and HR systems, with approval. **notify**: push and mail. **feedback**: thumbs, golden set, quality jobs.",
-    "They can be down and people still get answers. So they connect by **events**, not by direct calls. Only tools is called directly, when the agent needs it."
+    "They can be down and people still get answers. So they connect by **events**. Only tools is called directly, when the agent needs it."
    ],
    "metrics": {
     "svc": {
@@ -336,7 +336,7 @@
    "title": "Nine services, how many teams?",
    "body": [
     "Two teams: **assist** (online and side services) and **knowledge** (documents, ingestion, retrieval). The platform team runs AKS.",
-    "With only 5 people I would build **four** deployables: api (BFF inside), worker, retrieval, ingestion. The modules stay clean inside, and we cut later."
+    "With only 5 people I'd build **four** deployables: api (BFF inside), worker, retrieval, ingestion. The modules stay clean inside, and we cut later."
    ],
    "metrics": {
     "svc": "4 or 9",
@@ -427,7 +427,8 @@
    "title": "A map before the details",
    "body": [
     "Nine cards, short direct chains, events for the rest, two teams, one template.",
-    "Now we open the boxes one by one, starting where the phone arrives: the BFF."
+    "Now we open the boxes one by one, starting where the phone arrives: the BFF.",
+    "Nine is my upper limit for this app. I'd happily start with four."
    ],
    "metrics": {
     "svc": "9",

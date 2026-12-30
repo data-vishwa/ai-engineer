@@ -1,6 +1,6 @@
 {
  "title": "A Four Week Plan",
- "summary": "One hour a day, what to read, what to build and what to say aloud.",
+ "summary": "One hour a day for four weeks: what to read, what to build, what to say aloud.",
  "minutes": 7,
  "level": "beginner",
  "metrics": [
@@ -352,7 +352,7 @@
    "title": "Week 4: Part 6, only speaking",
    "body": [
     "Day 22 to 24: skills lessons. Day 25 and 26: case 1 and case 2 aloud, with a timer. Day 27: mock interview with a friend. Day 28: six stories, light reading, sleep.",
-    "Do not learn new topics on the last day."
+    "Don't learn new topics on the last day."
    ],
    "metrics": {
     "day": "22 to 28",
@@ -491,7 +491,8 @@
    "title": "You can do this",
    "body": [
     "Four weeks, one small RAG, one agent, two cases, six stories, your own numbers.",
-    "No guide can promise a job. But you will draw calmly, ask the right questions, and explain why. That is what they look for. Good luck."
+    "No guide can promise a job. But you'll draw calmly, ask the right questions, and explain why. That's what they look for. Good luck.",
+    "Is four weeks enough? For some people yes. Start and see."
    ],
    "metrics": {
     "day": "28",

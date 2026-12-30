@@ -1,6 +1,6 @@
 {
  "title": "What Is an Agent?",
- "summary": "Model plus tools plus a loop, and when you should not build one.",
+ "summary": "Model, tools and a loop. Also the cases where I'd refuse to build one.",
  "minutes": 7,
  "level": "beginner",
  "metrics": [
@@ -77,8 +77,8 @@
    "chapter": "setup",
    "title": "A bot that can only talk",
    "body": [
-    "\"Please open a claim for my broken window.\" The RAG bot explains how to open a claim. It does not open it.",
-    "The employee wants the work done. For this the model must **act**, not only answer."
+    "\"Please open a claim for my broken window.\" The RAG bot explains how to open a claim. It doesn't open it.",
+    "The employee wants the work done. For this the model must **act**."
    ],
    "metrics": {
     "calls": "1",
@@ -142,7 +142,7 @@
    "title": "Model + tools + loop",
    "body": [
     "An **agent** is a model that can choose **tools**, sees the result, and decides the next step, again and again, till the goal is done.",
-    "The key word is *decides*. If your code decides the order, it is a workflow. If the model decides, it is an agent."
+    "The key word is *decides*. If your code decides the order, it's a workflow. If the model decides, it's an agent."
    ],
    "metrics": {
     "calls": "3 to 10",
@@ -313,7 +313,7 @@
   {
    "short": "Spectrum",
    "chapter": "insight",
-   "title": "It is a scale, not yes or no",
+   "title": "It's a scale",
    "body": [
     "From simple to free: one model call, a fixed chain, a router, one agent with tools, many agents. Microsoft and Anthropic give the same advice: take the **lowest** level that does the job.",
     "Each level up gives freedom, and takes away predictability."
@@ -404,7 +404,7 @@
   {
    "short": "Math of errors",
    "chapter": "problem",
-   "title": "95% per step is not enough",
+   "title": "95% per step isn't enough",
    "body": [
     "If each step is right in 95% of cases, ten steps are all right in 0.95¹⁰ = 60%. Long agents fail because small errors add up.",
     "So: fewer steps, check after important steps, and let the agent see and repair its errors."
@@ -444,7 +444,7 @@
    "title": "When not to use an agent",
    "body": [
     "Steps are always the same? Write a workflow. Must be under 2 seconds? An agent makes many calls. Must be explained line by line to an auditor? Prefer fixed rules.",
-    "Agents are good when the path can not be known before: research, support cases, code."
+    "Agents are good when the path can't be known before: research, support cases, code."
    ],
    "metrics": {
     "calls": "fixed or free",
@@ -489,7 +489,8 @@
    "title": "A model that decides the next step",
    "body": [
     "Agent = model + tools + loop + limits. Use the simplest level that works. Errors multiply with steps.",
-    "The hands of the agent are its tools. Let us build them well."
+    "Next: its tools, and how to write good ones.",
+    "My default is a workflow. I need a reason to leave it."
    ],
    "metrics": {
     "calls": "with a limit",
@@ -553,12 +554,12 @@
  ],
  "ask": [
   {
-   "q": "What is the difference between a workflow and an agent?",
-   "a": "In a workflow the code fixes the path and the model fills steps. In an agent the model picks the next step from the results it sees. I take a workflow when the path is known, because it is cheaper and easier to test."
+   "q": "What's the difference between a workflow and an agent?",
+   "a": "In a workflow the code fixes the path and the model fills steps. In an agent the model picks the next step from the results it sees. I take a workflow when the path is known, because it's cheaper and easier to test."
   },
   {
    "q": "When would you refuse to build an agent?",
-   "a": "When the steps are fixed, when latency is very tight, or when a mistake is costly and nobody can check it. I would show the business a workflow with one or two model calls first."
+   "a": "When the steps are fixed, when latency is very tight, or when a mistake is costly and nobody can check it. I'd show the business a workflow with one or two model calls first."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its agents, scores, timings and costs are made up for teaching"

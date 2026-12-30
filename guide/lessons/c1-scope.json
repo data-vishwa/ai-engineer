@@ -67,7 +67,7 @@
    "title": "\"Design a chatbot for 50,000 users on 100,000 company documents\"",
    "body": [
     "Take one breath. Repeat it in your words: \"So employees ask questions in chat, and get answers from company documents, with sources.\"",
-    "If you understood it wrongly, it costs 10 seconds now, not 40 minutes later."
+    "If you understood it wrongly, it costs 10 seconds now. Later it costs the whole interview."
    ],
    "metrics": {
     "min": "0",
@@ -247,7 +247,7 @@
    "chapter": "insight",
    "title": "Say what is hard",
    "body": [
-    "\"The web part is easy. Three things are hard: **permissions**, **quality on scans and tables**, and **model capacity at peak**. I will spend my time there.\"",
+    "\"The web part is easy. Three things are hard: **permissions**, **quality on scans and tables**, and **model capacity at peak**. I'll spend my time there.\"",
     "This sentence is worth a lot. You just told them you know where projects fail."
    ],
    "metrics": {
@@ -298,7 +298,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "From the numbers, the web tier is small. The hard parts are permissions, document quality and model capacity, so I will go deep there."
+    "text": "From the numbers, the web tier is small. The hard parts are permissions, document quality and model capacity, so I'll go deep there."
    },
    "sources": [
     2,
@@ -311,7 +311,8 @@
    "title": "Ten minutes, and you lead",
    "body": [
     "Repeated the task, asked, cut, counted, named the hard parts. Not one product name yet.",
-    "Now draw. We begin with the offline line."
+    "Now draw. We begin with the offline line.",
+    "Ten minutes without a drawing feels long. Stay with it."
    ],
    "metrics": {
     "min": "10",
@@ -402,7 +403,7 @@
  "ask": [
   {
    "q": "You have a chatbot case with 50,000 users. What do you say after your estimate?",
-   "a": "That the web tier is small, about 7 questions a second, and that the hard parts are permissions, quality on scans and tables, and model tokens at peak. Then I say I will go deep there."
+   "a": "That the web tier is small, about 7 questions a second, and that the hard parts are permissions, quality on scans and tables, and model tokens at peak. Then I say I'll go deep there."
   }
  ],
  "illustrative": "A practice interview. The company, the answers and all numbers are invented. Service limits come from the linked docs"

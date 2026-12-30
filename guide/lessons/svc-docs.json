@@ -1,6 +1,6 @@
 {
  "title": "LLD: Document Service",
- "summary": "The boss of truth: metadata, versions, rights, deletes and the outbox.",
+ "summary": "One owner for metadata, versions, rights and deletes, with the outbox in detail.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -95,7 +95,7 @@
    "chapter": "technique",
    "title": "It owns the facts about a file",
    "body": [
-    "Not the text, not the vectors. Only: which file, which version, who may see it, in which state, where it came from.",
+    "It knows which file, which version, who may see it, in which state, where it came from.",
     "All other services ask it, or listen to its events. If the index is lost, this service can start the rebuild."
    ],
    "metrics": {
@@ -214,7 +214,7 @@
    "title": "State and event in one step",
    "body": [
     "Register writes two rows in **one transaction**: the document, and an event in the `outbox` table. A small sender reads the outbox and sends to Service Bus.",
-    "So there is never a document without an event, or an event without a document."
+    "So there's never a document without an event, or an event without a document."
    ],
    "metrics": {
     "doc": "received",
@@ -295,7 +295,7 @@
    "chapter": "problem",
    "title": "Rights changed, 400 chunks are wrong",
    "body": [
-    "HR moves a folder. 50 documents, 400 chunks have old groups. New embedding is not needed! Only the field `groups` must change.",
+    "HR moves a folder. 50 documents, 400 chunks have old groups. New embedding isn't needed! Only the field `groups` must change.",
     "Event `document.acl_changed` goes to the index worker. It **merges** the new groups in the chunks. Ready in seconds, costs nearly nothing."
    ],
    "metrics": {
@@ -523,7 +523,7 @@
    "title": "Azure parts and scaling",
    "body": [
     "2 to 6 pods, on requests. PostgreSQL Flexible Server with standby in another zone, PgBouncer, one read replica for reports. The sender runs as a second container.",
-    "If it is down: chat still works, only new files wait. So its target is lower than the chat's."
+    "If it's down: chat still works, only new files wait. So its target is lower than the chat's."
    ],
    "metrics": {
     "doc": "-",
@@ -558,7 +558,8 @@
    "title": "Truth in one place",
    "body": [
     "Own metadata and rights, API with duplicates, outbox, cheap rights change, proved delete, nightly comparison.",
-    "The event `document.registered` now wakes the workers."
+    "The event `document.registered` now wakes the workers.",
+    "The nightly comparison looks boring. Build it early."
    ],
    "metrics": {
     "doc": {
@@ -640,10 +641,10 @@
  "ask": [
   {
    "q": "How do you handle a permission change on 50 documents?",
-   "a": "The document service saves new groups and sends an acl-changed event. The index worker merges only the groups field on the chunks, no re-embedding. Cache keys contain groups, so old answers are not served to wrong people."
+   "a": "The document service saves new groups and sends an acl-changed event. The index worker merges only the groups field on the chunks, no re-embedding. Cache keys contain groups, so old answers aren't served to wrong people."
   },
   {
-   "q": "How do you prove a document is really deleted?",
+   "q": "How do you prove a document is deleted?",
    "a": "Each store confirms its delete by event, the document service collects them, and state becomes deleted only when all answered. A timeout raises an alarm, and the audit list stays."
   }
  ],

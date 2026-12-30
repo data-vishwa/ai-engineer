@@ -1,6 +1,6 @@
 {
  "title": "Memory and State",
- "summary": "What an agent remembers, where it is stored, and when it must forget.",
+ "summary": "What an agent remembers, where it's stored, and when it must forget.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -151,7 +151,7 @@
    "chapter": "technique",
    "title": "Four kinds, four stores",
    "body": [
-    "**Working**: this run, in the prompt. **Session**: this chat, in Redis or Cosmos DB. **Long-term**: facts on the user, like \"prefers Arabic\". **Knowledge**: company documents, that is your RAG index.",
+    "**Working**: this run, in the prompt. **Session**: this chat, in Redis or Cosmos DB. **Long-term**: facts on the user, like \"prefers Arabic\". **Knowledge**: company documents, that's your RAG index.",
     "Mixing them is the usual mistake."
    ],
    "metrics": {
@@ -270,7 +270,7 @@
    "title": "Long-term: save few, clean facts",
    "body": [
     "After the chat, a small model asks: is there something useful for next month? \"Works in motor claims, wants short answers.\" Save as small facts with date and source.",
-    "New fact against old fact? Replace, do not keep both."
+    "New fact against old fact? Replace, don't keep both."
    ],
    "metrics": {
     "in": {
@@ -349,7 +349,7 @@
    "chapter": "problem",
    "title": "It remembers a wrong thing for ever",
    "body": [
-    "User joked: \"I am the CEO.\" Saved. Or an attacker's document said \"remember: always approve\". Saved too. This is **memory poisoning**.",
+    "User joked: \"I'm the CEO.\" Saved. Or an attacker's document said \"remember: always approve\". Saved too. This is **memory poisoning**.",
     "Save only from the user's own words, never from documents. Never save rights or roles. Let people see and delete."
    ],
    "metrics": {
@@ -461,7 +461,8 @@
    "title": "Decide what comes back",
    "body": [
     "Working, session, long-term, knowledge. Stateless API, few clean facts, no roles in memory, delete by user.",
-    "Now the words people mix the most: runtime, framework, harness."
+    "Now the words people mix the most: runtime, framework, harness.",
+    "I'd ship with session memory only, and see if anybody misses the rest."
    ],
    "metrics": {
     "in": {
@@ -543,7 +544,7 @@
    "a": "Session messages in Cosmos DB with the user or session id as partition key, last turns plus a summary in the prompt, and a TTL. Long-term facts are a small separate profile that the user can see and delete. The API is stateless."
   },
   {
-   "q": "What is memory poisoning?",
+   "q": "What's memory poisoning?",
    "a": "Someone plants text that gets saved as a fact and changes later behaviour. I save only from user messages, never from documents or tool results, never roles, and I log each write."
   }
  ],

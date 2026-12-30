@@ -1,6 +1,6 @@
 {
  "title": "Context Engineering",
- "summary": "Decide what goes in the window, in which order, and what stays out.",
+ "summary": "What goes in the window, in which order, and what stays out. I'd treat it as a budget.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -77,7 +77,7 @@
    "title": "Everything must fit on one table",
    "body": [
     "The **context window** is all tokens the model can see now: rules, chat history, documents, tool results, and also the answer. Nothing else exists for it.",
-    "Think of a work table. What is not on the table, the model cannot use."
+    "If a fact isn't in there, the model can't use it."
    ],
    "metrics": {
     "in": "5,840",
@@ -180,8 +180,8 @@
    "chapter": "technique",
    "title": "Give each part a clear job",
    "body": [
-    "A good prompt has separate blocks: **rules** (who you are, what is not allowed), **knowledge** (retrieved chunks with ids), **history** (short), and the **task** (question plus answer format).",
-    "Mark each block with clear tags. The model then does not mix a document line with your instruction."
+    "A good prompt has separate blocks: **rules** (who you're, what isn't allowed), **knowledge** (retrieved chunks with ids), **history** (short), and the **task** (question plus answer format).",
+    "Mark each block with clear tags. The model then doesn't mix a document line with your instruction."
    ],
    "metrics": {
     "in": {
@@ -285,7 +285,7 @@
    },
    "callout": {
     "kind": "warn",
-    "text": "Writing \"Today is 14:32:07\" on the first line gives zero cache hits. It is a very common mistake."
+    "text": "Writing \"Today is 14:32:07\" on the first line gives zero cache hits. It's a very common mistake."
    },
    "sources": [
     3
@@ -373,7 +373,7 @@
    "chapter": "tradeoff",
    "title": "What you lose",
    "body": [
-    "A summary drops details. If the user said \"claim 88213\" ten turns ago, the summary may lose it. So keep ids, numbers and decisions in a separate small state, not only in prose.",
+    "A summary drops details. If the user said \"claim 88213\" ten turns ago, the summary may lose it. So keep ids, numbers and decisions in a separate small state.",
     "Also every trimming rule is one more thing to test."
    ],
    "metrics": {
@@ -426,7 +426,8 @@
    "title": "Smallest set of useful tokens",
    "body": [
     "Context engineering is choosing the smallest set of tokens which gives the right answer. Clear blocks, stable part first, history short, exact facts in state.",
-    "Now, how do we find the right documents? By meaning. That needs embeddings."
+    "Now, how do we find the right documents? By meaning. That needs embeddings.",
+    "I'm not sure how long these numbers stay right, since windows keep growing. The habit of counting stays."
    ],
    "metrics": {
     "in": {
@@ -471,7 +472,7 @@
   },
   {
    "q": "How do you keep a 50 turn conversation working?",
-   "a": "Last few turns as they are, a rolling summary for older ones, and a structured state for ids and decisions. I test it with long conversations, because a normal single-question test never shows this problem."
+   "a": "Last few turns as they're, a rolling summary for older ones, and a structured state for ids and decisions. I test it with long conversations, because a normal single-question test never shows this problem."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its questions, sizes and timings are made up for teaching"

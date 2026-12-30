@@ -68,7 +68,7 @@
    "chapter": "insight",
    "title": "Why count at all?",
    "body": [
-    "\"50,000 users\" sounds huge. After counting it is maybe 7 questions per second. This is small for a web server and serious for a language model.",
+    "\"50,000 users\" sounds huge. After counting it's maybe 7 questions per second. This is small for a web server and serious for a language model.",
     "So the numbers show where the hard part is. Round everything, nobody wants 6.94."
    ],
    "metrics": {
@@ -101,7 +101,7 @@
    "chapter": "technique",
    "title": "Users to questions per second",
    "body": [
-    "30% active: 15,000 people. 4 questions each: 60,000 per day. The peak hour takes 20%: 12,000. That is 200 per minute. Inside the hour it jumps, so × 2: **400 per minute, about 7 per second**.",
+    "30% active: 15,000 people. 4 questions each: 60,000 per day. The peak hour takes 20%: 12,000. That's 200 per minute. Inside the hour it jumps, so × 2: **400 per minute, about 7 per second**.",
     "Say each assumption aloud."
    ],
    "metrics": {
@@ -145,7 +145,7 @@
    "title": "How many answers at the same time?",
    "body": [
     "**Little's law**: at the same time = per second × seconds each. 7 × 5 s = **35 answers streaming together**. One API pod can hold 100 streams.",
-    "So web servers are not the problem: 3 pods for safety are enough."
+    "So web servers aren't the problem: 3 pods for safety are enough."
    ],
    "metrics": {
     "qps": "7 per second",
@@ -289,7 +289,7 @@
    "title": "Round, and give a range",
    "body": [
     "These are guesses. If activity is 60% and not 30%, everything doubles. So say: \"7, maybe up to 15, my design must grow to that without a new architecture\".",
-    "Do not spend more than 3 minutes. Three numbers are enough: per second, tokens per minute, gigabytes."
+    "Don't spend more than 3 minutes. Three numbers are enough: per second, tokens per minute, gigabytes."
    ],
    "metrics": {
     "qps": "7 to 15",
@@ -323,7 +323,8 @@
    "title": "Three numbers on the left side",
    "body": [
     "7 per second, 1.2 million tokens per minute, 18 GB vectors. Web is easy, model quota is hard, index is medium.",
-    "The drawing can start."
+    "The drawing can start.",
+    "My assumptions may be wrong for your case. Saying them aloud is what counts."
    ],
    "metrics": {
     "qps": "7 per second",
@@ -357,7 +358,7 @@
  "ask": [
   {
    "q": "Estimate the load for 50,000 users.",
-   "a": "30 percent active, 4 questions each is 60,000 a day. Peak hour 20 percent, doubled for spikes: 400 a minute, 7 a second. With 3,000 tokens each it is 1.2 million tokens a minute. So model capacity is the hard part, not the web tier."
+   "a": "30 percent active, 4 questions each is 60,000 a day. Peak hour 20 percent, doubled for spikes: 400 a minute, 7 a second. With 3,000 tokens each it's 1.2 million tokens a minute. So model capacity is the hard part."
   },
   {
    "q": "How many API pods for that?",

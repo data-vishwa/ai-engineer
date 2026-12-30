@@ -1,6 +1,6 @@
 {
  "title": "The AI Services",
- "summary": "Foundry models, Document Intelligence, Content Safety, Speech and more: which one for which job.",
+ "summary": "Models, document reading, safety, speech: which service for which job.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -85,7 +85,7 @@
   {
    "short": "Family",
    "chapter": "technique",
-   "title": "Not only the chat model",
+   "title": "Seven services, seven quotas",
    "body": [
     "Cedar Assist uses seven AI services: chat models, embeddings, reranking, document reading, picture understanding, content safety and speech.",
     "Each has its own quota, its own price unit, and its own failure. Draw them as separate boxes."
@@ -121,7 +121,7 @@
   {
    "short": "Models",
    "chapter": "technique",
-   "title": "Three model deployments, not one",
+   "title": "Three model deployments",
    "body": [
     "**Main**: good chat model, for answers. **Small**: for rewrite, routing, grading. **Embedding**: two deployments, one for live questions and one for loading files.",
     "Why two? Loading a million PDFs would eat the quota of the live chat."
@@ -345,7 +345,7 @@
   {
    "short": "Speech",
    "chapter": "technique",
-   "title": "Voice for hands that are busy",
+   "title": "Voice, for people with busy hands",
    "body": [
     "A technician with gloves wants to speak. **Speech to text**, then the normal chat flow, then **text to speech**. Or a realtime voice model that does all in one, faster and more natural, but dearer and harder to check.",
     "For facts from documents, the three-step way keeps your citations and checks."
@@ -463,7 +463,8 @@
    "title": "A box, a quota, a price",
    "body": [
     "Four model deployments, right document model, safety on both sides, voice by three steps, quota table in week one.",
-    "So far for all apps. Now what a **mobile** app needs on top."
+    "So far for all apps. Now what a **mobile** app needs on top.",
+    "Ask for quota in week one. I can't say this often enough."
    ],
    "metrics": {
     "svc": {

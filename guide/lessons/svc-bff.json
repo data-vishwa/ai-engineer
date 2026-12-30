@@ -1,6 +1,6 @@
 {
  "title": "LLD: Mobile BFF",
- "summary": "The small service made only for phones: endpoints, limits, and what it must not do.",
+ "summary": "A small service made for phones: endpoints, limits, and what it must not do.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -620,7 +620,8 @@
    "title": "Thin, tolerant, made for one screen",
    "body": [
     "One call per screen, soft failures, own message id, resume by number, no logic, scale on open requests.",
-    "Behind it stand the two services which do the main work."
+    "Behind it stand the two services which do the main work.",
+    "If your app has three screens, you may not need it yet."
    ],
    "metrics": {
     "call": {
@@ -688,7 +689,7 @@
  ],
  "ask": [
   {
-   "q": "What is a BFF and do you need one?",
+   "q": "What's a BFF and do you need one?",
    "a": "A small backend for one client type. It joins calls, cuts data and handles app versions. For mobile on weak networks I like it. If web and mobile show the same data and there are few screens, I start without it."
   }
  ],

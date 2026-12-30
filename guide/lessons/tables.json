@@ -1,6 +1,6 @@
 {
  "title": "Tables in RAG",
- "summary": "Why tables break, and four ways to make their numbers findable and right.",
+ "summary": "Why tables break, and four ways to keep the right number in the right column.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -399,7 +399,7 @@
    "chapter": "technique",
    "title": "Step 4: big tables go to a database",
    "body": [
-    "A 20,000 row Excel is not a document, it is data. Chunks can find one row but cannot sum a column.",
+    "A 20,000 row Excel isn't a document, it's data. Chunks can find one row but can't sum a column.",
     "Load it to SQL, and let the question go through text to SQL. Rule of thumb: need to count, sum or sort? Not RAG."
    ],
    "metrics": {
@@ -531,7 +531,8 @@
    "title": "Search the words, read the cells",
    "body": [
     "Detect and join, summary for search, full table for the model, row facts for lookups, database for big ones.",
-    "Pictures have the same problem, only harder: they have no words at all."
+    "Pictures have the same problem, only harder: they have no words at all.",
+    "Tables are where I'd expect the first complaint from users."
    ],
    "metrics": {
     "ok": "94%",

@@ -139,7 +139,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "You already run AKS with a platform team, so I use it. Without that team I would take Container Apps."
+    "text": "You already run AKS with a platform team, so I use it. Without that team I'd take Container Apps."
    },
    "sources": [
     1,
@@ -152,7 +152,7 @@
    "title": "Draw the cluster once",
    "body": [
     "Three pools: system, API (3 zones), workers on spot machines from zero to 10 nodes. Namespaces: `chat`, `ingest`. No GPU pool, because models are hosted.",
-    "Not more. Nobody wants to see 40 pods on the board."
+    "Stop there. Nobody wants to see 40 pods on the board."
    ],
    "metrics": {
     "min": "36",
@@ -444,7 +444,7 @@
    "title": "Private, no passwords",
    "body": [
     "All data and model services by private endpoint. Pods use workload identity: chat may read the index, workers may write. One public door. Outgoing traffic by firewall.",
-    "This is 30 seconds of talk. It is expected at senior level, so do not wait to be asked."
+    "This is 30 seconds of talk. It's expected at senior level, so don't wait to be asked."
    ],
    "metrics": {
     "min": "38",
@@ -619,7 +619,7 @@
    "chapter": "tradeoff",
    "title": "Give one cost line",
    "body": [
-    "\"60,000 answers a day at about 1 cent is 600 dollars a day for models, more than all servers together. So I watch tokens, not CPUs. I would check current prices before I promise it.\"",
+    "\"60,000 answers a day at about 1 cent is 600 dollars a day for models, more than all servers together. So I watch tokens. I'd check current prices before I promise it.\"",
     "And a plan: 6 weeks to first 500 users, then by department."
    ],
    "metrics": {
@@ -653,7 +653,8 @@
    "title": "Real, and possible to run",
    "body": [
     "Names with reasons, 3 pools, 2 signals, private with identities, safe delivery, one cost line.",
-    "Five minutes left. The last lesson puts all words together, as you would speak them."
+    "Five minutes left. The last lesson puts all words together, as you would speak them.",
+    "If they use another cloud, the boxes stay and the names change."
    ],
    "metrics": {
     "min": "40",
@@ -736,7 +737,7 @@
   },
   {
    "q": "Why not put everything in Foundry?",
-   "a": "For a simple internal bot I would consider it. Here we have own ingestion logic, an AKS team and strict rights, so I use Foundry for models, safety and evaluation, and keep the services on AKS. I can move the agent part later."
+   "a": "For a simple internal bot I'd consider it. Here we have own ingestion logic, an AKS team and strict rights, so I use Foundry for models, safety and evaluation, and keep the services on AKS. I can move the agent part later."
   }
  ],
  "illustrative": "A practice interview. The company, the answers and all numbers are invented. Service limits come from the linked docs"

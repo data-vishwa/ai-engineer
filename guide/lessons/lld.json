@@ -166,7 +166,7 @@
    "title": "1. The interface first",
    "body": [
     "What goes in, what comes out, what can go wrong. Write 5 lines of code or a small table.",
-    "Notice: the user is an argument, not optional. So nobody can call search without rights. Good design makes the wrong thing hard."
+    "Notice: the user is a required argument. So nobody can call search without rights. Good design makes the wrong thing hard."
    ],
    "metrics": {
     "open": "retrieval",
@@ -268,7 +268,7 @@
    "title": "3. The data structure",
    "body": [
     "Index fields: id, doc_id, text, vector, title path, page, groups, status, version, language, updated. For each: searchable? filterable? returned?",
-    "`groups` is filterable but **not returned**, because it is internal."
+    "`groups` is filterable but **not returned**, because it's internal."
    ],
    "metrics": {
     "open": "retrieval",
@@ -303,7 +303,7 @@
    "chapter": "technique",
    "title": "4. States, for the other box",
    "body": [
-    "For ingestion the heart is a **state machine**: received, parsed, chunked, embedded, indexed. Or failed, with reason and count of tries. Or deleted.",
+    "For ingestion, draw a **state machine**: received, parsed, chunked, embedded, indexed. Or failed, with reason and count of tries. Or deleted.",
     "Draw circles with arrows. Say who changes the state, and what happens if the worker dies in the middle."
    ],
    "metrics": {
@@ -403,10 +403,10 @@
   {
    "short": "Pattern",
    "chapter": "insight",
-   "title": "Name the pattern when it is there",
+   "title": "Name the pattern when it's there",
    "body": [
     "Interface with two implementations: **adapter** or **strategy**. Stop calling a sick service: **circuit breaker**. Safe event: **outbox**. One chunker per file type: **strategy with a registry**.",
-    "Name it in passing. Do not give a lecture on patterns."
+    "Name it in passing. Don't give a lecture on patterns."
    ],
    "metrics": {
     "open": "ingestion",
@@ -440,7 +440,7 @@
    "chapter": "tradeoff",
    "title": "Stop at the right depth",
    "body": [
-    "Do not write 60 lines of code on the board. Interface, five fields, one state picture, three errors. Then: \"I can go into the code or go back to the big picture\".",
+    "Don't write 60 lines of code on the board. Interface, five fields, one state picture, three errors. Then: \"I can go into the code or go back to the big picture\".",
     "If they look at the clock, go up one level."
    ],
    "metrics": {
@@ -481,7 +481,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "That is the inside of retrieval. Should I go one level deeper, or do you want to see another part?"
+    "text": "That's the inside of retrieval. Should I go one level deeper, or do you want to see another part?"
    },
    "sources": [
     1
@@ -493,7 +493,8 @@
    "title": "Interface, steps, data, states, errors",
    "body": [
     "Same five things for any box. With times, limits and plan B. Name patterns shortly, then stop.",
-    "One more drawing type helps when time and order matter: the sequence diagram."
+    "One more drawing type helps when time and order matter: the sequence diagram.",
+    "Pick the box you know best. This isn't the time to learn."
    ],
    "metrics": {
     "open": "any box",

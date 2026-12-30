@@ -1,6 +1,6 @@
 {
  "title": "Draw the Question Side",
- "summary": "Minutes 18 to 27: from the question to the cited answer in under two seconds.",
+ "summary": "Minutes 18 to 27: from the question to a cited answer in under two seconds.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -306,7 +306,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Security is in retrieval, not in the prompt. And the cache key contains the groups too."
+    "text": "Security is in retrieval. And the cache key contains the groups too."
    },
    "sources": [
     3,
@@ -318,8 +318,8 @@
    "chapter": "technique",
    "title": "Inside retrieval, with times",
    "body": [
-    "Rewrite if there is history 250 ms. Embed 60. Hybrid search 50 candidates 80. Rerank 200. Best 5 above the minimum score. Together about 600 ms.",
-    "No good chunk? Say \"not found\", and do not call the model."
+    "Rewrite if there's history 250 ms. Embed 60. Hybrid search 50 candidates 80. Rerank 200. Best 5 above the minimum score. Together about 600 ms.",
+    "No good chunk? Say \"not found\", and don't call the model."
    ],
    "metrics": {
     "min": "22",
@@ -709,7 +709,7 @@
    "chapter": "tradeoff",
    "title": "\"What if they ask how many claims we had?\"",
    "body": [
-    "A nice trap question. RAG can not count. You say: \"I would add a router. Count questions go to text to SQL with checked templates, on read-only views. I keep it out of version one, but the place in the drawing is here.\"",
+    "A nice trap question. RAG can't count. You say: \"I'd add a router. Count questions go to text to SQL with checked templates, on read-only views. I keep it out of version one, but the place in the drawing is here.\"",
     "Draw a dashed box. You show the future without building it now."
    ],
    "metrics": {
@@ -787,7 +787,8 @@
    "title": "A complete HLD",
    "body": [
     "Login, API, retrieval with rights, gateway, model, stream, sessions, feedback. First word 1.3 s on paper.",
-    "Now the interviewer smiles and says: \"Fine. And what happens on Monday morning?\""
+    "Now the interviewer smiles and says: \"Fine. And what happens on Monday morning?\"",
+    "The 1.3 seconds is an estimate. Say so in the room."
    ],
    "metrics": {
     "min": "27",

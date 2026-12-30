@@ -183,7 +183,7 @@
    "title": "The cluster gateway",
    "body": [
     "Inside AKS, the **Gateway API** describes the routes. AKS offers it managed, by the application routing add-on, or by Application Gateway for Containers.",
-    "Attention, old tutorials: the Ingress NGINX project was retired in March 2026. Do not start a new system on it."
+    "Attention, old tutorials: the Ingress NGINX project was retired in March 2026. Don't start a new system on it."
    ],
    "metrics": {
     "hop": "gateway",
@@ -260,7 +260,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would use the Gateway API. Ingress NGINX is retired, so I would not build new things on it."
+    "text": "I'd use the Gateway API. Ingress NGINX is retired, so I wouldn't build new things on it."
    },
    "sources": [
     3,
@@ -393,7 +393,7 @@
    "chapter": "technique",
    "title": "Long streams need care on every hop",
    "body": [
-    "Timeout at least 240 s, buffering off, heartbeat each 15 s, compression off for `text/event-stream`. And balance by **open requests**, not round robin, because one stream can be 60 times longer than another.",
+    "Timeout at least 240 s, buffering off, heartbeat each 15 s, compression off for `text/event-stream`. And balance by **open requests**, because one stream can be 60 times longer than another.",
     "Test with a 90 second answer through the full path. Do it before the first demo."
    ],
    "metrics": {
@@ -537,7 +537,7 @@
   {
    "short": "Goodbye",
    "chapter": "technique",
-   "title": "How a pod says goodbye",
+   "title": "How a pod stops",
    "body": [
     "1. Kubernetes marks it \"terminating\". 2. `preStop` waits 10 s, so the gateways forget it. 3. The app gets SIGTERM: readiness off, no new requests. 4. Open streams finish, maximum 110 s. 5. End.",
     "Test: deploy 10 times in a row during a load test. Cut answers must be zero."
@@ -632,8 +632,9 @@
    "chapter": "recap",
    "title": "A table for every hop",
    "body": [
-    "Hops, Gateway API, TLS by Key Vault, honest probes, stream settings, spread connections, soft goodbye.",
-    "The road is ready. Open the gates: the users come."
+    "Hops, Gateway API, TLS by Key Vault, correct probes, stream settings, spread connections, clean shutdown.",
+    "Now the users come.",
+    "I'd draw this table once and keep it on the wall."
    ],
    "metrics": {
     "hop": {
@@ -677,7 +678,7 @@
   },
   {
    "q": "Readiness versus liveness?",
-   "a": "Readiness decides if the pod gets traffic, liveness decides if it is restarted. Liveness must check only the process itself. Dependencies go to readiness at most, with care, or all pods leave together."
+   "a": "Readiness decides if the pod gets traffic, liveness decides if it's restarted. Liveness must check only the process itself. Dependencies go to readiness at most, with care, or all pods leave together."
   }
  ],
  "illustrative": "Cedar Assist is an invented app for 50,000 users. Its traffic, timings, sizes and prices are made up. Limits come from the linked Microsoft pages"

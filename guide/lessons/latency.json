@@ -1,6 +1,6 @@
 {
  "title": "The Latency Budget",
- "summary": "Where 8 seconds go, and how to bring the first word under 1.5 seconds.",
+ "summary": "Where 8 seconds go, and how I'd bring the first word under 1.5.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -94,7 +94,7 @@
   {
    "short": "8 seconds",
    "chapter": "problem",
-   "title": "Users say: it is slow",
+   "title": "Users say: it's slow",
    "body": [
     "Cedar's bot needs 8 seconds before any word is seen. Everyone has an idea: \"take another database\", \"buy more servers\".",
     "Stop. First a trace, then a decision."
@@ -197,7 +197,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would open a trace first. In RAG the model steps usually dominate, not the vector search."
+    "text": "I'd open a trace first. In RAG the model steps usually take most of the time."
    },
    "sources": [
     1
@@ -208,7 +208,7 @@
    "chapter": "technique",
    "title": "1. Stream the words",
    "body": [
-    "Send each token as it comes, with server-sent events. The user starts reading when writing starts, not when it ends.",
+    "Send each token as it comes, with server-sent events. The user starts reading as soon as writing starts.",
     "Total time is the same, but the feeling is completely different. Also show progress: \"Searching policies...\"."
    ],
    "metrics": {
@@ -244,7 +244,7 @@
    "chapter": "technique",
    "title": "2. Do things together",
    "body": [
-    "Login check, rewrite and loading the history do not depend on each other. Keyword and vector search also not. Run them in parallel.",
+    "Login check, rewrite and loading the history don't depend on each other. Keyword and vector search also not. Run them in parallel.",
     "You can even start the search with the raw question while the rewrite runs, and use it if nothing changed."
    ],
    "metrics": {
@@ -430,7 +430,7 @@
   {
    "short": "Tail",
    "chapter": "insight",
-   "title": "Look at p95, not the average",
+   "title": "Look at p95",
    "body": [
     "Average is 1.2 s, but 1 of 20 users waits 6 s. Reasons: model queue, a retry, a cold pod, one long document.",
     "Set a **timeout for each step** with a plan B: rerank over 400 ms, then use RRF order. Rewrite over 800 ms, then use the raw question."
@@ -462,7 +462,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Every step gets a time budget and a degraded path. I would rather give a slightly worse answer than a late one."
+    "text": "Every step gets a time budget and a degraded path. I'd rather give a slightly worse answer than a late one."
    },
    "sources": [
     5
@@ -474,7 +474,7 @@
    "title": "What you give up",
    "body": [
     "Fewer chunks can miss a detail. A small model can rewrite wrongly. Short answers can feel poor. So run your test set after **each** change.",
-    "Cedar lost 1 point of quality and won 6.6 seconds. Good deal, and it is written down."
+    "Cedar lost 1 point of quality and won 6.6 seconds. Good deal, and it's written down."
    ],
    "metrics": {
     "first": {
@@ -522,7 +522,8 @@
    "title": "Measure, stream, cut, limit",
    "body": [
     "Trace first. Stream. Parallel. Small models for small jobs. Less input and output. Timeouts with plan B.",
-    "The fastest call is the one you never make. That is caching."
+    "The fastest call is the one you never make. That's caching.",
+    "My order is a preference, and your trace may tell a different story. Follow the trace."
    ],
    "metrics": {
     "first": "1.2 s",

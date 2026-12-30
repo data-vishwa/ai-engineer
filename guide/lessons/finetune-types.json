@@ -1,6 +1,6 @@
 {
  "title": "Types of Fine-Tuning",
- "summary": "SFT, DPO, RFT, distillation, LoRA, QLoRA: what is what.",
+ "summary": "SFT, DPO, RFT, distillation, LoRA, QLoRA. Two simple questions sort them all.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -98,7 +98,7 @@
    "chapter": "insight",
    "title": "Two different questions",
    "body": [
-    "People mix them. Question one: **what signal** do you train on? Examples, preferences, or a grader. That is SFT, DPO, RFT. Question two: **which weights** move? All, or a small add-on. That is full or LoRA.",
+    "People mix them. Question one: **what signal** do you train on? Examples, preferences, or a grader. That's SFT, DPO, RFT. Question two: **which weights** move? All, or a small add-on. That's full or LoRA.",
     "You can combine: SFT with LoRA is the usual choice."
    ],
    "metrics": {
@@ -211,10 +211,10 @@
   {
    "short": "DPO",
    "chapter": "technique",
-   "title": "DPO: this one, not that one",
+   "title": "DPO: show it the better answer",
    "body": [
     "**Direct Preference Optimization**. For one question give two answers: preferred and rejected. The model moves toward the first.",
-    "Good when there is no single right answer: tone, length, politeness. It replaced much of classic RLHF work, because it needs no separate reward model."
+    "Good when there's no single right answer: tone, length, politeness. It replaced much of classic RLHF work, because it needs no separate reward model."
    ],
    "metrics": {
     "data": "pairs of answers",
@@ -309,7 +309,7 @@
    "title": "RFT: a grader gives points",
    "body": [
     "**Reinforcement fine-tuning**. You give tasks and a **grader**, a program that scores answers. The model tries, gets points, and learns what works. For reasoning tasks with checkable results: a code that must run, a sum that must be right.",
-    "Danger: a weak grader gets cheated. The model learns to win points, not to be right."
+    "Danger: a weak grader gets cheated. The model learns to win points and forgets to be right."
    ],
    "metrics": {
     "data": "tasks + grader",
@@ -374,7 +374,7 @@
    "title": "Distillation: big teaches small",
    "body": [
     "The big model writes thousands of good answers. People check a part. The small model learns from them with SFT.",
-    "Result: near quality for your narrow task, cheaper and faster. Check the licence of the big model: some do not allow training other models with its output."
+    "Result: near quality for your narrow task, cheaper and faster. Check the licence of the big model: some don't allow training other models with its output."
    ],
    "metrics": {
     "data": {
@@ -569,7 +569,8 @@
    "title": "Signal and weights",
    "body": [
     "SFT for examples, DPO for taste, RFT for checkable tasks, distillation for cheaper. LoRA for small training, QLoRA for small GPU.",
-    "Default answer: SFT with LoRA, on clean data. Next we do one from start to end."
+    "Default answer: SFT with LoRA, on clean data. Next we do one from start to end.",
+    "RFT is the one I'd call least settled. Watch it."
    ],
    "metrics": {
     "data": {

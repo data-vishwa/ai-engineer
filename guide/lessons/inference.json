@@ -1,6 +1,6 @@
 {
  "title": "What Happens During Inference",
- "summary": "Prefill, decode, KV cache and batching. This is the base for every latency question.",
+ "summary": "Two waits, two sets of fixes. I'd learn this before any latency question.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -130,8 +130,8 @@
    "chapter": "technique",
    "title": "Prefill: read everything at once",
    "body": [
-    "In **prefill** the GPU processes all input tokens together. It is heavy on computing. More input means longer wait before the first word.",
-    "So a prompt with 20 chunks instead of 5 does not only cost more. It also delays the first token."
+    "In **prefill** the GPU processes all input tokens together. It's heavy on computing. More input means longer wait before the first word.",
+    "So a prompt with 20 chunks instead of 5 doesn't only cost more. It also delays the first token."
    ],
    "metrics": {
     "ttft": {
@@ -208,7 +208,7 @@
    "chapter": "technique",
    "title": "Decode: write one by one",
    "body": [
-    "In **decode** the GPU makes one token per round. Each round is small, but it must read the model weights from memory again. Memory speed is the limit here, not computing.",
+    "In **decode** the GPU makes one token per round. Each round is small, but it must read the model weights from memory again. Memory speed is the limit here.",
     "So TPOT depends on model size, memory bandwidth and how many users share the GPU."
    ],
    "metrics": {
@@ -574,7 +574,8 @@
    "title": "Two waits, two groups of fixes",
    "body": [
     "Long wait before first word: shorten the input, reuse the prefix, reduce queue. Slow writing: smaller model, shorter output, faster serving.",
-    "Streaming does not make it faster, but the user starts reading at 0.6 s and not at 6.6 s."
+    "Streaming doesn't make it faster, but the user starts reading at 0.6 s and not at 6.6 s.",
+    "I still find the memory part the hardest to explain simply. Practise it aloud."
    ],
    "metrics": {
     "ttft": "prefill + queue",
@@ -621,7 +622,7 @@
    "a": "Is it slow to start, or slow while writing? Slow start means long prompt, queue, or steps before the model like retrieval. Slow writing means output length, model size or a crowded GPU. I look at the trace for the time of each part."
   },
   {
-   "q": "What is the KV cache and what is its cost?",
+   "q": "What's the KV cache and what is its cost?",
    "a": "It keeps attention keys and values of past tokens so we don't compute them again. The cost is GPU memory that grows with context length and number of active users, so often memory is what limits concurrency."
   },
   {

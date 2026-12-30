@@ -1,6 +1,6 @@
 {
  "title": "Environments and Landing Zone",
- "summary": "Before the first pod: subscriptions, environments, and everything as code.",
+ "summary": "What comes before the first pod: subscriptions, environments, everything as code.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -67,7 +67,7 @@
    "title": "The portal cluster nobody can repeat",
    "body": [
     "Someone clicked a cluster together in the portal. It works. Six months later production is needed, and nobody remembers the 60 settings.",
-    "The first deployment decision is not a pod. It is: **nothing by hand**."
+    "The first deployment decision is this: **nothing by hand**."
    ],
    "metrics": {
     "env": {
@@ -616,10 +616,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Ground first, then houses",
+   "title": "Environments first",
    "body": [
     "Landing zone, three environments, modules with parameters, right order, no drift.",
-    "The ground is ready. Now build the cluster on it."
+    "Now build the cluster.",
+    "The first week feels slow. After that it goes quickly."
    ],
    "metrics": {
     "env": {

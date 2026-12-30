@@ -1,6 +1,6 @@
 {
  "title": "Build the Cluster",
- "summary": "From an empty subnet to a production AKS cluster: every important setting with its reason.",
+ "summary": "From an empty subnet to a production cluster, with the reason behind each setting.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -72,8 +72,8 @@
    "chapter": "technique",
    "title": "The base settings",
    "body": [
-    "Standard tier for the SLA. Three zones. **CNI Overlay**, so pods do not use company addresses. **Cilium** for network policy. Workload identity on. Private API server. KEDA on. Registry attached.",
-    "Most of these can not be changed later, or only with pain. So decide them now."
+    "Standard tier for the SLA. Three zones. **CNI Overlay**, so pods don't use company addresses. **Cilium** for network policy. Workload identity on. Private API server. KEDA on. Registry attached.",
+    "Most of these can't be changed later, or only with pain. So decide them now."
    ],
    "metrics": {
     "node": "3",
@@ -259,7 +259,7 @@
    "title": "How many pods fit on a node?",
    "body": [
     "D8 has 8 cores and 32 GB. The system takes some, about 7.8 cores and 27 GB stay. chat-api asks 0.25 core and 512 MB: by CPU 31 pods, by memory 54. So **31**.",
-    "All online services at peak ask about 30 cores: 4 nodes. One zone may die: 6 nodes. That is the honest number."
+    "All online services at peak ask about 30 cores: 4 nodes. One zone may die: 6 nodes. That's the honest number."
    ],
    "metrics": {
     "node": {
@@ -463,7 +463,7 @@
    "title": "Or let AKS Automatic do it",
    "body": [
     "Much of this lesson is already inside **AKS Automatic**: node management, scaling, safe settings. You lose some control on pools and network.",
-    "In an interview say both: \"I would start with Automatic, and take Standard here because we need our own spot pool rules and network plan\". Then you show the settings."
+    "In an interview say both: \"I'd start with Automatic, and take Standard here because we need our own spot pool rules and network plan\". Then you show the settings."
    ],
    "metrics": {
     "node": "over 3 zones",
@@ -506,7 +506,8 @@
    "title": "A cluster you can defend",
    "body": [
     "Network decided, three pools, nodes counted with one zone lost, quotas, restricted pods, spread and budget.",
-    "The house stands, but it is empty. How does code move in?"
+    "The cluster is empty. Next: getting code into it.",
+    "Your platform team may have other rules. Ask why before you argue."
    ],
    "metrics": {
     "node": {
@@ -546,7 +547,7 @@
  "ask": [
   {
    "q": "Which AKS settings must be right from the first day?",
-   "a": "Network plugin and address ranges, private API server, zones, node subnet, identity mode. They are hard to change. Pools, autoscaler limits and add-ons can change later."
+   "a": "Network plugin and address ranges, private API server, zones, node subnet, identity mode. They're hard to change. Pools, autoscaler limits and add-ons can change later."
   },
   {
    "q": "How do you calculate the number of nodes?",

@@ -1,6 +1,6 @@
 {
  "title": "Serving Your Own Model",
- "summary": "vLLM on GPUs: size it, scale it, and know when it is worth it.",
+ "summary": "Your own model on GPUs: does it fit, how many users, and is it worth it?",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -171,7 +171,7 @@
   {
    "short": "Engine",
    "chapter": "technique",
-   "title": "Do not write your own server",
+   "title": "Don't write your own server",
    "body": [
     "**vLLM** and similar engines give continuous batching, paged KV cache, prefix caching, quantisation, LoRA adapters and an OpenAI-style API. A simple Python loop with one request at a time wastes most of the GPU.",
     "The vLLM paper reports 2 to 4 times more throughput than earlier systems."
@@ -219,7 +219,7 @@
    "chapter": "problem",
    "title": "A new GPU pod needs 8 minutes",
    "body": [
-    "New node 4 minutes, image 1, model from storage 3. If you scale when users already wait, it is too late.",
+    "New node 4 minutes, image 1, model from storage 3. If you scale when users already wait, it's too late.",
     "Help: keep minimum 2 replicas, model files on fast disk or in the node image, scale early, and use the hosted model as overflow through the gateway."
    ],
    "metrics": {
@@ -254,7 +254,7 @@
   {
    "short": "Signal",
    "chapter": "technique",
-   "title": "Scale on the queue, not on CPU",
+   "title": "Scale on the queue",
    "body": [
     "CPU is quiet while the GPU burns. GPU use is 100% also with few users, because of batching. Good signals: **requests waiting** in vLLM, or KV cache use.",
     "KEDA reads this number from Prometheus and adds pods."
@@ -401,7 +401,8 @@
    "title": "Fit, engine, start, signal",
    "body": [
     "Weights plus KV cache, a real engine, warm replicas, scale on waiting requests, overflow to hosted model, honest cost math.",
-    "Models are done. Now the platform around them: Azure."
+    "Models are done. Now the platform around them: Azure.",
+    "For many teams my answer would be: stay with the hosted model for now."
    ],
    "metrics": {
     "mem": "planned",

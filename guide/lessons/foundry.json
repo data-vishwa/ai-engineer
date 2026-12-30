@@ -1,6 +1,6 @@
 {
  "title": "Microsoft Foundry",
- "summary": "What is inside Foundry, and which part you use for what.",
+ "summary": "What's inside Foundry, and which part I'd use for what.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -91,8 +91,8 @@
    "chapter": "problem",
    "title": "\"We use Foundry\" says nothing",
    "body": [
-    "Foundry is a big house with many rooms: models, agents, tools, search, evaluation, training, safety. When you say in an interview \"I will use Foundry\", the next question is: which part, and why?",
-    "Let us walk through the rooms."
+    "Foundry has many parts: models, agents, tools, search, evaluation, training, safety. When you say in an interview \"I'll use Foundry\", the next question is: which part, and why?",
+    "Here they are, one by one."
    ],
    "metrics": {
     "part": "all",
@@ -471,7 +471,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would use Foundry for models, evaluation and safety from day one, and decide on the agent runtime after we know the network and control needs."
+    "text": "I'd use Foundry for models, evaluation and safety from day one, and decide on the agent runtime after we know the network and control needs."
    },
    "sources": [
     4,
@@ -481,10 +481,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Name the room",
+   "title": "Name the part you use",
    "body": [
     "Resource and project, model deployments, prompt or hosted agents, knowledge, evaluation, training. Always say which part and why.",
-    "Foundry is one box in a bigger Azure picture. Now all boxes."
+    "Foundry is one box in a bigger Azure picture. Now all boxes.",
+    "Names change here every few months. Say what the part does and you're safe."
    ],
    "metrics": {
     "part": {
@@ -562,7 +563,7 @@
  ],
  "ask": [
   {
-   "q": "What is Microsoft Foundry and what would you use from it?",
+   "q": "What's Microsoft Foundry and what would you use from it?",
    "a": "A platform for models, agents, knowledge, evaluation and training. I normally take model deployments, content safety, tracing and evaluation first. For agents I choose prompt agents for simple cases, hosted agents or AKS for own logic."
   },
   {

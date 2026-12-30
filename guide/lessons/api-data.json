@@ -1,6 +1,6 @@
 {
  "title": "API and Data Model",
- "summary": "Endpoints, tables and keys for an AI chat, the part many people forget.",
+ "summary": "Endpoints, tables and keys for an AI chat. The part that's easy to forget.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -63,7 +63,7 @@
    "chapter": "problem",
    "title": "\"And how does the app call it?\"",
    "body": [
-    "Beautiful RAG drawing, then this simple question, and silence. API and data model show that you build products, not demos.",
+    "Beautiful RAG drawing, then this simple question, and silence. API and data model show that you've shipped a product.",
     "Five endpoints and four data sets are enough."
    ],
    "metrics": {
@@ -131,7 +131,7 @@
    "title": "Five endpoints",
    "body": [
     "Create chat, send message (streams), read chat, give feedback, delete chat. Version in the path: `/v1`. The user comes from the **token**, never from the body.",
-    "The client sends its own message id, so a repeated send does not create two answers."
+    "The client sends its own message id, so a repeated send doesn't create two answers."
    ],
    "metrics": {
     "ep": {
@@ -214,7 +214,7 @@
    "title": "Four data sets",
    "body": [
     "**Documents**: id, family, version, status, hash, source, state. **Chunks**: in the search index. **Chats and messages**. **Feedback and traces**.",
-    "Documents fit in PostgreSQL, because of relations and states. Chats fit in Cosmos DB, because they are big and always read by one key."
+    "Documents fit in PostgreSQL, because of relations and states. Chats fit in Cosmos DB, because they're big and always read by one key."
    ],
    "metrics": {
     "ep": "5",
@@ -312,8 +312,8 @@
    "chapter": "problem",
    "title": "Can I open your chat?",
    "body": [
-    "GET /v1/chats/c_81 with **my** token. If the server only looks for c_81, I read your chat. This error is called broken object level authorization, and it is very common.",
-    "Check the owner on each request. Microsoft's baseline says the same: the agent service does not do it for you."
+    "GET /v1/chats/c_81 with **my** token. If the server only looks for c_81, I read your chat. This error is called broken object level authorization, and it's very common.",
+    "Check the owner on each request. Microsoft's baseline says the same: the agent service doesn't do it for you."
    ],
    "metrics": {
     "ep": "5",
@@ -372,7 +372,7 @@
    },
    "callout": {
     "kind": "warn",
-    "text": "A long random id is not protection. Ids end up in logs and screenshots."
+    "text": "A long random id isn't protection. Ids end up in logs and screenshots."
    },
    "sources": [
     1
@@ -384,7 +384,8 @@
    "title": "Five endpoints, four data sets",
    "body": [
     "Stream by SSE, idempotency key, owner check, partition key from the reading pattern, versions saved with each answer.",
-    "All tools are in your hand. Now two full cases, box by box."
+    "All tools are in your hand. Now two full cases, box by box.",
+    "The owner check is the line I'd look for first."
    ],
    "metrics": {
     "ep": "5",

@@ -1,6 +1,6 @@
 {
  "title": "Understanding the Question",
- "summary": "Rewrite, split, expand or route the question before you search.",
+ "summary": "Rewrite, split, filter or route the question before you search. And know when to do nothing.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -98,7 +98,7 @@
    "chapter": "problem",
    "title": "\"And for Basic?\"",
    "body": [
-    "People do not type perfect questions. After asking about flood in Home Plus, they write only \"and for Basic?\". Searching these three words finds nothing useful.",
+    "People don't type perfect questions. After asking about flood in Home Plus, they write only \"and for Basic?\". Searching these three words finds nothing useful.",
     "In tests we write clean questions. In production we get this."
    ],
    "metrics": {
@@ -165,8 +165,8 @@
    "chapter": "technique",
    "title": "Make it stand alone",
    "body": [
-    "A small fast model reads the last turns and writes a full question: \"What is the flood limit in the Basic plan?\" Search with this.",
-    "Do it only when there is history. For a first clean question you would pay 300 ms for nothing."
+    "A small fast model reads the last turns and writes a full question: \"What's the flood limit in the Basic plan?\" Search with this.",
+    "Do it only when there's history. For a first clean question you would pay 300 ms for nothing."
    ],
    "metrics": {
     "hit": {
@@ -248,7 +248,7 @@
    "title": "Split a double question",
    "body": [
     "\"Compare flood cover in Basic and Home Plus, and who approves?\" This is three questions. One search gives a mix that answers none well.",
-    "Split in parts, search them **in parallel**, then give all results together. Time is one search, not three."
+    "Split in parts, search them **in parallel**, then give all results together. You wait for one search only."
    ],
    "metrics": {
     "hit": {
@@ -441,7 +441,7 @@
    "chapter": "technique",
    "title": "Take filters from the question",
    "body": [
-    "\"Flood limit in the 2025 Home Plus contract\": year 2025 and product Home Plus are **filters**, not search words. A model with a schema pulls them out.",
+    "\"Flood limit in the 2025 Home Plus contract\": year 2025 and product Home Plus are **filters**. A model with a schema pulls them out.",
     "Allow only known values. If it says year 2205, drop the filter and search without it."
    ],
    "metrics": {
@@ -642,7 +642,8 @@
    "title": "Fix the question first",
    "body": [
     "Rewrite with history, split double questions, take out filters, route the rest. One small call.",
-    "Now we have a lot of steps before the first word. Time to count milliseconds."
+    "Now we have a lot of steps before the first word. Time to count milliseconds.",
+    "I'd start with the rewrite alone and add the rest only if the test set asks for it."
    ],
    "metrics": {
     "hit": "93%",
@@ -718,10 +719,10 @@
  "ask": [
   {
    "q": "How do you handle follow-up questions in a RAG chat?",
-   "a": "A small model turns the last message plus recent turns into a standalone question, and I search with that. I skip it when there is no history and set a timeout with the raw question as fallback."
+   "a": "A small model turns the last message plus recent turns into a standalone question, and I search with that. I skip it when there's no history and set a timeout with the raw question as fallback."
   },
   {
-   "q": "What is HyDE and would you use it?",
+   "q": "What's HyDE and would you use it?",
    "a": "The model writes a hypothetical answer and we search with its embedding. It helps when users and documents use different words. It costs one LLM call before search, so I try synonyms and hybrid first."
   }
  ],

@@ -1,6 +1,6 @@
 {
  "title": "Embeddings and Vector Search",
- "summary": "Turn meaning into numbers, then find near neighbours fast.",
+ "summary": "Meaning as numbers, and finding near neighbours fast. The math is simple. The memory bill is the surprise.",
  "minutes": 9,
  "level": "intermediate",
  "metrics": [
@@ -143,7 +143,7 @@
    "title": "Meaning as a list of numbers",
    "body": [
     "An **embedding model** turns text into a vector: a long list of numbers, often 768 to 3,072. Texts with near meaning get near vectors.",
-    "It is a different model than the chat model. Small, cheap and fast."
+    "It's a different model than the chat model. Small, cheap and fast."
    ],
    "metrics": {
     "n": "2",
@@ -234,7 +234,7 @@
    "title": "Near means small angle",
    "body": [
     "We compare two vectors by **cosine similarity**, the angle between them. 1 means same direction, 0 means not related.",
-    "The score is not a percentage of truth. 0.82 in one model can be weak, and strong in another. So never copy a threshold from a blog. Measure on your data."
+    "0.82 in one model can be weak, and strong in another. So never copy a threshold from a blog. Measure on your data."
    ],
    "metrics": {
     "n": "2",
@@ -259,7 +259,7 @@
    },
    "callout": {
     "kind": "warn",
-    "text": "Opposite meaning can still be close. \"Flood is covered\" and \"Flood is not covered\" get very similar vectors."
+    "text": "Opposite meaning can still be close. \"Flood is covered\" and \"Flood isn't covered\" get very similar vectors."
    },
    "sources": [
     1
@@ -395,9 +395,9 @@
   {
    "short": "HNSW",
    "chapter": "technique",
-   "title": "HNSW: highways, then small streets",
+   "title": "HNSW: long jumps first, then short ones",
    "body": [
-    "**HNSW** builds a graph in layers. Top layer has few points with long jumps, like highways. Lower layers have more points and short links, like streets.",
+    "**HNSW** builds a graph in layers. Top layer has few points with long jumps. Lower layers have more points and short links.",
     "Search enters on top, jumps near the target, then goes down and walks to the closest points."
    ],
    "metrics": {
@@ -522,7 +522,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would first measure recall against exact search on a sample, and then tune efSearch. I never guess it."
+    "text": "I'd first measure recall against exact search on a sample, and then tune efSearch. I never guess it."
    },
    "sources": [
     2
@@ -569,7 +569,7 @@
    "chapter": "problem",
    "title": "Changing the embedding model is a big job",
    "body": [
-    "Vectors from two models cannot be compared. New model means you embed all chunks again.",
+    "Vectors from two models can't be compared. New model means you embed all chunks again.",
     "Do it safely: build a second index beside the old one, compare on your test questions, then switch with an alias. Save the model name and version with every vector."
    ],
    "metrics": {
@@ -645,7 +645,8 @@
    "title": "Meaning search in one line",
    "body": [
     "Embed chunks once, embed the question, find near vectors with HNSW, and pay with memory and a small loss of recall.",
-    "It is good for meaning. It is weak for codes and names. We fix that later with keyword search."
+    "It's good for meaning. It's weak for codes and names. We fix that later with keyword search.",
+    "My weak spot here is thresholds. I never trust one until I've measured it on my own data."
    ],
    "metrics": {
     "n": "1,000,000",
@@ -722,7 +723,7 @@
  "ask": [
   {
    "q": "How much memory for 5 million chunks with 1,536 dimensions?",
-   "a": "5,000,000 × 1,536 × 4 bytes is about 31 GB raw, plus graph overhead. With int8 it is around 8 GB. That number decides the search tier and number of partitions, so I calculate it early."
+   "a": "5,000,000 × 1,536 × 4 bytes is about 31 GB raw, plus graph overhead. With int8 it's around 8 GB. That number decides the search tier and number of partitions, so I calculate it early."
   },
   {
    "q": "When is exact search the right choice?",

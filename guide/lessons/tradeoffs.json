@@ -1,6 +1,6 @@
 {
  "title": "Trade-off Questions",
- "summary": "Sixteen \"why not\" questions, and a way to answer any of them.",
+ "summary": "Sixteen \"why not\" questions, and one way to answer any of them.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -86,8 +86,8 @@
    "chapter": "technique",
    "title": "One form for all",
    "body": [
-    "Four short sentences. **It depends on** one fact. **A is better when**... **B is better when**... **Here I take** A, because... and **I would change when**...",
-    "This is not hiding. You decide, and show the point where you would decide differently."
+    "Four short sentences. **It depends on** one fact. **A is better when**... **B is better when**... **Here I take** A, because... and **I'd change when**...",
+    "You decide, and show the point where you would decide differently."
    ],
    "metrics": {
     "side": "clear",
@@ -172,7 +172,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "It depends mainly on one thing. In this case I take A, and I would switch to B when that number passes this limit."
+    "text": "It depends mainly on one thing. In this case I take A, and I'd switch to B when that number passes this limit."
    },
    "sources": [
     1
@@ -320,8 +320,8 @@
    "chapter": "problem",
    "title": "Two bad ways to answer",
    "body": [
-    "**\"It depends\"** and then silence: you hide. **\"Always X\"**: you did not see enough projects. Also do not change your answer only because the interviewer lifts one eyebrow.",
-    "If he brings a new fact, change. If only a face, explain again."
+    "**\"It depends\"** and then silence: you hide. **\"Always X\"**: you didn't see enough projects. Also don't change your answer only because the interviewer lifts one eyebrow.",
+    "If he brings a new fact, change. Otherwise explain again."
    ],
    "metrics": {
     "side": "-",
@@ -362,8 +362,9 @@
    "chapter": "recap",
    "title": "One fact, one choice, one limit",
    "body": [
-    "Learn the deciding fact for each question, not the answer. Facts change by company, the thinking stays.",
-    "Practise ten of these aloud, 40 seconds each. Next: questions about you."
+    "Learn the deciding fact for each question. Facts change by company, the thinking stays.",
+    "Practise ten of these aloud, 40 seconds each. Next: questions about you.",
+    "You'll meet a question that isn't here. The same four sentences still work."
    ],
    "metrics": {
     "side": "both shown",
@@ -433,7 +434,7 @@
   },
   {
    "q": "One index per customer or a shared index?",
-   "a": "Shared with a tenant filter for many small customers, since it is cheaper and simpler. Own index or service for customers with contracts on isolation or very large data. Filters are enforced in one shared function and tested."
+   "a": "Shared with a tenant filter for many small customers, since it's cheaper and simpler. Own index or service for customers with contracts on isolation or very large data. Filters are enforced in one shared function and tested."
   },
   {
    "q": "LangGraph or Microsoft Agent Framework?",

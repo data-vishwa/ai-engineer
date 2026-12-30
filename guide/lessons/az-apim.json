@@ -1,6 +1,6 @@
 {
  "title": "API Management in Depth",
- "summary": "Products, policies, backends and tiers, for normal APIs and for models.",
+ "summary": "Policies, backends and tiers, for normal APIs and for models.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -193,7 +193,7 @@
    "title": "API, product, subscription, backend",
    "body": [
     "**API**: your endpoints, imported from OpenAPI. **Product**: a bundle with rules, like \"Mobile app\" or \"Partner\". **Subscription**: a key that says which team calls. **Backend**: where requests go, single or as a pool.",
-    "User identity comes from the token, not from the subscription key."
+    "User identity comes from the token."
    ],
    "metrics": {
     "apis": "6",
@@ -229,7 +229,7 @@
    "title": "Policies run in four places",
    "body": [
     "**Inbound**: before your service, check token, limits, headers. **Backend**: how to call, with retry. **Outbound**: on the way back. **On-error**: one clean error format.",
-    "Keep business logic out. A policy with 200 lines of code is a hidden microservice nobody tests."
+    "Keep business logic out. A policy with 200 lines of code is logic that nobody tests."
    ],
    "metrics": {
     "apis": "6",
@@ -312,7 +312,7 @@
    "title": "The stream arrives in one piece",
    "body": [
     "In testing the words flow. Behind API Management the user waits 6 seconds and gets everything together. Something **buffers**.",
-    "Turn off response buffering, do not log response bodies, and do not cache this API. And the Consumption tier does not support long streams, so choose another one."
+    "Turn off response buffering, don't log response bodies, and don't cache this API. And the Consumption tier doesn't support long streams, so choose another one."
    ],
    "metrics": {
     "apis": "6",
@@ -582,10 +582,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Reception desk with rules",
+   "title": "Rules in one place",
    "body": [
     "Public APIs and model gateway, policies in four places, no buffering, pool with breaker, right tier, all in Git.",
-    "Behind the desk your code must run somewhere. Where?"
+    "After this, your code must run somewhere. Where?",
+    "The tier table changes often. Check it on the day you decide."
    ],
    "metrics": {
     "apis": "6",

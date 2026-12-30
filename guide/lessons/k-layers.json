@@ -1,6 +1,6 @@
 {
  "title": "How Each Azure Service Scales",
- "summary": "Edge, gateway, pods, search, databases, models: the knob, the speed and the limit of each.",
+ "summary": "Edge, gateway, pods, search, databases, models: what to turn, how fast it reacts, where it ends.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -108,10 +108,10 @@
   {
    "short": "Table",
    "chapter": "insight",
-   "title": "Every layer has its own knob",
+   "title": "Every layer has its own setting",
    "body": [
-    "People say \"AKS scales\". True, for pods. But a question touches ten services, and the **slowest knob** decides.",
-    "Learn for each: what is the knob, how fast is it, what is the hard limit, and what do you see when it is full."
+    "People say \"AKS scales\". True, for pods. But a question touches ten services, and the **slowest one** decides.",
+    "Learn for each: what do I change, how fast is it, what is the hard limit, and what do you see when it's full."
    ],
    "metrics": {
     "lay": "-",
@@ -212,7 +212,7 @@
    "title": "Service Bus and Redis",
    "body": [
     "**Service Bus** Premium: messaging units 1, 2, 4, 8 or 16. Our small messages need 1. Sign: throttled requests. **Redis**: bigger size, or more shards. Sign: server load over 80%, or keys thrown out early.",
-    "For chat, connections are usually the first Redis limit, not memory."
+    "For chat, connections are usually the first Redis limit."
    ],
    "metrics": {
     "lay": "messages, cache",
@@ -314,7 +314,7 @@
   {
    "short": "Models",
    "chapter": "technique",
-   "title": "Models: the slowest knob",
+   "title": "Models: the slowest to grow",
    "body": [
     "Tokens per minute. More quota: a request, days or weeks. More PTU: only if the region has it. So the fast knobs are on **your** side: fewer tokens, smaller model, cache, spill to another deployment, load shedding.",
     "Sign: 429 from the backend, and first token time."
@@ -395,10 +395,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "The slowest knob decides",
+   "title": "The slowest layer decides",
    "body": [
     "Edge alone, pods in seconds, nodes in minutes, search by plan, Postgres with care, models in weeks. One sheet for all.",
-    "But are these numbers true? Only a load test knows."
+    "But are these numbers true? Only a load test knows.",
+    "Models are the slowest to grow. Start that request first."
    ],
    "metrics": {
     "lay": "10",

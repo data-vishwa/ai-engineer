@@ -1,6 +1,8 @@
 # Senior AI Engineer Interview Guide
 
-Interactive guide for a senior AI engineer interview: RAG, agents, LLM gateways, fine-tuning, Azure, AKS and system design. Press Next, the diagram changes, one new idea appears.
+"Let's design a chatbot for 50,000 users." Then the interviewer goes quiet. I built this guide for that moment.
+
+It covers RAG, agents, LLM gateways, fine-tuning, Azure, AKS and system design. Press Next, the diagram changes, and you get one new idea at a time.
 
 ![A lesson](docs/light.png)
 

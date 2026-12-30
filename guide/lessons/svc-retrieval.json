@@ -1,6 +1,6 @@
 {
  "title": "LLD: Retrieval Service",
- "summary": "The API contract, the steps, the index schema and the settings of search.",
+ "summary": "The contract, the steps, the index schema and the settings of search.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -109,7 +109,7 @@
    },
    "callout": {
     "kind": "tip",
-    "text": "Return no_access only in logs, not to the user. Otherwise people learn that a secret document exists."
+    "text": "Write no_access only in the logs. Otherwise people learn that a secret document exists."
    },
    "code": "# proto/retrieval.proto : inner calls use gRPC\nservice Retrieval {\n  rpc Search (SearchRequest) returns (SearchReply);\n}\nmessage SearchRequest {\n  string question = 1;\n  repeated string groups = 2;      // from the token, never from a model\n  map<string, string> filters = 3; // product=P-200B, lang=en\n  int32 top = 4;                   // default 5, max 20\n  Mode mode = 5;                   // FAST, NORMAL, DEEP\n  string index_alias = 6;          // for tests of a new index\n}\nmessage Hit {\n  string chunk_id = 1; string doc_id = 2; int32 version = 3;\n  string title = 4; int32 page = 5; string text = 6;\n  float score = 7;  string image_url = 8;\n}\nmessage SearchReply { repeated Hit hits = 1; string trace = 2;\n                      string index_version = 3; bool degraded = 4; }",
    "sources": [
@@ -215,7 +215,7 @@
    "title": "The index schema in detail",
    "body": [
     "Key: `docId_version_n`, so a new version never overwrites by mistake. Searchable: text, title path, part numbers. Filter only: groups, status, product, language. Vector: 1,024 numbers, int8, not returned.",
-    "Parents live in Blob or Cosmos and not in the index. The index stays small."
+    "Parents live in Blob or Cosmos, so the index stays small."
    ],
    "metrics": {
     "ms": "370",
@@ -249,7 +249,7 @@
   {
    "short": "Query",
    "chapter": "technique",
-   "title": "The real query",
+   "title": "The query, in full",
    "body": [
     "Filter first: groups, active, product. Then BM25 and vector together, 50 candidates, semantic ranker, top 20 back, our own limit after.",
     "The group filter uses `search.in`, which stays fast with many groups."
@@ -381,7 +381,7 @@
    "title": "Two small caches",
    "body": [
     "**Question vector** by text hash, 24 hours: no risk, saves 60 ms. **Result ids** by question + filters + groups + index version, 10 minutes: safe, because groups and version are in the key.",
-    "We do not cache texts. They could be deleted in the meantime."
+    "We don't cache texts. They could be deleted in the meantime."
    ],
    "metrics": {
     "ms": {
@@ -461,7 +461,7 @@
    "title": "Tests that belong to this service",
    "body": [
     "200 questions with right chunk ids. Recall@5 must be over 0.88, or the release stops. Leak test: 100 questions with a low user, zero hits allowed.",
-    "A new index version is tested through `index_alias` before the switch. That is why it is in the contract."
+    "A new index version is tested through `index_alias` before the switch. That's why it's in the contract."
    ],
    "metrics": {
     "ms": {
@@ -502,7 +502,8 @@
    "title": "One place for search and rights",
    "body": [
     "A clear contract, steps with modes, schema with filters, plan B with a flag, two caches, own gate.",
-    "3 to 12 pods, scale on requests, reads with an index reader role. Who fills this index? First the service that owns documents."
+    "3 to 12 pods, scale on requests, reads with an index reader role. Who fills this index? First the service that owns documents.",
+    "One owner for the rights filter. I wouldn't bend on that."
    ],
    "metrics": {
     "ms": {

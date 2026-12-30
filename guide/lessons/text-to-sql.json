@@ -1,6 +1,6 @@
 {
  "title": "Text to SQL",
- "summary": "Questions about numbers: from words to a safe query.",
+ "summary": "Questions about numbers: from words to a query you'd dare to run.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -96,7 +96,7 @@
    "title": "\"How many flood claims in March?\"",
    "body": [
     "The answer is in the claims database, 240 tables. No document has it. The bot must write SQL, run it and explain the result.",
-    "A wrong query does not crash. It gives a wrong number with full confidence. This is the real danger."
+    "A wrong query doesn't crash. It gives a wrong number with full confidence. This is the real danger."
    ],
    "metrics": {
     "ok": {
@@ -175,7 +175,7 @@
    "chapter": "technique",
    "title": "Give only the needed tables",
    "body": [
-    "240 tables do not fit well in a prompt, and similar names confuse. So **retrieve the schema** first: search the descriptions of tables, take the best 5 to 8.",
+    "240 tables don't fit well in a prompt, and similar names confuse. So **retrieve the schema** first: search the descriptions of tables, take the best 5 to 8.",
     "This is RAG, but on table descriptions and not on documents."
    ],
    "metrics": {
@@ -374,7 +374,7 @@
    "title": "Never trust the SQL",
    "body": [
     "A **read-only** user, on a **replica**, only the allowed views, row limit, 10 second timeout. Then a **parser** checks: one SELECT and only known tables.",
-    "The prompt \"only write SELECT\" is not security. The database rights are."
+    "Your protection is the database rights. A prompt that says \"only write SELECT\" can be talked around."
    ],
    "metrics": {
     "ok": "87%",
@@ -524,8 +524,8 @@
    "chapter": "problem",
    "title": "Who may see which rows?",
    "body": [
-    "A branch manager may see only her branch. Do not ask the model to add this WHERE. Use **row-level security** in the database, with the user's identity.",
-    "Then even a completely wrong query can not leak."
+    "A branch manager may see only her branch. Don't ask the model to add this WHERE. Use **row-level security** in the database, with the user's identity.",
+    "Then even a completely wrong query can't leak."
    ],
    "metrics": {
     "ok": "91%",
@@ -629,7 +629,8 @@
    "title": "Clean schema, examples, hard safety",
    "body": [
     "Find tables, explain columns, show solved examples, check with a parser, read-only with row security, repair twice, show the logic.",
-    "It is right now. But it takes 14 seconds."
+    "It's right now. But it takes 14 seconds.",
+    "The wrong number that looks right is still the case that worries me."
    ],
    "metrics": {
     "ok": "93%",
@@ -718,7 +719,7 @@
  "ask": [
   {
    "q": "How do you make text to SQL accurate?",
-   "a": "Schema retrieval, clean views with descriptions, similar solved examples, a repair loop with the database error, and asking back when the question is unclear. I test by comparing results, not SQL text, since many queries are correct."
+   "a": "Schema retrieval, clean views with descriptions, similar solved examples, a repair loop with the database error, and asking back when the question is unclear. I compare results and ignore the SQL text, since many queries are correct."
   },
   {
    "q": "How do you stop a dangerous query?",
@@ -726,7 +727,7 @@
   },
   {
    "q": "How do you evaluate it?",
-   "a": "Golden questions with the correct result table. I run the generated SQL and compare results, ignoring order. I also track wrong but plausible answers apart, because they are the most dangerous."
+   "a": "Golden questions with the correct result table. I run the generated SQL and compare results, ignoring order. I also track wrong but plausible answers apart, because they're the most dangerous."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its questions, scores, timings and costs are made up for teaching"

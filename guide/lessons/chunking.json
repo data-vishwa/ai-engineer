@@ -1,6 +1,6 @@
 {
  "title": "Chunking Strategies",
- "summary": "How to cut documents: seven ways, their price, and how to choose with a test.",
+ "summary": "Seven ways to cut a document, what each costs, and a test to choose between them.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -74,7 +74,7 @@
   {
    "short": "Why cut",
    "chapter": "problem",
-   "title": "Whole documents do not work",
+   "title": "Whole documents don't work",
    "body": [
     "A 60 page manual has 40 topics. One vector for all is an average of everything, near to nothing. And sending 60 pages to the model is slow and costly.",
     "So we cut in passages. The cut decides what can be found."
@@ -175,7 +175,7 @@
    },
    "callout": {
     "kind": "tip",
-    "text": "Overlap helps a sentence at the border. It does not repair a bad cut, and it makes the index bigger."
+    "text": "Overlap helps a sentence at the border. It doesn't repair a bad cut, and it makes the index bigger."
    },
    "sources": [
     1
@@ -369,7 +369,7 @@
    "chapter": "technique",
    "title": "6. Tables and 7. special files",
    "body": [
-    "One rule does not fit all. Table: one chunk with its header. Slide: one slide is one chunk. FAQ: one question with its answer. Code: one function. Contract: one clause.",
+    "One rule doesn't fit all. Table: one chunk with its header. Slide: one slide is one chunk. FAQ: one question with its answer. Code: one function. Contract: one clause.",
     "So keep a small map: document type to chunker."
    ],
    "metrics": {
@@ -405,7 +405,7 @@
   {
    "short": "Choose",
    "chapter": "tradeoff",
-   "title": "Choose with a test, not with a feeling",
+   "title": "Choose with a test",
    "body": [
     "Take 100 real questions and mark the right passage. Try three or four settings. Measure: is the right passage in the top 5?",
     "Change one thing at a time. Do it early, because later re-chunking means re-embedding everything."
@@ -435,7 +435,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would start structure-aware at about 500 tokens with small overlap, then tune on a labelled set. There is no magic number."
+    "text": "I'd start structure-aware at about 500 tokens with small overlap, then tune on a labelled set. There's no magic number."
    },
    "sources": [
     1
@@ -447,7 +447,8 @@
    "title": "The cut decides what can be found",
    "body": [
     "Start with structure. Use parent-child when context matters. Special handling for tables, slides, FAQ. Test before you index everything.",
-    "But a chunk alone often forgets where it came from. That is next."
+    "But a chunk alone often forgets where it came from. That's next.",
+    "I won't give you a magic number. I don't think there is one."
    ],
    "metrics": {
     "size": "about 500 to start",

@@ -1,6 +1,6 @@
 {
  "title": "When a Zone or Region Fails",
- "summary": "Zones, second region, backups: what each protects from, and its price.",
+ "summary": "Zones, a second region, backups: what each one protects from, and what it costs.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -102,7 +102,7 @@
    "title": "Two numbers from the business",
    "body": [
     "**RTO**: how long may it be down? **RPO**: how much data may be lost? \"Never and nothing\" is an answer that costs three times the money. Show the price list, then they choose.",
-    "For Cedar Assist: 1 hour down, 5 minutes of chats lost. It helps people, it does not fly planes."
+    "For Cedar Assist: 1 hour down, 5 minutes of chats lost. It helps people, it doesn't fly planes."
    ],
    "metrics": {
     "down": "goal 1 h",
@@ -127,7 +127,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would first ask for RTO and RPO, and show the price of each level. Then the architecture follows."
+    "text": "I'd first ask for RTO and RPO, and show the price of each level. Then the architecture follows."
    },
    "sources": [
     1
@@ -139,7 +139,7 @@
    "title": "A zone dies: nobody should notice",
    "body": [
     "Pods in three zones, nodes for the peak with one zone less, search with 3 replicas, Postgres with standby, Cosmos and Redis zone redundant, storage ZRS.",
-    "Test it: switch off all nodes of zone 2 at 11:00 on a normal day. If you are afraid of this test, it is not ready."
+    "Test it: switch off all nodes of zone 2 at 11:00 on a normal day. If you're afraid of this test, it isn't ready."
    ],
    "metrics": {
     "down": {
@@ -423,8 +423,8 @@
    "chapter": "problem",
    "title": "The models in region B",
    "body": [
-    "Do you have quota in B? Same model and version? May data go there by law? Many teams find out during the disaster that B has 10% of the tokens.",
-    "Use a data zone or global deployment if allowed, and keep B's quota ready and tested. Otherwise, B is a nice museum."
+    "Do you have quota in B? Same model and version? May data go there by law? Check today. It's painful to find out during the disaster that B has 10% of the tokens.",
+    "Use a data zone or global deployment if allowed, and keep B's quota ready and tested. Without quota, B can't answer anything."
    ],
    "metrics": {
     "down": {
@@ -491,8 +491,8 @@
    "chapter": "technique",
    "title": "Backups are for people's mistakes",
    "body": [
-    "Zones and regions do not help if a script deletes all chats: the delete is copied everywhere in a second. For this you need **backup**: point in time restore, soft delete, delete locks.",
-    "And restore it, for real, each quarter. An untested backup is a hope."
+    "Zones and regions don't help if a script deletes all chats: the delete is copied everywhere in a second. For this you need **backup**: point in time restore, soft delete, delete locks.",
+    "And restore it, for real, each quarter. Until you've restored it once, you don't know if it works."
    ],
    "metrics": {
     "down": "40 minutes",
@@ -639,7 +639,8 @@
    "title": "Protection by price",
    "body": [
     "Numbers from the business, zones always, second region if they pay, index in both, model quota in B, backups tested, drills.",
-    "The deep part is complete. You know every box, its API, its size and its bad day. Now take all this to the whiteboard."
+    "The deep part is complete. You know every box, its API, its size and its bad day. Now take all this to the whiteboard.",
+    "How much is enough? The business has to answer that one."
    ],
    "metrics": {
     "down": {

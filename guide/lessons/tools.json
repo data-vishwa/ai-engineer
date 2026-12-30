@@ -1,6 +1,6 @@
 {
  "title": "Tools",
- "summary": "How a model calls your code, and how to design tools it will not misuse.",
+ "summary": "How a model calls your code, and how to write tools it won't misuse.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -91,7 +91,7 @@
   {
    "short": "Only text",
    "chapter": "problem",
-   "title": "A model can not press a button",
+   "title": "A model can't press a button",
    "body": [
     "It only writes tokens. So how does it create a claim? Answer: it writes a **request**: tool name and arguments, in JSON. Your code runs it and gives back the result as text.",
     "The model never touches your system. Your code does."
@@ -443,7 +443,7 @@
   {
    "short": "Whose rights",
    "chapter": "technique",
-   "title": "Use the user's rights, not the bot's",
+   "title": "Use the rights of the user",
    "body": [
     "If the tool uses one strong service account, every user gets its power through the bot. This is called **confused deputy**.",
     "Pass the user's identity to the tool. On Azure: the on-behalf-of flow with Entra ID. The user id comes from the session, never from the model."
@@ -656,7 +656,8 @@
    "title": "The description is the interface",
    "body": [
     "The model writes JSON, your code acts. Clear names, few tools, helpful errors, user's rights, idempotent writes, approval for danger.",
-    "Now put it in a loop, in 40 lines of code."
+    "Now put it in a loop, in 40 lines of code.",
+    "Read your tool descriptions aloud. You'll find the bad ones quickly."
    ],
    "metrics": {
     "ok": "93%",

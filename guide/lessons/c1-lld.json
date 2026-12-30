@@ -1,6 +1,6 @@
 {
  "title": "Open the Boxes: LLD",
- "summary": "The interviewer says: go deeper. Case 1 as microservices, with APIs, data and Azure parts.",
+ "summary": "\"Go deeper.\" Case 1 as microservices, with APIs, data and Azure parts.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -119,7 +119,7 @@
    "chapter": "technique",
    "title": "\"Can you go one level deeper?\"",
    "body": [
-    "This is the moment for LLD. Do not open all boxes. Say: \"I would open two: the chat path, because it has the users, and ingestion, because it has the volume. Which one first?\"",
+    "This is the moment for LLD. Don't open all boxes. Say: \"I'd open two: the chat path, because it has the users, and ingestion, because it has the volume. Which one first?\"",
     "Then draw a **new** picture beside the HLD. Never write inside the old one. If they choose this, the scale and Azure parts get shorter."
    ],
    "metrics": {
@@ -629,7 +629,7 @@
   {
    "short": "Traps",
    "chapter": "problem",
-   "title": "What they will ask now",
+   "title": "What they'll ask now",
    "body": [
     "\"What if the same message comes twice?\" Client id, unique key. \"Two workers take one job?\" State change with compare. \"Redis is empty?\" Answer is lost only while running, history is in Cosmos. \"Rights change?\" Merge the groups field, no new embedding.",
     "Practise these four until they come without thinking."
@@ -667,7 +667,8 @@
    "title": "Table, API, sequence, data, settings",
    "body": [
     "Five small drawings in 12 minutes, always in this order. Then go back up: \"So the big picture stays the same. Shall we talk about failures?\"",
-    "The details of each service are in Part 5, module HLD and LLD by Microservice."
+    "The details of each service are in Part 5, module HLD and LLD by Microservice.",
+    "Two boxes, twelve minutes. Leave the rest closed."
    ],
    "metrics": {
     "min": "39",

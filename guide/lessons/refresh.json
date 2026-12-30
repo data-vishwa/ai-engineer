@@ -1,6 +1,6 @@
 {
  "title": "Updates, Deletes and Refresh",
- "summary": "Keep the index true while documents change every day.",
+ "summary": "Documents change every day. How I'd keep the index true, deletes included.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -234,7 +234,7 @@
    "chapter": "technique",
    "title": "Same chunk, same id",
    "body": [
-    "Give each chunk an id made from document id and its position or heading. Processing the same file twice then **overwrites**, it does not add.",
+    "Give each chunk an id made from document id and its position or heading. Processing the same file twice then **overwrites**, it doesn't add.",
     "This is **idempotent** work. Queues can deliver a message twice, so without this you create your own duplicates."
    ],
    "metrics": {
@@ -642,7 +642,8 @@
    "title": "Detect, repeat safely, delete too",
    "body": [
     "Events plus nightly check, stable ids, embed only changes, delete everywhere, alias switch for big changes.",
-    "Next question from every bank and insurance company: who is allowed to see what?"
+    "Next question from every bank and insurance company: who is allowed to see what?",
+    "Deletes are the part I'd check first in any existing system."
    ],
    "metrics": {
     "age": "2 min",

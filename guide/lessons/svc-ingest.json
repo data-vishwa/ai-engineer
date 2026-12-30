@@ -1,6 +1,6 @@
 {
  "title": "LLD: Ingestion Workers",
- "summary": "Four small workers, their messages, their limits, and their scaling.",
+ "summary": "Four small workers, their messages, their limits and their scaling.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -218,7 +218,7 @@
    "chapter": "problem",
    "title": "45 parts, who is the last?",
    "body": [
-    "A 900 page file has 45 parts, worked in any order. When all are parsed, embed starts **once**. If two workers finish at the same moment, both think they are the last.",
+    "A 900 page file has 45 parts, worked in any order. When all are parsed, embed starts **once**. If two workers finish at the same moment, both think they're the last.",
     "Let the database decide: count and set a flag in one statement. Only one worker gets \"yes\"."
    ],
    "metrics": {
@@ -512,7 +512,7 @@
    "title": "The embed worker",
    "body": [
     "Takes the document's Markdown, chooses the chunker by type, asks the document service for the **current rights**, makes chunks, compares hashes with the old version, and embeds only the changed ones, 100 per call.",
-    "It writes the batch to Blob. Then the index worker takes it. If indexing fails, we do not pay for vectors again."
+    "It writes the batch to Blob. Then the index worker takes it. If indexing fails, we don't pay for vectors again."
    ],
    "metrics": {
     "pps": "8",
@@ -783,7 +783,8 @@
    "title": "Small messages, shared limits, clean switch",
    "body": [
     "Four workers from one image, messages with keys, fan-in by the database, one limiter, embed only changes, switch by status, two lanes.",
-    "On spot nodes, from 0 to 40 pods. A killed pod only means: someone else does it again."
+    "On spot nodes, from 0 to 40 pods. A killed pod only means: someone else does it again.",
+    "The two lanes are easy to forget, and users notice on day one."
    ],
    "metrics": {
     "pps": {

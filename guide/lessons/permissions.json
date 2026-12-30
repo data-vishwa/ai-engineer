@@ -1,6 +1,6 @@
 {
  "title": "Permissions",
- "summary": "A user must never get an answer from a document they cannot open.",
+ "summary": "Nobody should get an answer from a document they can't open. I'd design this before the first demo.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -92,7 +92,7 @@
   {
    "short": "The leak",
    "chapter": "problem",
-   "title": "\"What is the CEO's bonus?\"",
+   "title": "\"What's the CEO's bonus?\"",
    "body": [
     "The HR folder was indexed with everything else. Any employee asks, and gets the number with citation.",
     "SharePoint was protecting this file. Your index forgot the protection. This is the fastest way to kill an AI project."
@@ -158,10 +158,10 @@
   {
    "short": "Not prompt",
    "chapter": "problem",
-   "title": "A prompt is not a lock",
+   "title": "A prompt isn't a lock",
    "body": [
-    "\"Do not show HR data to normal users.\" The model has already read it. One clever question and it comes out.",
-    "The rule: what a user may not see must **never enter the prompt**. Security happens in the search, not in the model."
+    "\"Don't show HR data to normal users.\" The model has already read it. One clever question and it comes out.",
+    "The rule: what a user may not see must **never enter the prompt**. So security happens in the search."
    ],
    "metrics": {
     "leak": {
@@ -188,7 +188,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "The model is not a security boundary. I enforce access in retrieval, before anything reaches the prompt."
+    "text": "The model isn't a security boundary. I enforce access in retrieval, before anything reaches the prompt."
    },
    "sources": [
     1,
@@ -201,7 +201,7 @@
    "title": "Carry the rights with each chunk",
    "body": [
     "At ingestion, read who may open the file: usually groups from Entra ID. Save the group ids on every chunk of it.",
-    "Use groups, not single users. A person changes team, and you change nothing in the index."
+    "Use groups. A person changes team, and you change nothing in the index."
    ],
    "metrics": {
     "leak": "closed",
@@ -522,7 +522,8 @@
    "title": "Never in the prompt",
    "body": [
     "Rights travel with the chunk, filter comes from the checked token, one safe search function, cache key with groups.",
-    "And test it: for each release, a low-right user asks 100 secret questions. Expected result is zero."
+    "And test it: for each release, a low-right user asks 100 secret questions. Expected result is zero.",
+    "I am strict on this one. I see no good exception."
    ],
    "metrics": {
     "leak": {

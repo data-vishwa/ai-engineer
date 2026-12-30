@@ -1,6 +1,6 @@
 {
  "title": "Monitoring and Cost",
- "summary": "The numbers on the wall, the alerts, and the bill per answer.",
+ "summary": "The numbers on the wall, the few alerts that matter, and the bill per answer.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -71,7 +71,7 @@
    "title": "All green, users angry",
    "body": [
     "CPU fine, memory fine, no errors 500. But since morning the bot says \"not found\" to everything: the index alias shows an empty index.",
-    "Normal monitoring does not see **quality**. AI needs its own numbers."
+    "Normal monitoring doesn't see **quality**. AI needs its own numbers."
    ],
    "metrics": {
     "slo": {
@@ -292,7 +292,7 @@
    },
    "callout": {
     "kind": "warn",
-    "text": "These prices are examples. In the interview say: I would check the current price list."
+    "text": "These prices are examples. In the interview say: I'd check the current price list."
    },
    "sources": [
     3
@@ -335,9 +335,9 @@
   {
    "short": "Right answers",
    "chapter": "tradeoff",
-   "title": "Cheaper is not always cheaper",
+   "title": "Cheaper isn't always cheaper",
    "body": [
-    "A model at half price which gives 4% more wrong answers makes 1,600 bad answers a day. If each costs 5 minutes of a person, that is 133 hours a day.",
+    "A model at half price which gives 4% more wrong answers makes 1,600 bad answers a day. If each costs 5 minutes of a person, that's 133 hours a day.",
     "Compare **cost per right answer**, with people's time inside. Business people love this number."
    ],
    "metrics": {
@@ -384,7 +384,8 @@
    "title": "Part 4 is complete",
    "body": [
     "Service, quality, usage, cost. SLO with the business, few alerts with runbook, cost per right answer.",
-    "You have now all parts: RAG, agents, models, Azure. Part 5 opens each service, API and cluster in detail. Part 6 puts all on the whiteboard, with a clock running."
+    "You have now all parts: RAG, agents, models, Azure. Part 5 opens each service, API and cluster in detail. Part 6 puts all on the whiteboard, with a clock running.",
+    "Cost per right answer is the number I'd defend in front of a manager."
    ],
    "metrics": {
     "slo": {

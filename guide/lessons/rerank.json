@@ -1,6 +1,6 @@
 {
  "title": "Reranking and Top-k",
- "summary": "Search wide, then let a stronger model choose the best few.",
+ "summary": "Search wide, then let a stronger model pick the best few. One of the best returns for the effort, I think.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -255,7 +255,7 @@
    "title": "How to choose the two numbers",
    "body": [
     "**First k** (candidates): raise it until recall stops growing. 50 to 150 is usual. Anthropic tested with 150 candidates and kept 20.",
-    "**Final k** (to the model): start with 5, try 3, 10, 20. Look at answer quality, cost and time together. More is not automatically better."
+    "**Final k** (to the model): start with 5, try 3, 10, 20. Look at answer quality, cost and time together. More isn't automatically better."
    ],
    "metrics": {
     "hit": "92%",
@@ -290,7 +290,7 @@
    "chapter": "technique",
    "title": "Not always five",
    "body": [
-    "If only two chunks are good, send two. Set a minimum rerank score. If nothing passes, do not call the model. Say \"I could not find this in the policies\".",
+    "If only two chunks are good, send two. Set a minimum rerank score. If nothing passes, don't call the model. Say \"I couldn't find this in the policies\".",
     "This one rule removes many confident wrong answers."
    ],
    "metrics": {
@@ -332,7 +332,7 @@
    "chapter": "technique",
    "title": "Avoid five times the same thing",
    "body": [
-    "The top 5 can be the same paragraph from five yearly versions. The model then sees one fact, not five.",
+    "The top 5 can be the same paragraph from five yearly versions. The model then sees one fact five times.",
     "**MMR** picks chunks that are relevant and also different from the ones already picked. Or simply allow maximum 2 chunks per document."
    ],
    "metrics": {
@@ -462,7 +462,8 @@
    "title": "Wide, then narrow",
    "body": [
     "Get 50 with fast search, rerank with a model that reads both together, keep the few that pass the score, avoid repeats.",
-    "Now the model has good material. Next: make it answer only from this."
+    "Now the model has good material. Next: make it answer only from this.",
+    "Is it worth 120 ms in your case? Only your own test can say."
    ],
    "metrics": {
     "hit": {
@@ -541,16 +542,16 @@
  ],
  "ask": [
   {
-   "q": "What is top-k and how do you set it?",
+   "q": "What's top-k and how do you set it?",
    "a": "There are two. Candidates from search, usually 50 to 150, set by recall. And chunks sent to the model, usually 3 to 10, set by answer quality, cost and latency on a test set. Between them sits the reranker with a minimum score."
   },
   {
    "q": "Why not use the cross-encoder for the whole search?",
-   "a": "It must read each question and chunk pair, so nothing can be computed before. One million pairs per question is not possible. That is why we use two stages."
+   "a": "It must read each question and chunk pair, so nothing can be computed before. One million pairs per question isn't possible. That's why we use two stages."
   },
   {
    "q": "The reranker adds 300 ms and the business says too slow. What now?",
-   "a": "Send fewer candidates, shorter text, or a smaller reranker. Or skip it when the first results are clearly good. I would show how much quality we lose, and let the business choose."
+   "a": "Send fewer candidates, shorter text, or a smaller reranker. Or skip it when the first results are clearly good. I'd show how much quality we lose, and let the business choose."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its documents, scores and timings are made up for teaching"

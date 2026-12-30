@@ -1,6 +1,6 @@
 {
  "title": "Debugging a Wrong Answer",
- "summary": "A fixed path from complaint to cause, in ten minutes.",
+ "summary": "A fixed path from complaint to cause. Ten minutes, if the trace is there.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -89,7 +89,7 @@
    "title": "\"The bot told me a wrong limit\"",
    "body": [
     "It said flood limit is 5,000. Right is 7,500. Five people have five theories.",
-    "A senior engineer does not guess. There is a fixed order of checks, from the source to the answer."
+    "A senior engineer doesn't guess. There's a fixed order of checks, from the source to the answer."
    ],
    "metrics": {
     "at": "start",
@@ -179,7 +179,7 @@
    "title": "Step 0: open the trace",
    "body": [
     "You need one record for this answer: user, question, rewritten question, filters, all 50 candidates with scores, the 5 that went in, full prompt, model version, answer.",
-    "If you did not save this, you can not debug. You can only try again and hope."
+    "If you didn't save this, you can't debug. You can only try again and hope."
    ],
    "metrics": {
     "at": "trace open",
@@ -277,7 +277,7 @@
    "chapter": "technique",
    "title": "Question 2: was it in the 50 candidates?",
    "body": [
-    "**Yes, at place 14**: reranker or final k is the problem. **No**: search did not find it at all.",
+    "**Yes, at place 14**: reranker or final k is the problem. **No**: search didn't find it at all.",
     "Here: not in the 50."
    ],
    "metrics": {
@@ -325,7 +325,7 @@
    "title": "Question 3: is it in the index?",
    "body": [
     "Look up the document id directly, without vectors. **Not there**: ingestion failed, or the event got lost. **There, but filtered**: wrong metadata or permission. **There and allowed**: weak chunk text or embedding.",
-    "Here it is there, but status says \"draft\"."
+    "Here it's there, but status says \"draft\"."
    ],
    "metrics": {
     "at": "in index, filtered",
@@ -392,7 +392,7 @@
   {
    "short": "Root",
    "chapter": "insight",
-   "title": "Fix the cause, not this answer",
+   "title": "Fix the cause",
    "body": [
     "The parser read \"Draft reviewed and approved\" on page 1 and set status draft. So 212 other documents have the same mistake!",
     "Fix the rule, re-run those 212, add this question to the golden set, and add an alert for the share of drafts."
@@ -475,7 +475,7 @@
    "title": "If the text was in the prompt",
    "body": [
     "Then check: too many chunks? Two versions in conflict? Table without header? Long chat history? Is the rule in the prompt clear?",
-    "Try the same prompt with only the right chunk. If it is right now, noise was the reason."
+    "Try the same prompt with only the right chunk. If it's right now, noise was the reason."
    ],
    "metrics": {
     "at": "generation side",
@@ -509,8 +509,9 @@
    "chapter": "recap",
    "title": "Prompt, candidates, index, source",
    "body": [
-    "Right text in prompt? In the 50? In the index? In the source? Stop at the first no. That is where the bug lives.",
-    "This order is a very good interview answer, because it shows you did this work for real."
+    "Right text in prompt? In the 50? In the index? In the source? Stop at the first no. That's where the bug lives.",
+    "This order is a very good interview answer, because it shows you did this work for real.",
+    "It feels slow the first time. After five bugs it's a habit."
    ],
    "metrics": {
     "at": "first \"no\"",

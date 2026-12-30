@@ -177,7 +177,7 @@
    "title": "\"Give me some numbers\"",
    "body": [
     "60% active × 15 questions = 18,000 a day. Peak maybe 100 a minute, 2 a second. Small! Contracts: 400,000 × 25 pages = 10 million pages, about 30 million chunks.",
-    "The point: **few users, big data, high risk**. So quality and isolation matter, not traffic. **2 points** for this sentence."
+    "The point: **few users, big data, high risk**. So quality and isolation matter most. **2 points** for this sentence."
    ],
    "metrics": {
     "min": "8",
@@ -315,8 +315,8 @@
    "chapter": "technique",
    "title": "\"Find all contracts without a liability limit\"",
    "body": [
-    "A trap! Search finds what **is** there, not what is missing. Top 5 does not answer \"all\".",
-    "Idea: at ingestion, a model fills a table for each contract: has liability limit yes or no, amount, clause id. Lawyers check samples. Then it is a SQL question. **3 points**."
+    "A trap! Search finds what **is** there, not what is missing. Top 5 doesn't answer \"all\".",
+    "Idea: at ingestion, a model fills a table for each contract: has liability limit yes or no, amount, clause id. Lawyers check samples. Then it's a SQL question. **3 points**."
    ],
    "metrics": {
     "min": "27",
@@ -396,7 +396,7 @@
    "chapter": "technique",
    "title": "\"The model provider is down, and a lawyer is in court\"",
    "body": [
-    "Fallback to the same model in another allowed region, then to a tested second model, then show found clauses without a written answer. Say what you would **not** do: send secret contracts to a provider which the firm did not approve.",
+    "Fallback to the same model in another allowed region, then to a tested second model, then show found clauses without a written answer. Say what you would **not** do: send secret contracts to a provider which the firm didn't approve.",
     "**2 points**, one of them for this last sentence."
    ],
    "metrics": {
@@ -472,7 +472,7 @@
   {
    "short": "Q6",
    "chapter": "technique",
-   "title": "\"How do you prove to partners that it is right?\"",
+   "title": "\"How do you prove to partners that it's right?\"",
    "body": [
     "150 questions from real old cases, checked by two lawyers. Recall on clauses, exact quotes tested by code, refusals. Pilot with one department, compare time and missed clauses against normal work. The lawyer always decides.",
     "**3 points**: golden set, code check of quotes, pilot with comparison."
@@ -508,8 +508,9 @@
    "chapter": "recap",
    "title": "Count your points",
    "body": [
-    "16 or more: you are ready, practise speed. 10 to 15: repeat Part 6 skills and the lessons you missed. Below 10: go back to Parts 1 and 2, no shame in it.",
-    "These limits are only our feeling, not science. Listen to your recording: how long did you speak without drawing or asking?"
+    "16 or more: you're ready, practise speed. 10 to 15: repeat Part 6 skills and the lessons you missed. Below 10: go back to Parts 1 and 2, no shame in it.",
+    "These limits are a rough guess. Listen to your recording: how long did you speak without drawing or asking?",
+    "A low score today is useful. You know where to look."
    ],
    "metrics": {
     "min": "45",

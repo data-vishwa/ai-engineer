@@ -1,6 +1,6 @@
 {
  "title": "Open the Boxes: LLD",
- "summary": "Case 2 in depth: BFF, answer job, photo flow and the million PDF pipeline as services.",
+ "summary": "Case 2 in depth: BFF, answer job, photo flow and the million PDF pipeline.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -118,7 +118,7 @@
    "chapter": "technique",
    "title": "Open the parts that are special",
    "body": [
-    "Do not repeat the LLD of case 1. Say: \"chat and retrieval are the same as in any RAG system. I open what mobile and size add: **BFF with resume**, **photo flow**, **bulk pipeline**.\"",
+    "Don't repeat the LLD of case 1. Say: \"chat and retrieval are the same as in any RAG system. I open what mobile and size add: **BFF with resume**, **photo flow**, **bulk pipeline**.\"",
     "Reuse shows experience. It also saves you ten minutes."
    ],
    "metrics": {
@@ -651,7 +651,7 @@
   {
    "short": "Traps",
    "chapter": "problem",
-   "title": "What they will ask now",
+   "title": "What they'll ask now",
    "body": [
     "\"App killed during the answer?\" Job goes on, push with id, text loads after opening. \"Old app version?\" BFF checks the header, answers 426 with an update text. \"Two phones?\" Same chat id, both read the same Redis stream. \"No network for a day?\" Questions wait in the app with their ids."
    ],
@@ -688,7 +688,8 @@
    "title": "Special parts deep, the rest by name",
    "body": [
     "Star the new services, resume contract, photo flow, three tables, seven Azure lines, four traps.",
-    "Now the full answer, spoken."
+    "Now the full answer, spoken.",
+    "The three resume cases are worth learning by heart."
    ],
    "metrics": {
     "min": "40",
@@ -770,7 +771,7 @@
    "a": "Every token event has a number and lives in a Redis stream under the message id. The client reconnects with the last number. Running: continue from there. Finished: full text from Cosmos. Not my message: 404. Heartbeats keep the connection open."
   },
   {
-   "q": "What is different in the LLD for mobile compared to web?",
+   "q": "What's different in the LLD for mobile compared to web?",
    "a": "A BFF, client-made ids with an offline queue, resume by number, direct upload with short links, push with ids only, version checks, and flags to switch features off without a store release."
   }
  ],

@@ -1,6 +1,6 @@
 {
  "title": "Shipping Safely",
- "summary": "A pipeline for code, prompts, models and indexes, with a way back.",
+ "summary": "A pipeline for code, prompts, models and indexes. With a way back for each.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -77,7 +77,7 @@
   {
    "short": "Four things",
    "chapter": "insight",
-   "title": "Four things change, not one",
+   "title": "Four things can change",
    "body": [
     "In a normal app only code changes. Here also the **prompt**, the **model version** and the **index**. Each can break quality while all unit tests are green.",
     "So each needs a version, a test and a rollback."
@@ -228,7 +228,7 @@
    "title": "The pipeline",
    "body": [
     "Build image, unit tests with fake model, scan, deploy to test, **run 50 golden questions**, compare with the last release, security prompts, then approval.",
-    "The golden step costs a little money each run. It is the cheapest insurance you have."
+    "The golden step costs a little money each run. It's the cheapest insurance you have."
    ],
    "metrics": {
     "ver": "v15",
@@ -488,9 +488,9 @@
   {
    "short": "Back",
    "chapter": "problem",
-   "title": "Rollback is not only the image",
+   "title": "Rollback isn't only the image",
    "body": [
-    "v15 also came with a new index format. You roll back the code, and the old code can not read the new index.",
+    "v15 also came with a new index format. You roll back the code, and the old code can't read the new index.",
     "So: change data **first** in a way both versions can read, then code, and delete old fields later. Called expand and contract. Old index stays for some days."
    ],
    "metrics": {
@@ -591,7 +591,8 @@
    "title": "Four versions, one gate, one way back",
    "body": [
     "Version code, prompt, model, index. Golden set in the pipeline, infrastructure from files, canary, rollback also for data.",
-    "Next: who can reach these boxes, and with which rights?"
+    "Next: who can reach these boxes, and with which rights?",
+    "The way back is worth more to me than the way forward."
    ],
    "metrics": {
     "ver": {

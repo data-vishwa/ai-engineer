@@ -156,7 +156,7 @@
    "chapter": "technique",
    "title": "Change without breaking others",
    "body": [
-    "**Add** fields: always fine. **Remove or rename**: new version, both live for some time. Readers ignore fields they do not know.",
+    "**Add** fields: always fine. **Remove or rename**: new version, both live for some time. Readers ignore fields they don't know.",
     "The pipeline compares the new OpenAPI or proto file with the old one, and stops a breaking change. Then nobody must remember the rule."
    ],
    "metrics": {
@@ -276,7 +276,7 @@
    "title": "Timeouts must fit in each other",
    "body": [
     "Phone waits 10 s, BFF 30 s, worker 60 s. The phone gives up, and all behind it still work for nobody. Wrong way round.",
-    "Send a **deadline** with the call: \"must be ready at 9:12:08\". Each service takes what is left, and stops when there is nothing left."
+    "Send a **deadline** with the call: \"must be ready at 9:12:08\". Each service takes what is left, and stops when there's nothing left."
    ],
    "metrics": {
     "way": "events",
@@ -393,7 +393,7 @@
    "chapter": "tradeoff",
    "title": "Do you need a service mesh?",
    "body": [
-    "A mesh (Istio is an AKS add-on) gives encryption between pods, retries, traffic split, call maps, without code. It also costs memory in each pod and brains in the team.",
+    "A mesh (Istio is an AKS add-on) gives encryption between pods, retries, traffic split, call maps, without code. It also costs memory in each pod, and the team must learn it.",
     "Nine services: start without. Network policy, deadlines and OpenTelemetry in the template do most of it. Take the mesh when security asks for encryption inside the cluster."
    ],
    "metrics": {
@@ -439,7 +439,8 @@
    "title": "Contracts keep teams free",
    "body": [
     "REST out, gRPC in, events for the rest, only add, one error format, deadlines travel, one layer retries.",
-    "The design is complete on paper. Next module: bring it to life on AKS, and let the users come."
+    "The design is complete on paper. Next module: bring it to life on AKS, and let the users come.",
+    "I'd start without a mesh. Ask me again when you have thirty services."
    ],
    "metrics": {
     "way": {

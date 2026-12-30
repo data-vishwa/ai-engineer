@@ -1,6 +1,6 @@
 {
  "title": "Should You Fine-Tune?",
- "summary": "Most teams ask too early. A clear decision path.",
+ "summary": "Fine-tuning is asked for early and needed late. The path I'd follow before saying yes.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -69,7 +69,7 @@
   {
    "short": "The wish",
    "chapter": "problem",
-   "title": "\"Let us fine-tune on our documents\"",
+   "title": "\"Let's fine-tune on our documents\"",
    "body": [
     "The manager wants a \"Cedar GPT\" with all policies inside. Sounds great. But after training, the model still mixes facts, has no citations, no permissions, and is old next month.",
     "This is the most common wrong idea in AI projects."
@@ -140,7 +140,7 @@
   {
    "short": "What it does",
    "chapter": "technique",
-   "title": "It teaches behaviour, not facts",
+   "title": "It teaches behaviour",
    "body": [
     "Fine-tuning is good for: a fixed format, a special tone, a narrow task like classification, right tool choice, and shorter prompts. Also making a **small** model do a job of a big one.",
     "Facts that change belong in retrieval."
@@ -188,7 +188,7 @@
   {
    "short": "Ladder",
    "chapter": "technique",
-   "title": "Climb the ladder slowly",
+   "title": "Try the cheap steps first",
    "body": [
     "1. Better prompt. 2. Add examples. 3. RAG or tools. 4. Another model. 5. Fine-tune. Each step costs more, and takes longer to undo.",
     "Measure after each. Many projects stop happily on step 2 or 3."
@@ -279,7 +279,7 @@
   {
    "short": "A good case",
    "chapter": "insight",
-   "title": "A case where it is right",
+   "title": "A case where it's right",
    "body": [
     "Cedar sorts 80,000 claim mails per day into 42 types. Big model with long prompt: 93%, 1,900 tokens each, slow. Small tuned model: 94%, 300 tokens, 4 times faster.",
     "High volume, narrow task, stable labels, lots of old data. All four signs are green."
@@ -404,8 +404,9 @@
    "chapter": "recap",
    "title": "Behaviour yes, facts no",
    "body": [
-    "Climb the ladder, look for the four green signs, count people cost, answer five questions.",
-    "If it is yes: which kind of fine-tuning? There are several, and names confuse many."
+    "Try the cheap steps first, look for the four green signs, count people cost, answer five questions.",
+    "If it's yes: which kind of fine-tuning? There are several, and names confuse many.",
+    "I'd be happy to be wrong when the data is clean and the volume is high."
    ],
    "metrics": {
     "q": "measured",

@@ -582,10 +582,10 @@
   {
    "short": "Ask back",
    "chapter": "technique",
-   "title": "When it does not know the machine",
+   "title": "When it doesn't know the machine",
    "body": [
     "No photo, no model? The bot asks: \"Which machine? Send a photo of the plate.\" One short question back is better than a wrong torque.",
-    "For safety steps: show the original page, do not rewrite the text. This is a product decision, say it."
+    "For safety steps: show the original page, don't rewrite the text. Say this is a product decision."
    ],
    "metrics": {
     "min": "31",
@@ -846,9 +846,9 @@
   {
    "short": "Test",
    "chapter": "tradeoff",
-   "title": "How do you prove it is good?",
+   "title": "How do you prove it's good?",
    "body": [
-    "Golden set by machine type, with exact numbers checked by code, not by a judge. Tests on slow network and in flight mode. Pilot with 200 technicians for four weeks, measure repair time.",
+    "Golden set by machine type, with exact numbers checked by code. Tests on slow network and in flight mode. Pilot with 200 technicians for four weeks, measure repair time.",
     "If you must cut something: photos come later, resume comes first."
    ],
    "metrics": {
@@ -930,7 +930,8 @@
    "title": "Case 1 plus phone, size, exactness",
    "body": [
     "Eleven boxes in five groups, answer job with resume, model as filter, ask back, original page for safety, failure list, pilot.",
-    "One lesson more: say it aloud from start to end."
+    "One lesson more: say it aloud from start to end.",
+    "I'd cut photos from version one without much regret."
    ],
    "metrics": {
     "min": "40",

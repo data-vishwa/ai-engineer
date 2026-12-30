@@ -84,8 +84,8 @@
    "chapter": "problem",
    "title": "\"It looks better now\"",
    "body": [
-    "Someone changed the prompt, tried 5 questions, and said it is better. Next day 3 other question types are broken.",
-    "Without a test set you do not improve, you only move the problem. This is the biggest difference between demo and production."
+    "Someone changed the prompt, tried 5 questions, and said it's better. Next day 3 other question types are broken.",
+    "Without a test set you only move the problem around. This is the biggest difference between demo and production."
    ],
    "metrics": {
     "ret": "?",
@@ -191,7 +191,7 @@
    "title": "Test the search alone",
    "body": [
     "**Recall@5**: for how many questions is the right chunk in the first 5? **MRR**: how high is it? These need no LLM, are cheap, and run in one minute.",
-    "If recall is 78%, the answers can not really be better than about 78%. So fix this first."
+    "If recall is 78%, the answers can't be better than about 78%. So fix this first."
    ],
    "metrics": {
     "ret": "78%",
@@ -223,7 +223,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Recall at 50 is 96 but at 5 is 78. So the chunk is found but ranked low. I would work on reranking, not on embeddings."
+    "text": "Recall at 50 is 96 but at 5 is 78. So the chunk is found but ranked low. I'd work on reranking."
    },
    "code": "def recall_at(k, golden):\n    ok = 0\n    for g in golden:\n        ids = [c.id for c in search(g.question, top=k)]\n        ok += any(i in g.right_chunks for i in ids)\n    return ok / len(golden)\n\ndef mrr(golden, k=20):\n    total = 0\n    for g in golden:\n        for pos, c in enumerate(search(g.question, top=k), 1):\n            if c.id in g.right_chunks:\n                total += 1 / pos\n                break\n    return total / len(golden)",
    "sources": [
@@ -520,10 +520,10 @@
   {
    "short": "Honest",
    "chapter": "tradeoff",
-   "title": "What the number does not say",
+   "title": "What the number doesn't say",
    "body": [
     "With 200 questions, 88% can be 83 or 92% in reality. A change of 1 point is noise. Look at each type apart: average is fine while tables are at 60%.",
-    "Tell the business a range. It makes you more believable, not less."
+    "Tell the business a range. People believe you more."
    ],
    "metrics": {
     "ret": "91%",
@@ -557,7 +557,8 @@
    "title": "Two sets of numbers",
    "body": [
     "Search: recall and MRR. Answer: faithful, correct, refusals. Judge checked by people, gate in the pipeline, loop from real users.",
-    "When a number goes down, you need to find the reason. Next lesson."
+    "When a number goes down, you need to find the reason. Next lesson.",
+    "If you ask me what separates a demo from production, my answer is this lesson."
    ],
    "metrics": {
     "ret": "91%",
@@ -602,11 +603,11 @@
   },
   {
    "q": "Can you trust an LLM judge?",
-   "a": "Only after checking it. I compare with human labels, use clear yes or no criteria, pin its version, and watch known biases such as long answers and position. For numbers I use code, not a judge."
+   "a": "Only after checking it. I compare with human labels, use clear yes or no criteria, pin its version, and watch known biases such as long answers and position. For numbers I use code."
   },
   {
    "q": "You have no labelled data on day one. What then?",
-   "a": "Two days with experts: 50 real questions with answers and source pages. It is small but already useful. I let a model draft more, experts correct them, and logs add real ones after launch."
+   "a": "Two days with experts: 50 real questions with answers and source pages. It's small but already useful. I let a model draft more, experts correct them, and logs add real ones after launch."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its questions, scores, timings and costs are made up for teaching"

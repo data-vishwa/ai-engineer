@@ -1,6 +1,6 @@
 {
  "title": "Identity From Phone to Database",
- "summary": "One user token, exchanged step by step, and services without passwords.",
+ "summary": "One user token, exchanged step by step, and services that hold no passwords.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -163,7 +163,7 @@
    "title": "On-behalf-of: carry the user deeper",
    "body": [
     "The tools service must call the claims system **as Sara**. It exchanges her token at Entra for a new token, valid for the claims API. This is the **on-behalf-of** flow.",
-    "So the claims system applies Sara's own rights, and its audit log says Sara, not \"bot\"."
+    "So the claims system applies Sara's own rights, and its audit log says Sara."
    ],
    "metrics": {
     "pw": "?",
@@ -245,7 +245,7 @@
    "title": "Workload identity for pods",
    "body": [
     "A Kubernetes **service account** is connected to a **managed identity**. The pod gets a signed token from the cluster, Entra trusts it and gives an Azure token.",
-    "One identity per service. `retrieval` can read the index. `indexer` can write it. A stolen chat pod can not delete anything."
+    "One identity per service. `retrieval` can read the index. `indexer` can write it. A stolen chat pod can't delete anything."
    ],
    "metrics": {
     "pw": {
@@ -471,7 +471,8 @@
    "title": "Two identities on every arrow",
    "body": [
     "User token checked with audience, exchanged on behalf of the user, workload identity per service, few secrets in Key Vault, humans by time.",
-    "Identity decides **who**. The network decides **from where**."
+    "Identity decides **who**. The network decides **from where**.",
+    "If this lesson feels heavy, read it twice. It comes up in every enterprise interview."
    ],
    "metrics": {
     "pw": {

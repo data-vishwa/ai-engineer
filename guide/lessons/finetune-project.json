@@ -1,6 +1,6 @@
 {
  "title": "A Fine-Tuning Project",
- "summary": "From mailbox to production: data, training, test, release, repeat.",
+ "summary": "From mailbox to production: mostly data work, a little training, then years of care.",
  "minutes": 9,
  "level": "advanced",
  "metrics": [
@@ -71,7 +71,7 @@
    "title": "42 kinds of claim mail",
    "body": [
     "Cedar gets 80,000 mails per day. The long prompt on a big model gives 93%. Goal: small model, same quality, a quarter of the time.",
-    "First write the goal as a number, otherwise you never know if you are done."
+    "First write the goal as a number, otherwise you never know if you're done."
    ],
    "metrics": {
     "ok": "93% baseline",
@@ -185,7 +185,7 @@
    "title": "Split before anything else",
    "body": [
     "Train 80%, validation 10%, test 10%. Same customer or same mail thread must not be in two parts, or the test lies. This is **data leakage**.",
-    "Also split by time: test on the newest month. That is how life will be."
+    "Also split by time: test on the newest month. That's how life will be."
    ],
    "metrics": {
     "ok": "93% baseline",
@@ -238,7 +238,7 @@
    "title": "Rare types need help",
    "body": [
     "\"Water damage\" has 1,900 examples, \"hail on boat\" has 6. The model will ignore it. Add more real ones, let a big model write variations and check them, or join very rare types to \"other, human\".",
-    "Then look at quality per type, not only the average."
+    "Then look at quality per type."
    ],
    "metrics": {
     "ok": "93% baseline",
@@ -313,7 +313,7 @@
    "title": "Compare in the same way",
    "body": [
     "Same 600 test mails for all: old big prompt, small model with prompt only, small model tuned. Quality, time, cost, and the worst types.",
-    "If small with a good prompt gives 92%, maybe you do not need tuning at all!"
+    "If small with a good prompt gives 92%, maybe you don't need tuning at all!"
    ],
    "metrics": {
     "ok": {
@@ -471,7 +471,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Fine-tuning is not one project, it is a subscription. I plan retraining and an owner from day one."
+    "text": "Fine-tuning needs work every quarter. I plan retraining and an owner from day one."
    },
    "sources": [
     1
@@ -483,7 +483,8 @@
    "title": "Mostly data, then a small training",
    "body": [
     "Goal as number, clean labels, honest split, learning curve, fair comparison, shadow release, retraining plan.",
-    "With managed tuning the platform hosts the model. What if you host it yourself?"
+    "With managed tuning the platform hosts the model. What if you host it yourself?",
+    "The label rules take longer than the training. Plan for that."
    ],
    "metrics": {
     "ok": {

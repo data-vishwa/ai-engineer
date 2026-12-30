@@ -1,6 +1,6 @@
 {
  "title": "Agentic RAG",
- "summary": "Let the agent check its own search, and search again.",
+ "summary": "Let the agent check its own search and try again. For hard questions only.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -90,7 +90,7 @@
    "chapter": "problem",
    "title": "One search is sometimes not enough",
    "body": [
-    "\"Which plans changed their flood limit since 2024, and why?\" You need the 2024, 2025 and 2026 documents, then the change note. One search can not do it.",
+    "\"Which plans changed their flood limit since 2024, and why?\" You need the 2024, 2025 and 2026 documents, then the change note. One search can't do it.",
     "Plain RAG takes the first five chunks and answers half of it."
    ],
    "metrics": {
@@ -560,7 +560,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "Agentic RAG is my second path, not the default path."
+    "text": "Agentic RAG is my second path. Plain RAG is the default."
    },
    "sources": [
     1
@@ -572,7 +572,8 @@
    "title": "Search, check, search again",
    "body": [
     "Search is a tool, a grader decides, two retries at most, more sources when needed, and only for hard questions.",
-    "Now the agent can read and act. So someone will try to misuse it."
+    "Now the agent can read and act. So someone will try to misuse it.",
+    "The router decides how well this works, and routers make mistakes too."
    ],
    "metrics": {
     "ok": "88%",

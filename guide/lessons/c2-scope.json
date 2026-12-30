@@ -1,6 +1,6 @@
 {
  "title": "What Mobile Changes",
- "summary": "Case 2: a native mobile app with an AI chatbot, 50,000 users and 1 million PDFs. Minutes 0 to 9.",
+ "summary": "Case 2: a native mobile app with an AI chatbot, 50,000 users, 1 million PDFs. Minutes 0 to 9.",
  "minutes": 6,
  "level": "advanced",
  "metrics": [
@@ -63,7 +63,7 @@
    "title": "\"A native mobile app with an AI chatbot. 50,000 users, 1 million PDFs\"",
    "body": [
     "Your head says: same as case 1, only bigger. Half true. The backend is a cousin of case 1. But **the phone** and **the size** bring new problems.",
-    "Say this, and the interviewer sees that you reuse and do not start from zero."
+    "Say this, and the interviewer sees that you reuse and don't start from zero."
    ],
    "metrics": {
     "min": "0",
@@ -102,7 +102,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "The core is a RAG backend. What is different here is the phone: bad network, small screen, app versions. And ten times more documents."
+    "text": "The core is a RAG backend. What's different here is the phone: bad network, small screen, app versions. And ten times more documents."
    },
    "sources": [
     1
@@ -283,7 +283,8 @@
    "title": "Reuse, then show what is new",
    "body": [
     "Same questions, mobile questions, same math, bigger numbers, three new hard parts.",
-    "Start with the side nobody else will draw well: the phone."
+    "Start with the side nobody else will draw well: the phone.",
+    "I'd say the weak network first. It shows you've thought about the person holding the phone."
    ],
    "metrics": {
     "min": "9",

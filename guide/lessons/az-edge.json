@@ -1,6 +1,6 @@
 {
  "title": "The Front Door Layer",
- "summary": "Front Door, WAF, DNS and Application Gateway: what stands between a phone and your code.",
+ "summary": "Front Door, WAF, DNS and Application Gateway: everything between a phone and your code.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -142,7 +142,7 @@
    "title": "Azure Front Door: the entry near the user",
    "body": [
     "The user connects to the nearest Microsoft edge location. TLS ends there, and the rest goes over Microsoft's own network on open connections.",
-    "It is **global**: one name for all regions, health checks, and it sends users to another region if one is sick."
+    "It's **global**: one name for all regions, health checks, and it sends users to another region if one is sick."
    ],
    "metrics": {
     "lat": {
@@ -226,7 +226,7 @@
    "title": "Web Application Firewall",
    "body": [
     "WAF rules sit on Front Door: known attacks, bad bots, rate limit per IP, blocked countries. Start in **detection** mode for two weeks, read the logs, then switch to **prevention**.",
-    "For AI chat there is a trap: a user can paste SQL or HTML in a question, and WAF blocks it. Make an exclusion only for the chat text field."
+    "For AI chat there's a trap: a user can paste SQL or HTML in a question, and WAF blocks it. Make an exclusion only for the chat text field."
    ],
    "metrics": {
     "lat": "120 ms",
@@ -475,7 +475,8 @@
    "title": "One guarded door",
    "body": [
     "Front Door near the user, WAF with careful exclusions, longer timeout plus heartbeat, private origin.",
-    "Behind the door stands the reception desk: API Management."
+    "Next in line: API Management.",
+    "Test the 90 second answer through this layer. That's where I'd expect trouble."
    ],
    "metrics": {
     "lat": "120 ms",

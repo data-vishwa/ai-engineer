@@ -1,6 +1,6 @@
 {
  "title": "High Level Design",
- "summary": "The one picture which everybody understands: 8 to 10 boxes, in the right order.",
+ "summary": "One picture everybody understands: 8 to 10 boxes, in the right order.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -95,7 +95,7 @@
    "title": "HLD answers: which parts, and how do they talk?",
    "body": [
     "**High level design**: main parts, arrows, data stores, outside systems. No class names, no table columns, no pod counts.",
-    "Test: can a product manager follow it in two minutes? Then it is a good HLD."
+    "Test: can a product manager follow it in two minutes? Then it's a good HLD."
    ],
    "metrics": {
     "boxes": "0",
@@ -141,7 +141,7 @@
    "title": "First: one straight line",
    "body": [
     "Draw the main path only: user, entry, API, model, answer. Five boxes, left to right. No cache, no queue, no fallback.",
-    "The interviewer gets the story immediately. Many people start with 15 boxes and nobody finds the start."
+    "The interviewer gets the story immediately. Start with 15 boxes and nobody finds the beginning."
    ],
    "metrics": {
     "boxes": {
@@ -224,7 +224,7 @@
    "chapter": "technique",
    "title": "Second: search and the index",
    "body": [
-    "Between API and model comes retrieval, with the index below. Now it is RAG.",
+    "Between API and model comes retrieval, with the index below. Now it's RAG.",
     "Say the one key sentence: \"rights are checked here, in the search, before the model\"."
    ],
    "metrics": {
@@ -484,7 +484,7 @@
    "title": "Fourth: what the risks ask for",
    "body": [
     "Now add, each with a reason: **session store** (follow-up questions), **LLM gateway** (quota, fallback), **cache** (repeats), **monitoring** (quality).",
-    "If you can not say the reason, do not draw the box."
+    "If you can't say the reason, don't draw the box."
    ],
    "metrics": {
     "boxes": {
@@ -670,7 +670,7 @@
    "chapter": "technique",
    "title": "Walk one question through",
    "body": [
-    "When it is ready, take one example and walk with your finger: \"Sara asks about flood limits. Entry checks her login. API loads her last messages. Retrieval searches with her groups...\"",
+    "When it's ready, take one example and walk with your finger: \"Sara asks about flood limits. Entry checks her login. API loads her last messages. Retrieval searches with her groups...\"",
     "In 60 seconds the picture is alive. Then ask: \"where should I go deeper?\""
    ],
    "metrics": {
@@ -768,7 +768,8 @@
    "title": "Line, search, second line, risks",
    "body": [
     "Happy path, retrieval, offline line, then boxes with reasons. Walk one request. Ask where to go deeper.",
-    "When they choose a part, you change to low level design."
+    "When they choose a part, you change to low level design.",
+    "Draw it ten times on paper. The tenth one is calm."
    ],
    "metrics": {
     "boxes": {
@@ -859,7 +860,7 @@
  ],
  "ask": [
   {
-   "q": "What is the difference between HLD and LLD?",
+   "q": "What's the difference between HLD and LLD?",
    "a": "HLD shows the parts, the data flow and the outside systems, for everybody. LLD opens one part: classes, interfaces, tables, states, errors, settings, for the people who build it."
   },
   {

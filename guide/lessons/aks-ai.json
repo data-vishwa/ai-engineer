@@ -1,6 +1,6 @@
 {
  "title": "AKS for an AI App",
- "summary": "Node pools, scaling and safety for chat, workers and GPUs.",
+ "summary": "Node pools, scaling and safe restarts for chat, workers and GPUs.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -283,9 +283,9 @@
   {
    "short": "Scale API",
    "chapter": "technique",
-   "title": "Chat API: do not scale on CPU",
+   "title": "Chat API: don't scale on CPU",
    "body": [
-    "The API waits for the model, CPU is 15%, but 400 streams are open on one pod. So scale on **open requests per pod**, not on CPU.",
+    "The API waits for the model, CPU is 15%, but 400 streams are open on one pod. So scale on **open requests per pod**.",
     "HPA with a custom metric, or KEDA with an HTTP or Prometheus trigger."
    ],
    "metrics": {
@@ -425,7 +425,7 @@
    "title": "Workers: scale on the queue, to zero",
    "body": [
     "KEDA looks at Service Bus: 2,000 messages waiting, 50 per pod, so 40 pods. Queue empty: zero pods, and the nodes leave too.",
-    "But set the maximum by the **quota** of OCR and embedding, not by your wish."
+    "But set the maximum by the **quota** of OCR and embedding."
    ],
    "metrics": {
     "pods": {
@@ -759,7 +759,7 @@
    "chapter": "tradeoff",
    "title": "What AKS asks from you",
    "body": [
-    "Version upgrades some times each year, node image updates, network plans, cost watching, security patches, someone on call. It is a product to operate, not only a place to run.",
+    "Version upgrades some times each year, node image updates, network plans, cost watching, security patches, someone on call. It needs an owner, the same as any product.",
     "Nobody for this? Then Container Apps plus a managed agent runtime is the better senior answer."
    ],
    "metrics": {
@@ -787,7 +787,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I would choose AKS only if we have a team to operate it. If not, Container Apps gives us most of it."
+    "text": "I'd choose AKS only if we have a team to operate it. If not, Container Apps gives us most of it."
    },
    "sources": [
     2,
@@ -800,7 +800,8 @@
    "title": "Pool, signal, soft stop",
    "body": [
     "Own pool per load, API on open requests, workers on queue with quota limit, GPU warm, soft shutdown, three zones, an owner.",
-    "Now, how does a new version get there safely?"
+    "Now, how does a new version get there safely?",
+    "AKS is a good choice with a team behind it. Without one, I'd go another way."
    ],
    "metrics": {
     "pods": {

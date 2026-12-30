@@ -1,6 +1,6 @@
 {
  "title": "Runtime, Framework, Harness",
- "summary": "Clear words for confusing jargon, with real product names.",
+ "summary": "Four words that get mixed in every meeting. Here is how I keep them apart.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -223,7 +223,7 @@
    "chapter": "technique",
    "title": "Harness: the equipment around the model",
    "body": [
-    "A **harness** is the ready body around a model for long work: planning list, file access, context cutting, approvals, sub-agents. Coding agents are built like this. Agent Framework has a \"harness agent\" too.",
+    "A **harness** is the ready body around a model for long work: planning list, file access, context cutting, approvals, sub-agents. Coding agents are built like this. Agent Framework has a ready \"harness agent\".",
     "A framework gives you parts. A harness gives you a working worker."
    ],
    "metrics": {
@@ -314,7 +314,7 @@
    "title": "One example: hosted agents in Foundry",
    "body": [
     "You bring a container with any framework. Foundry gives each session its own isolated sandbox. Idle time is 2 to 240 minutes, 15 by default. Then compute stops and state is saved.",
-    "Each agent has its own Entra identity. You do not set replicas, it scales per session."
+    "Each agent has its own Entra identity. You don't set replicas, it scales per session."
    ],
    "metrics": {
     "you": "container",
@@ -471,7 +471,8 @@
    "title": "Four words, four answers",
    "body": [
     "SDK: talks to a model. Framework: how you build. Harness: ready worker around the model. Runtime: where it runs and survives. Platform: all of it with models, rights and monitoring.",
-    "One agent is clear now. When do we need more than one?"
+    "One agent is clear now. When do we need more than one?",
+    "Vendors use these words differently. Ask what they mean, it's a fair question."
    ],
    "metrics": {
     "you": {

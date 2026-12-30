@@ -1,6 +1,6 @@
 {
  "title": "Duplicate Documents",
- "summary": "Same file, almost same file, old version. Three different problems with three fixes.",
+ "summary": "Same file, almost the same file, old version. Three problems, three fixes.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -292,7 +292,7 @@
    "title": "Level 3: almost the same",
    "body": [
     "Two files with 95% common text. No hash can see it. **MinHash** makes a small fingerprint from word groups, and **LSH** puts similar fingerprints in the same bucket.",
-    "So you compare only inside a bucket, not 74,000 with 74,000."
+    "So you compare only inside a bucket."
    ],
    "metrics": {
     "docs": "69,000",
@@ -383,7 +383,7 @@
   {
    "short": "Versions",
    "chapter": "insight",
-   "title": "A new version is not a duplicate",
+   "title": "A new version isn't a duplicate",
    "body": [
     "Policy 2025 and 2026 are 97% same, and the 3% is exactly the limit you need. Deleting one is a disaster.",
     "So group them as one **document family** with version, date and status. Search uses only the active one, unless the user asks about an old year."
@@ -519,7 +519,7 @@
    "chapter": "tradeoff",
    "title": "Which copy wins?",
    "body": [
-    "You need a rule: official system before shared drive, active before draft, newest before old. Business people must agree on this rule, not only engineers.",
+    "You need a rule: official system before shared drive, active before draft, newest before old. Business people must agree on this rule too.",
     "And keep all locations, because permissions can be different for each copy."
    ],
    "metrics": {
@@ -554,7 +554,8 @@
    "title": "Copy, almost copy, version",
    "body": [
     "File hash, text hash, MinHash, then versions as a family. One more filter at question time.",
-    "Now the hard daily work: documents change and disappear while users are asking."
+    "Now the hard daily work: documents change and disappear while users are asking.",
+    "The version part worries me more than the copies. Handle it first."
    ],
    "metrics": {
     "docs": "69,000",
@@ -586,7 +587,7 @@
  "ask": [
   {
    "q": "How do you handle duplicate documents at scale?",
-   "a": "Three levels: hash of bytes, hash of clean text, MinHash with LSH for near copies. Versions are grouped, not deleted, and search filters on the active one. In the query path I also remove same-text chunks."
+   "a": "Three levels: hash of bytes, hash of clean text, MinHash with LSH for near copies. Versions are grouped, and search filters on the active one. In the query path I also remove same-text chunks."
   },
   {
    "q": "Two near-identical contracts for two customers. Duplicate?",

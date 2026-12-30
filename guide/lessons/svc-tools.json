@@ -1,6 +1,6 @@
 {
  "title": "LLD: Tools Service",
- "summary": "How the agent acts in other systems: registry, checks, approval, audit.",
+ "summary": "How an agent acts in other systems: registry, checks, approval, audit.",
  "minutes": 7,
  "level": "advanced",
  "metrics": [
@@ -170,7 +170,7 @@
    "chapter": "technique",
    "title": "The tool registry",
    "body": [
-    "Each tool is a record: name, description, input schema, risk level, needed scope, timeout, owner. The agent asks: \"which tools for **this** user and **this** task?\" and gets 5, not 60.",
+    "Each tool is a record: name, description, input schema, risk level, needed scope, timeout, owner. The agent asks: \"which tools for **this** user and **this** task?\" and gets 5 back.",
     "New tool: a pull request with tests, no new prompt."
    ],
    "metrics": {
@@ -523,7 +523,7 @@
    "chapter": "problem",
    "title": "The claims system is old and slow",
    "body": [
-    "It allows 5 calls at once and takes 4 seconds. 60 agents would kill it. **Bulkhead**: own small connection pool for each system. **Circuit breaker**: after errors, answer \"claims system is not available\" at once.",
+    "It allows 5 calls at once and takes 4 seconds. 60 agents would kill it. **Bulkhead**: own small connection pool for each system. **Circuit breaker**: after errors, answer \"claims system isn't available\" at once.",
     "The agent can read this message and tell the user, or offer to try later."
    ],
    "metrics": {
@@ -635,7 +635,8 @@
    "title": "The model asks, this service decides",
    "body": [
     "Registry, few tools per task, six checks, approval by real arguments, protection for old systems, audit.",
-    "2 to 10 pods, egress only to listed systems. If it is down, the assistant still answers questions."
+    "2 to 10 pods, egress only to listed systems. If it's down, the assistant still answers questions.",
+    "Approval fatigue is the open problem. I don't have a perfect answer."
    ],
    "metrics": {
     "act": {

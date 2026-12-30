@@ -1,6 +1,6 @@
 {
  "title": "Sequence Diagrams",
- "summary": "Who calls whom, in which order: draw it in two minutes.",
+ "summary": "Who calls whom, in which order. Two minutes, no more.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -661,7 +661,7 @@
   {
    "short": "Async",
    "chapter": "technique",
-   "title": "Async: the user does not wait",
+   "title": "Async: the user doesn't wait",
    "body": [
     "Upload a document: API saves the file, puts a message, and answers **202 accepted** with a job id at once. The worker works later. The user gets a push or asks for the status.",
     "The important point: the answer comes **before** the work."
@@ -1170,7 +1170,8 @@
    "title": "Top to bottom, label each arrow",
    "body": [
     "Happy path, failure path, async, approval. These four cover nearly every AI system question.",
-    "Next: what exactly is on these arrows? API and data model."
+    "Next: what exactly is on these arrows? API and data model.",
+    "I'd draw the failure path even if nobody asks."
    ],
    "metrics": {
     "msg": "clear",

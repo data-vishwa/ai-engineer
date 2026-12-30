@@ -1,6 +1,6 @@
 {
  "title": "Four Kinds of Cache",
- "summary": "Exact, semantic, retrieval and prompt cache: what each saves, and how each can hurt.",
+ "summary": "Four caches: what each saves, and the way each one can hurt you.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -340,7 +340,7 @@
   {
    "short": "The danger",
    "chapter": "problem",
-   "title": "Near is not same",
+   "title": "Near isn't same",
    "body": [
     "\"Flood limit in **Basic**\" and \"flood limit in **Plus**\" are 0.96 similar. The cache gives the wrong plan's limit. Fast and wrong.",
     "Use a strict threshold, only for safe topics like FAQ, and never for personal or number questions."
@@ -402,7 +402,7 @@
   {
    "short": "Retrieval",
    "chapter": "technique",
-   "title": "3. Cache the search, not the answer",
+   "title": "3. Cache the search result",
    "body": [
     "Save the chunk ids for a question and let the model write again. The answer fits the user's words, and you save rewrite, search and rerank.",
     "Also cache embeddings by text hash. Same text never needs to be embedded two times."
@@ -605,7 +605,8 @@
    "title": "Safe ones first",
    "body": [
     "Prompt cache: always. Embedding cache: always. Exact cache with permission and version in the key: easy win. Semantic cache: only FAQ, strict limit, watch it.",
-    "Now, are the answers right at all? We need evaluation."
+    "Now, are the answers right at all? We need evaluation.",
+    "I'm careful with semantic cache. It fails quietly."
    ],
    "metrics": {
     "saved": "about 25% in all",
@@ -638,7 +639,7 @@
  "ask": [
   {
    "q": "What goes in the cache key for a RAG answer?",
-   "a": "Normalised question, the permission set, index version, prompt version, model, and tenant if there is one. Miss the permission and you leak data. Miss the version and you serve old answers."
+   "a": "Normalised question, the permission set, index version, prompt version, model, and tenant if there's one. Miss the permission and you leak data. Miss the version and you serve old answers."
   },
   {
    "q": "Would you use a semantic cache?",

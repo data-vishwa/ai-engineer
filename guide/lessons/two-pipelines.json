@@ -1,6 +1,6 @@
 {
  "title": "The Two Pipelines",
- "summary": "Offline ingestion and online answering: the first picture to draw in any RAG interview.",
+ "summary": "Two paths that meet at the index. This is the first picture I'd draw in any RAG interview.",
  "minutes": 7,
  "level": "beginner",
  "metrics": [
@@ -117,7 +117,7 @@
    },
    "callout": {
     "kind": "say",
-    "text": "I will split this in two paths: an offline path that builds the index, and an online path that answers. Let me start with the offline one."
+    "text": "I'll split this in two paths: an offline path that builds the index, and an online path that answers. Let me start with the offline one."
    },
    "sources": [
     1,
@@ -130,7 +130,7 @@
    "title": "Ingestion: six boxes",
    "body": [
     "**Collect** files from the source. **Parse** them to clean text. **Chunk** in passages. **Enrich** with title, date, permissions. **Embed**. **Index**.",
-    "Slow is OK here. Losing a document silently is not OK."
+    "Slow is OK here. Losing a document silently isn't OK."
    ],
    "metrics": {
     "off": "6 boxes",
@@ -337,7 +337,7 @@
    "chapter": "insight",
    "title": "They meet only at the index",
    "body": [
-    "The index is the contract between both sides. Ingestion may be down for one hour and users can still ask. Users may be 10 times more and ingestion does not care.",
+    "The index is the contract between both sides. Ingestion may be down for one hour and users can still ask. Users may be 10 times more and ingestion doesn't care.",
     "But both sides must use the **same embedding model** and the same text cleaning. If not, search quietly gets bad."
    ],
    "metrics": {
@@ -411,10 +411,10 @@
   {
    "short": "Orchestrate",
    "chapter": "technique",
-   "title": "Ingestion needs a boss",
+   "title": "Ingestion needs an orchestrator",
    "body": [
     "Someone must start the job, retry failures and show what ran. Simple case: a queue with workers. Many dependent steps, schedules and re-runs: a **DAG** in a tool like Airflow or Azure Data Factory.",
-    "A DAG is only a list of tasks with arrows and no circles."
+    "A DAG is a list of tasks with arrows and no circles."
    ],
    "metrics": {
     "off": {
@@ -510,7 +510,7 @@
    "title": "Queue or DAG?",
    "body": [
     "**Queue**: file arrives, worker takes it. Fresh in minutes and scales easily. Harder to see the full history.",
-    "**DAG**: good view, re-run for one day, good for nightly loads. Not made for one million tiny tasks. Many teams use both: DAG for full loads, queue for live changes."
+    "**DAG**: good view, re-run for one day, good for nightly loads. Not made for one million tiny tasks. You can use both: DAG for full loads, queue for live changes."
    ],
    "metrics": {
     "off": "choose by freshness",
@@ -554,7 +554,8 @@
    "title": "Two paths, one index",
    "body": [
     "Offline builds, online answers, index is between them. Each path has six boxes, and the next lessons open these boxes one by one.",
-    "If you remember only one picture from Part 1, take this."
+    "If you remember only one picture from Part 1, take this.",
+    "Everything after this is detail on that picture."
    ],
    "metrics": {
     "off": "6 boxes",

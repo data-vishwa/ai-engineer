@@ -1,6 +1,6 @@
 {
  "title": "Queues and Events",
- "summary": "Event Grid, Service Bus and Event Hubs, with the settings that matter.",
+ "summary": "Event Grid, Service Bus and Event Hubs, with the settings I'd check first.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -91,9 +91,9 @@
   {
    "short": "Which",
    "chapter": "technique",
-   "title": "News, work, or a river",
+   "title": "News, work, or a stream",
    "body": [
-    "**Event Grid**: news. \"File created.\" Small, many receivers. **Service Bus**: work. \"Parse file 77.\" One worker takes it, finishes it, or gives it back. **Event Hubs**: a river of telemetry, read in order, replay possible.",
+    "**Event Grid**: news. \"File created.\" Small, many receivers. **Service Bus**: work. \"Parse file 77.\" One worker takes it, finishes it, or gives it back. **Event Hubs**: a stream of telemetry, read in order, replay possible.",
     "Most AI apps need the first two."
    ],
    "metrics": {
@@ -216,7 +216,7 @@
    "chapter": "technique",
    "title": "One event, three listeners",
    "body": [
-    "\"Document 77 indexed.\" The search cache must be cleared, the user gets a push, statistics count it. The ingestion service should not know these three.",
+    "\"Document 77 indexed.\" The search cache must be cleared, the user gets a push, statistics count it. The ingestion service shouldn't know these three.",
     "Send to a **topic**. Each listener has its own **subscription**, with a filter. A new listener comes without changing the sender."
    ],
    "metrics": {
@@ -405,9 +405,9 @@
   {
    "short": "Size",
    "chapter": "problem",
-   "title": "Do not send the PDF in the message",
+   "title": "Don't send the PDF in the message",
    "body": [
-    "Standard tier takes messages up to 256 KB. Premium can take up to 100 MB, but it is slower, and copies files around.",
+    "Standard tier takes messages up to 256 KB. Premium can take up to 100 MB, but it's slower, and copies files around.",
     "**Claim check**: put the file in Blob, send only its address. The message stays under 1 KB, and works in each tier."
    ],
    "metrics": {
@@ -495,7 +495,7 @@
    "title": "Standard or Premium?",
    "body": [
     "**Standard**: shared, cheap, speed can change, no private endpoint. **Premium**: own capacity in **messaging units** (1, 2, 4, 8 or 16), private link, stable speed, higher price also when idle.",
-    "In an enterprise the private endpoint decides, so it is mostly Premium with 1 unit."
+    "In an enterprise the private endpoint decides, so it's mostly Premium with 1 unit."
    ],
    "metrics": {
     "lost": "0",
@@ -539,7 +539,7 @@
    "title": "Three numbers to watch",
    "body": [
     "**Active messages**: is it growing? Workers too slow. **Oldest message age**: this is what users feel. **Dead letters**: must be near zero, and somebody must own them.",
-    "Make a small tool to look at a dead letter, fix it, and send it again. You will need it in the first week."
+    "Make a small tool to look at a dead letter, fix it, and send it again. You'll need it in the first week."
    ],
    "metrics": {
     "lost": {
@@ -578,7 +578,8 @@
    "title": "Work waits, nothing is lost",
    "body": [
     "Event Grid tells, Service Bus holds the work, topics for many listeners, version check for order, file in Blob, alerts on age and dead letters.",
-    "Now the places where data lives."
+    "Now the places where data lives.",
+    "Look at the oldest message age. It tells you what users feel."
    ],
    "metrics": {
     "lost": "0",

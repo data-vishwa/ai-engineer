@@ -440,7 +440,7 @@
    "chapter": "technique",
    "title": "5. Go through failures by yourself",
    "body": [
-    "Do not wait for the question. \"Search down: exact cache and message. Cosmos down: chat works without history. Queue down: index gets old, users feel nothing. Region down: second region from code, index rebuilt from raw files or kept as a warm copy.\"",
+    "Don't wait for the question. \"Search down: exact cache and message. Cosmos down: chat works without history. Queue down: index gets old, users feel nothing. Region down: second region from code, index rebuilt from raw files or kept as a warm copy.\"",
     "Then ask how much downtime is accepted. A second region is expensive."
    ],
    "metrics": {
@@ -479,7 +479,7 @@
    "chapter": "insight",
    "title": "\"And with 10 times more?\"",
    "body": [
-    "500,000 users: model capacity × 10, that is a contract talk, not a drawing. API: more pods. Search: more replicas. 1 million documents: more partitions. The **shape stays**.",
+    "500,000 users: model capacity × 10, that's a contract talk with the provider. API: more pods. Search: more replicas. 1 million documents: more partitions. The **shape stays**.",
     "Good design grows by changing numbers. If you need new boxes, say which: maybe a second region and index per language."
    ],
    "metrics": {
@@ -516,7 +516,8 @@
    "title": "Reduce, reserve, fall back, walk failures",
    "body": [
     "First bottleneck is tokens. Reduce, reserve the base, spill the peak, fallback chain, 3 replicas, failure list. The shape stays for 10 times.",
-    "Now give the boxes their Azure names and a home."
+    "Now give the boxes their Azure names and a home.",
+    "I like this part best. You can show how you think under pressure."
    ],
    "metrics": {
     "min": "34",
@@ -595,7 +596,7 @@
  "ask": [
   {
    "q": "What breaks first with 50,000 users?",
-   "a": "Model tokens per minute, not the web servers. I reduce tokens with caching and smaller context, reserve the steady base, spill the peak to standard, limit per team, and have a tested fallback model."
+   "a": "Model tokens per minute. I reduce tokens with caching and smaller context, reserve the steady base, spill the peak to standard, limit per team, and have a tested fallback model."
   },
   {
    "q": "What does the user see when the model is completely down?",

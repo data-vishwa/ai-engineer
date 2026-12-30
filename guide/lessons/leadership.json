@@ -1,6 +1,6 @@
 {
  "title": "Senior Level Stories",
- "summary": "What 10 years must sound like: decisions, failures, people.",
+ "summary": "What 10 years of experience should sound like: decisions, failures, people.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -71,7 +71,7 @@
    "chapter": "insight",
    "title": "Half of the interview is about you",
    "body": [
-    "\"Tell me about a project that failed.\" At senior level they do not only buy knowledge. They buy judgement: how you decide, how you say no, how you help others.",
+    "\"Tell me about a project that failed.\" At senior level they want to see judgement: how you decide, how you say no, how you help others.",
     "Prepare **six stories**. Your own real ones. Never invent, one follow-up question opens a false story."
    ],
    "metrics": {
@@ -139,7 +139,7 @@
    "title": "The shape of a story",
    "body": [
     "Situation in 2 sentences. The **decision** and the other options. What you did. The **number** after. What you would do differently today. Two minutes in total.",
-    "Most people talk 4 minutes on the situation and forget the decision. The decision is what they want."
+    "Keep the situation short. The decision is what they want."
    ],
    "metrics": {
     "story": "2 minutes",
@@ -280,7 +280,7 @@
    "title": "The failure story",
    "body": [
     "Choose a real one with **your** part in it. \"The index was empty for two hours. The alias switched before the check. My review missed it. We added a count check before each switch, and an alert.\"",
-    "No blame on others, no fake weakness. What changed after it is the main thing."
+    "No blame on others, no fake weakness. What changed after it's the main thing."
    ],
    "metrics": {
     "story": "failure",
@@ -363,7 +363,7 @@
    "chapter": "technique",
    "title": "The \"no\" story",
    "body": [
-    "A boss wanted fine-tuning on all documents. A senior does not only say no. He offers a **small test**: \"two weeks, RAG against a tuned model, on 100 questions. Then we decide by numbers.\"",
+    "A boss wanted fine-tuning on all documents. A senior doesn't only say no. He offers a **small test**: \"two weeks, RAG against a tuned model, on 100 questions. Then we decide by numbers.\"",
     "People accept a test easier than an opinion."
    ],
    "metrics": {
@@ -441,7 +441,7 @@
    "title": "Speak money and time",
    "body": [
     "\"I improved recall from 78 to 91\" is for engineers. \"The team finds the rule in 2 minutes, before it was 12\" is for the manager.",
-    "Prepare each number in both languages. And know who used your system, how many, how often. Many candidates do not know this about their own project!"
+    "Prepare each number in both languages. And know who used your system, how many, how often. Check this before the interview. It's embarrassing not to know it about your own project."
    ],
    "metrics": {
     "story": "any",
@@ -520,7 +520,8 @@
    "title": "Six true stories, two minutes each",
    "body": [
     "Decision and number in each. Own part in the failure. No with a test. Both languages.",
-    "Write them down tonight, 5 lines each. Then come to the mock interview."
+    "Write them down tonight, 5 lines each. Then come to the mock interview.",
+    "Only true stories. I can't stress that enough."
    ],
    "metrics": {
     "story": "6",

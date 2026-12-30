@@ -1,6 +1,6 @@
 {
  "title": "Watch, Protect, Pay",
- "summary": "Monitor, Application Insights, Defender, Policy and cost, set up from day one.",
+ "summary": "Monitor, Application Insights, Defender, Policy and cost, from day one.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -160,7 +160,7 @@
    "title": "A trace for one question",
    "body": [
     "Trace id from the phone to the model. Each span: service, time, tokens, cost, version of prompt and index. Text of the question only masked, and only for a sample.",
-    "Then the question \"why was this one slow?\" takes two minutes, not two days."
+    "Then the question \"why was this one slow?\" takes two minutes."
    ],
    "metrics": {
     "see": {
@@ -231,10 +231,10 @@
   {
    "short": "Policy",
    "chapter": "technique",
-   "title": "Azure Policy: rules that can not be forgotten",
+   "title": "Azure Policy: rules that can't be forgotten",
    "body": [
     "\"No storage with public access.\" \"Only these regions.\" \"Each resource has an owner tag.\" Policy **denies** a wrong resource at creation. For AKS too: no root containers, only images from our registry.",
-    "A document with rules is read once. A policy works each day."
+    "A document with rules gets read once. The policy runs on every change."
    ],
    "metrics": {
     "see": "enough",
@@ -415,10 +415,11 @@
   {
    "short": "Recap",
    "chapter": "recap",
-   "title": "Set it up first, not last",
+   "title": "Set it up first",
    "body": [
     "Three signals by OpenTelemetry, one trace, logs with a cap, policy that denies, Defender for the security team, tags and budgets.",
-    "You know the parts now. Next module: put them together as HLD, and open each microservice."
+    "You know the parts now. Next module: put them together as HLD, and open each microservice.",
+    "I'd set the log cap before anything else."
    ],
    "metrics": {
     "see": {

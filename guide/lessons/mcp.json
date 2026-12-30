@@ -1,6 +1,6 @@
 {
  "title": "MCP",
- "summary": "One plug for tools, so you do not write the same connector ten times.",
+ "summary": "One protocol, so you stop writing the same connector again and again.",
  "minutes": 8,
  "level": "intermediate",
  "metrics": [
@@ -84,7 +84,7 @@
    "title": "5 apps, 8 systems, 40 connectors",
    "body": [
     "Cedar has 5 AI apps and 8 systems. Every app writes its own code for each system. 40 pieces of code, all a bit different.",
-    "We need one standard plug, like USB for tools."
+    "We need one standard way to connect tools."
    ],
    "metrics": {
     "work": {
@@ -120,7 +120,7 @@
    "title": "Host, client, server",
    "body": [
     "**MCP**, Model Context Protocol. The **host** is your AI app. Inside it, a **client** speaks to one **server**. The server wraps a system and shows its abilities.",
-    "Now each system has one server and each app has one client: 13 pieces, not 40. Messages are JSON-RPC."
+    "Now each system has one server and each app has one client: 13 pieces in place of 40. Messages are JSON-RPC."
    ],
    "metrics": {
     "work": {
@@ -351,7 +351,7 @@
   {
    "short": "Control",
    "chapter": "technique",
-   "title": "Put a door in front",
+   "title": "Control which servers are allowed",
    "body": [
     "An internal **registry** with approved servers only, fixed versions, an **MCP gateway** for login, limits and logs, minimum rights, and approval for writing tools.",
     "Azure API Management can publish and protect MCP servers too."
@@ -439,7 +439,7 @@
    "title": "Do you always need MCP?",
    "body": [
     "One app, three functions? Direct function calls are simpler and faster. MCP pays off when **many** agents share tools, or teams own systems separately.",
-    "And do not simply turn every REST endpoint to a tool. 80 small tools confuse the model."
+    "And don't simply turn every REST endpoint to a tool. 80 small tools confuse the model."
    ],
    "metrics": {
     "work": "depends",
@@ -483,7 +483,8 @@
    "title": "A standard plug, with a guard",
    "body": [
     "Host, client, server. Tools, resources, prompts. HTTP for company use. Approved list and gateway, because descriptions are also prompts.",
-    "One more word you will hear: **A2A**, a protocol for agent to agent talk. MCP connects to tools, A2A connects to other agents."
+    "One more word you'll hear: **A2A**, a protocol for agent to agent talk. MCP connects to tools, A2A connects to other agents.",
+    "The spec is still changing, so check the current version before an interview."
    ],
    "metrics": {
     "work": "13",
@@ -558,8 +559,8 @@
  ],
  "ask": [
   {
-   "q": "What is MCP in one minute?",
-   "a": "An open protocol between AI apps and tools. The host app runs clients, each connected to a server which offers tools, resources and prompts. Benefit: write a connector once, use it in many agents. It does not replace login or security, you must add these."
+   "q": "What's MCP in one minute?",
+   "a": "An open protocol between AI apps and tools. The host app runs clients, each connected to a server which offers tools, resources and prompts. Benefit: write a connector once, use it in many agents. It doesn't replace login or security, you must add these."
   },
   {
    "q": "What are the security risks of MCP?",

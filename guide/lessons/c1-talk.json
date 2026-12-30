@@ -1,6 +1,6 @@
 {
  "title": "The Whole Answer, Spoken",
- "summary": "The complete case 1 as you would say it, with what to draw at each sentence.",
+ "summary": "Case 1 as I'd say it aloud, with what to draw at each sentence.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -109,7 +109,7 @@
    "chapter": "technique",
    "title": "Minutes 0 to 10",
    "body": [
-    "\"Let me repeat the goal... I have some questions: who are the users, who may see what, how fresh, what if an answer is wrong? ... I assume 30% active. That gives 7 questions a second and 1.2 million tokens a minute. So the hard parts are rights, document quality and model capacity.\""
+    "\"Let me repeat the goal... I've some questions: who are the users, who may see what, how fresh, what if an answer is wrong? ... I assume 30% active. That gives 7 questions a second and 1.2 million tokens a minute. So the hard parts are rights, document quality and model capacity.\""
    ],
    "metrics": {
     "min": "0 to 10",
@@ -619,7 +619,7 @@
    "chapter": "technique",
    "title": "Minutes 40 to 45",
    "body": [
-    "\"In short: two paths, rights in the search, tokens as the main limit, a gate for quality. With more time I would look at Arabic OCR and the SQL questions. My weakest assumption is 30% active, I would test it with a pilot.\"",
+    "\"In short: two paths, rights in the search, tokens as the main limit, a gate for quality. With more time I'd look at Arabic OCR and the SQL questions. My weakest assumption is 30% active, I'd test it with a pilot.\"",
     "Naming your own weak point is a very senior ending."
    ],
    "metrics": {
@@ -661,7 +661,8 @@
    "title": "Say it aloud three times",
    "body": [
     "Once with these notes, once with only the drawing, once with a friend who interrupts you.",
-    "Words change each time, the order stays. Then case 2 will be easy, because most of it is the same."
+    "Words change each time, the order stays. Then case 2 will be easy, because most of it's the same.",
+    "Use your own words. Mine will sound strange in your mouth."
    ],
    "metrics": {
     "min": "45",

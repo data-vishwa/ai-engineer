@@ -1,6 +1,6 @@
 {
  "title": "Grounded Answers",
- "summary": "Prompt, citations and the right to say \"I don't know\".",
+ "summary": "A strict prompt, checked citations, and the right to say \"I don't know\".",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -146,7 +146,7 @@
    "chapter": "technique",
    "title": "Rules that work",
    "body": [
-    "Say it clearly: use only the documents. Give each sentence a source id. If documents do not answer, say so and tell what is missing. If two documents disagree, show both with dates.",
+    "Say it clearly: use only the documents. Give each sentence a source id. If documents don't answer, say so and tell what is missing. If two documents disagree, show both with dates.",
     "Short and exact rules work better than long threats."
    ],
    "metrics": {
@@ -266,7 +266,7 @@
    "title": "\"I don't know\" is a feature",
    "body": [
     "Teams hide it because it looks weak. But in insurance, one confident wrong answer costs more than ten honest \"not found\".",
-    "Measure it: put 20 questions in the test set that the documents cannot answer. A good system refuses these, and only these."
+    "Measure it: put 20 questions in the test set that the documents can't answer. A good system refuses these, and only these."
    ],
    "metrics": {
     "faith": "95%",
@@ -435,7 +435,8 @@
    "title": "Part 1 is complete",
    "body": [
     "Only from documents, ids checked by code, honest refusals, checker where risk is high.",
-    "You can now explain a full basic RAG. It works for clean text and few users. Part 2 brings the real world: tables, images, duplicates, permissions, slow answers."
+    "You can now explain a full basic RAG. It works for clean text and few users. Part 2 brings the real world: tables, images, duplicates, permissions, slow answers.",
+    "I can't promise zero hallucination with this. Nobody can."
    ],
    "metrics": {
     "faith": "95 to 98%",
@@ -541,7 +542,7 @@
   },
   {
    "q": "Two documents say different things. What should the bot do?",
-   "a": "Prefer the active and newest version by metadata. If both are active, show both with dates and tell the user to confirm. Also I report it to the document owner, because it is a content bug."
+   "a": "Prefer the active and newest version by metadata. If both are active, show both with dates and tell the user to confirm. Also I report it to the document owner, because it's a content bug."
   },
   {
    "q": "How do you test that the bot says \"I don't know\"?",

@@ -1,6 +1,6 @@
 {
  "title": "Keyword Search and BM25",
- "summary": "The old method that still wins on codes, names and exact words.",
+ "summary": "The old method that still wins on codes, names and exact words. I'd build it first.",
  "minutes": 7,
  "level": "intermediate",
  "metrics": [
@@ -72,7 +72,7 @@
    "chapter": "problem",
    "title": "\"What does form CD-7741 need?\"",
    "body": [
-    "Vector search returns forms in general. CD-7741 has no meaning to the embedding model, it is only strange pieces.",
+    "Vector search returns forms in general. CD-7741 has no meaning to the embedding model, it's only strange pieces.",
     "Employees ask with codes, names and error numbers all day. Pure vector search fails exactly there."
    ],
    "metrics": {
@@ -139,7 +139,7 @@
    "chapter": "technique",
    "title": "The inverted index",
    "body": [
-    "For each word, keep a list of documents which have it. Like the index at the end of a book.",
+    "For each word, keep a list of documents which have it.",
     "Search \"CD-7741\" and go directly to 3 documents. No GPU, no model, and very fast."
    ],
    "metrics": {
@@ -175,8 +175,8 @@
    "chapter": "technique",
    "title": "BM25 decides the order",
    "body": [
-    "Three ideas. **Rare words** count more: \"CD-7741\" beats \"the\". **Repeats** help, but less each time: 10 times is not 10 times better. **Long** documents get a small penalty, because they contain everything.",
-    "That is BM25. It has been the default in search engines for years."
+    "Three ideas. **Rare words** count more: \"CD-7741\" beats \"the\". **Repeats** help, but less each time: 10 times isn't 10 times better. **Long** documents get a small penalty, because they contain everything.",
+    "That's BM25. It has been the default in search engines for years."
    ],
    "metrics": {
     "vec": "no",
@@ -214,7 +214,7 @@
    "title": "Words must be prepared",
    "body": [
     "An **analyzer** makes lower case, cuts words, removes endings: \"claims\" becomes \"claim\". Each language needs its own.",
-    "But do not analyse codes like normal text. \"CD-7741\" can be split into \"CD\" and \"7741\". Use a separate keyword field for codes."
+    "But don't analyse codes like normal text. \"CD-7741\" can be split into \"CD\" and \"7741\". Use a separate keyword field for codes."
    ],
    "metrics": {
     "vec": "no",
@@ -288,10 +288,10 @@
   {
    "short": "Weak side",
    "chapter": "tradeoff",
-   "title": "What it cannot do",
+   "title": "What it can't do",
    "body": [
-    "\"Water came in my house\" still does not find \"inundation\". Keyword search sees letters, not meaning. Spelling mistakes also hurt, although fuzzy matching helps a little.",
-    "So vector fails on codes, keyword fails on meaning. They fail at different places. That is good news."
+    "\"Water came in my house\" still doesn't find \"inundation\". Keyword search compares letters. Spelling mistakes also hurt, although fuzzy matching helps a little.",
+    "So vector fails on codes, keyword fails on meaning. They fail at different places. That's good news."
    ],
    "metrics": {
     "vec": "meaning",
@@ -335,8 +335,8 @@
    "chapter": "insight",
    "title": "Build it first",
    "body": [
-    "The Mother of AI course builds keyword search before any vector. Smart order. It is cheap, easy to explain, and gives you a **baseline**.",
-    "If your fancy vector system is not better than BM25 on your test set, you have learned something important."
+    "The Mother of AI course builds keyword search before any vector. Smart order. It's cheap, easy to explain, and gives you a **baseline**.",
+    "If your fancy vector system isn't better than BM25 on your test set, you have learned something important."
    ],
    "metrics": {
     "vec": "must beat baseline",
@@ -416,7 +416,8 @@
    "title": "Exact words, low cost",
    "body": [
     "Inverted index finds fast, BM25 orders well, analyzers prepare words, codes get their own field.",
-    "Two searches with opposite weak sides. The next lesson joins them."
+    "Two searches with opposite weak sides. The next lesson joins them.",
+    "It's not exciting. It works."
    ],
    "metrics": {
     "vec": "meaning",
@@ -464,7 +465,7 @@
   },
   {
    "q": "Explain BM25 to a product manager.",
-   "a": "A page ranks higher if it has your rare words, has them a few times, and is not very long. Common words count nearly nothing."
+   "a": "A page ranks higher if it has your rare words, has them a few times, and isn't very long. Common words count nearly nothing."
   }
  ],
  "illustrative": "Cedar is an invented insurance company. Its documents, scores and timings are made up for teaching"

@@ -1,6 +1,6 @@
 {
  "title": "Network, Identity, Secrets",
- "summary": "Close the doors: private network, no passwords, small rights.",
+ "summary": "Private network, no passwords, small rights. Start early, because it's slow to add later.",
  "minutes": 8,
  "level": "advanced",
  "metrics": [
@@ -95,7 +95,7 @@
    "title": "The demo had seven public doors",
    "body": [
     "Search, storage, models, database: all with public address and keys in config. One key in a Git commit, and all documents are out.",
-    "The security team stops the project one week before go-live. Do this early, not last."
+    "The security team stops the project one week before go-live. Do this early."
    ],
    "metrics": {
     "open": {
@@ -246,7 +246,7 @@
    "chapter": "technique",
    "title": "Managed identity",
    "body": [
-    "The pod gets an **identity**, not a password. Entra ID gives it a short token, and the search service checks its role. On AKS this is **workload identity**.",
+    "The pod gets an **identity**. Entra ID gives it a short token, and the search service checks its role. On AKS this is **workload identity**.",
     "Nothing to leak, nothing to rotate. Some outside APIs still need keys: these go to Key Vault."
    ],
    "metrics": {
@@ -329,7 +329,7 @@
    "title": "One identity per service, small role",
    "body": [
     "Chat API: may **read** the index. Ingestion: may **write** the index and read files. Nobody uses \"Owner\".",
-    "If the chat pod is hacked, the attacker can read, but can not delete the index."
+    "If the chat pod is hacked, the attacker can read, but can't delete the index."
    ],
    "metrics": {
     "open": "1",
@@ -362,8 +362,8 @@
    "chapter": "technique",
    "title": "Control what goes out",
    "body": [
-    "Most people close the way in and forget the way **out**. An agent with a code tool can send data anywhere. Send outgoing traffic through **Azure Firewall** with a list of allowed addresses.",
-    "On AKS add network policies: ingestion pods do not need to speak with chat pods."
+    "The way in gets all the attention. Check the way **out** too. An agent with a code tool can send data anywhere. Send outgoing traffic through **Azure Firewall** with a list of allowed addresses.",
+    "On AKS add network policies: ingestion pods don't need to speak with chat pods."
    ],
    "metrics": {
     "open": {
@@ -475,7 +475,7 @@
    "chapter": "tradeoff",
    "title": "Safe is slower to build",
    "body": [
-    "Private network makes local testing hard, needs DNS work, a jump host, more cost each month. For a two week trial with public documents it is too much. For customer data it is a must.",
+    "Private network makes local testing hard, needs DNS work, a jump host, more cost each month. For a two week trial with public documents it's too much. For customer data it's a must.",
     "But write it as code from day one, so the switch is a parameter."
    ],
    "metrics": {
@@ -518,7 +518,8 @@
    "title": "One door, no passwords, small roles",
    "body": [
     "Private endpoints, one public door with firewall, managed identities, small roles, control on the way out, privacy questions early.",
-    "Last box of the platform: do you see what happens, and what it costs?"
+    "Last box of the platform: do you see what happens, and what it costs?",
+    "Talk to the security team in week one. They may surprise you with what already exists."
    ],
    "metrics": {
     "open": "1",

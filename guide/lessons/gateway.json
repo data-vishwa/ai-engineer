@@ -176,8 +176,8 @@
    "chapter": "technique",
    "title": "Put a gateway in front",
    "body": [
-    "All apps call one address. The gateway checks who you are, counts tokens, picks a model, writes a log, then calls the model with **its** identity.",
-    "Apps have no model keys any more. Change a model in one place, not in nine."
+    "All apps call one address. The gateway checks who you're, counts tokens, picks a model, writes a log, then calls the model with **its** identity.",
+    "Apps have no model keys any more. You change a model in one place."
    ],
    "metrics": {
     "apps": "9",
@@ -288,7 +288,7 @@
    "title": "Seven jobs of the gateway",
    "body": [
     "**Login**, **token limits** per team, **routing**, **fallback**, **caching**, **content safety**, and **logs with cost**.",
-    "A normal API gateway counts requests. For models this is not enough: one request can be 100 tokens or 100,000. So an LLM gateway must count **tokens**."
+    "A normal API gateway counts requests. For models this isn't enough: one request can be 100 tokens or 100,000. So an LLM gateway must count **tokens**."
    ],
    "metrics": {
     "apps": "9",
@@ -324,7 +324,7 @@
    "chapter": "technique",
    "title": "Tokens per minute, per team",
    "body": [
-    "Claims chat gets 200,000 tokens per minute, the test team gets 10,000. Over the limit: the gateway says 429 and the others do not feel it.",
+    "Claims chat gets 200,000 tokens per minute, the test team gets 10,000. Over the limit: the gateway says 429 and the others don't feel it.",
     "In API Management the policy is `llm-token-limit`. The counter key can be team, user or customer."
    ],
    "metrics": {
@@ -414,8 +414,8 @@
    "chapter": "technique",
    "title": "One API shape for all models",
    "body": [
-    "OpenAI, Anthropic, Llama and others have different APIs. Many gateways offer one common shape, so apps do not change when the model changes.",
-    "Careful: special things like caching options or thinking settings are not the same everywhere. Test each model behind the common API."
+    "OpenAI, Anthropic, Llama and others have different APIs. Many gateways offer one common shape, so apps don't change when the model changes.",
+    "Careful: special things like caching options or thinking settings aren't the same everywhere. Test each model behind the common API."
    ],
    "metrics": {
     "apps": {
@@ -514,7 +514,7 @@
    "title": "One door can also be one failure",
    "body": [
     "If the gateway is down, all AI is down. So run it in more zones, with more units. It adds some milliseconds, and it must **not buffer** the stream.",
-    "Microsoft also warns: do not join regions into one gateway if data must stay in one region."
+    "Microsoft also warns: don't join regions into one gateway if data must stay in one region."
    ],
    "metrics": {
     "apps": "9",
@@ -559,7 +559,8 @@
    "title": "Solve it once",
    "body": [
     "One door: identity, token limits, routing, fallback, cache, safety, cost. Highly available, no buffering.",
-    "Now open the most asked part: what happens when the model does not answer?"
+    "Now open the most asked part: what happens when the model doesn't answer?",
+    "With one app and one model, I'd wait. With three apps, I wouldn't."
    ],
    "metrics": {
     "apps": "9",
